@@ -1,0 +1,13 @@
+all: main1.c id1.key main2.c id2.key
+        gperf id1.key > id1.c
+        gcc -o main1 main1.c id1.c
+        gperf -tT id2.key > id2.c
+        gcc -o main2 main2.c id2.c
+
+test: all
+        ./main1 ABC
+        ./main2 xxx
+        ./main2 dyn
+
+clean:
+        rm -rf main1 main2 *~

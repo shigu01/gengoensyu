@@ -1,0 +1,2 @@
+gcc exer4.c -o exer4
+./exer4

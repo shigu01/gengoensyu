@@ -1,0 +1,2 @@
+gcc exer3.c -o exer3
+./exer3

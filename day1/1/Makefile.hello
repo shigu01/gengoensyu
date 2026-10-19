@@ -1,0 +1,27 @@
+CC = gcc
+
+CFLAGS = -g -O
+LDFLAGS =
+
+TARGET = hello
+SRCS = hello.c
+OBJS = hello.o
+
+RM = rm -f
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+
+.c.o:
+	$(CC) $(CFLAGS) -c $<
+
+clean:
+	$(RM) $(OBJS)
+
+clean_target:
+	$(RM) $(TARGET)
+
+clean_all:
+	$(RM) $(TARGET) $(OBJS)
