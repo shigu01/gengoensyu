@@ -6,7 +6,8 @@
 
 typedef enum
 {
-    NUM,
+    INTNUM,
+    DECIMAL,
     ADD,
     SUB,
     MUL,
@@ -70,7 +71,6 @@ typedef union {
 } YYSTYPE;
 
 extern YYSTYPE yylval;
-
 
 void init_lexer(char str[]);
 Kind yylex();

@@ -8,11 +8,14 @@ typedef enum
     STATE_INITIAL,
     STATE_ZERO,
     STATE_NUM,
+    STATE_INTNUM,
+    STATE_DECIMAL,
     STATE_OPERATION,
     STATE_WORD,
     STATE_RESERVED_WORD,
     STATE_IDENTIFIER_NAME,
-    STATE_END_NUM,
+    STATE_END_INTNUM,
+    STATE_END_DECIMAL,
     STATE_END_IDENTIFIER_NAME,
     STATE_ERROR
 
@@ -272,7 +275,12 @@ Kind yylex()
         {
             if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_END_NUM;
+                s = STATE_END_INTNUM;
+            }
+            else if(input[i] == '.')
+            {
+                s = STATE_DECIMAL;
+                yytext_buffer[yytext_len++] = input[i];
             }
             else
             {
@@ -285,9 +293,29 @@ Kind yylex()
             {
                 yytext_buffer[yytext_len++] = input[i];
             }
+            else if(input[i] == '.')
+            {
+                s = STATE_DECIMAL;
+                yytext_buffer[yytext_len++] = input[i];
+            }
             else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_END_NUM;
+                s = STATE_END_INTNUM;
+            }
+            else
+            {
+                s = STATE_ERROR;
+            }
+        }
+        else if(s == STATE_DECIMAL)
+        {
+            if(input[i] >= '0' && input[i] <= '9')
+            {
+                yytext_buffer[yytext_len++] = input[i];
+            }
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            {
+                s = STATE_END_DECIMAL;
             }
             else
             {
@@ -317,10 +345,7 @@ Kind yylex()
                 p = in_word_set(yytext_buffer, yytext_len);
                 if(p == NULL)
                 {
-                    yytext_buffer[yytext_len] = '\0';
-
-                    kd = IDENTIFIER_NAME;
-                    return kd;
+                    s = STATE_END_IDENTIFIER_NAME;
                 }
                 else
                 {
@@ -347,16 +372,34 @@ Kind yylex()
             }
         }
         
-        if(s == STATE_END_NUM)
+        if(s == STATE_END_INTNUM)
         {
             yytext_buffer[yytext_len] = '\0';
 
-            kd = NUM;
+            yylval.ival = atoi(yytext_buffer);
+
+            kd = INTNUM;
+            return kd;
+        }
+        else if(s == STATE_END_DECIMAL)
+        {
+            yytext_buffer[yytext_len] = '\0';
+
+            yylval.dval = strtod(yytext_buffer, NULL);
+
+            kd = DECIMAL;
             return kd;
         }
         else if(s == STATE_END_IDENTIFIER_NAME)
         {
             yytext_buffer[yytext_len] = '\0';
+
+            yylval.sval = malloc(strlen(yytext_buffer) + 1);
+            if (yylval.sval == NULL) {
+                fprintf(stderr, "Memory allocation failed\n");
+                exit(1);
+            }
+            strcpy(yylval.sval, yytext_buffer);
 
             kd = IDENTIFIER_NAME;
             return kd;

@@ -79,9 +79,13 @@ int main()
 
     while((kind = yylex()) != end)
     {
-        if(kind == NUM)
+        if(kind == INTNUM)
         {
-            printf("NUM\n");
+            printf("INTNUM: %d\n", yylval.ival);
+        }
+        else if(kind == DECIMAL)
+        {
+            printf("DECIMAL: %f\n", yylval.dval);
         }
         else if(kind == ADD)
         {
@@ -249,7 +253,7 @@ int main()
         }
         else if(kind == IDENTIFIER_NAME)
         {
-            printf("IDENTIFIER_NAME\n");
+            printf("IDENTIFIER_NAME: %s\n", yylval.sval);
         }
         else
         {
