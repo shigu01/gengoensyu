@@ -12,19 +12,26 @@ typedef enum
     STATE_WORD,
     STATE_RESERVED_WORD,
     STATE_VARIAVLE_NAME,
-    STATE_ENDNUM,
+    STATE_END_NUM,
+    STATE_END_VARIAVLE_NAME,
     STATE_ERROR
 
 }State;
 
 static char input[MAX];
+static int input_len = 0;
 static int i = 0;
-char yytext[MAX];
-int yytext_len = 0;
+static char yytext_buffer[MAX];
+static int yytext_len = 0;
+char* yytext = yytext_buffer;
+
+extern const struct keyword *in_word_set(char*, unsigned int);
+struct keyword* p;
 
 void init_lexer(char str[])
 {
     snprintf(input, sizeof(input), "%s", str);
+    input_len = strlen(input);
     i = 0;
 }
 
@@ -37,11 +44,10 @@ Kind yylex()
     Kind kd; //これを返す
 
     YYSTYPE yylval;
-    memset(yytext, 0, sizeof(yytext));
+    memset(yytext_buffer, 0, sizeof(yytext_buffer));
     yytext_len = 0;
     State s = STATE_INITIAL;
-    int input_len = strlen(input);
-
+    
     while(i < input_len)
     {    
         if(s == STATE_INITIAL)
@@ -49,19 +55,23 @@ Kind yylex()
             if(input[i] == '0')
             {
                 s = STATE_ZERO;
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
             }
             else if(input[i] >= '1' && input[i] <= '9')
             {
                 s = STATE_NUM;
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
             }
             else if(strchr("+-*/%&|=!<>()", input[i]) != NULL)
             {
+                s = STATE_OPERATION;
+
                 if(input[i] == '+')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = ADD_ASSIGN;
                         i++;
                     }
@@ -72,8 +82,10 @@ Kind yylex()
                 }
                 else if(input[i] == '-')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = SUB_ASSIGN;
                         i++;
                     }
@@ -84,8 +96,10 @@ Kind yylex()
                 }
                 else if(input[i] == '*')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = MUL_ASSIGN;
                         i++;
                     }
@@ -96,8 +110,10 @@ Kind yylex()
                 }
                 else if(input[i] == '/')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = DIV_ASSIGN;
                         i++;
                     }
@@ -108,12 +124,15 @@ Kind yylex()
                 }
                 else if(input[i] == '%')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = MOD;
                 }
                 else if(input[i] == '&')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '&')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = AND;
                         i++;
                     }
@@ -124,8 +143,10 @@ Kind yylex()
                 }
                 else if(input[i] == '|')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '|')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = OR;
                         i++;
                     }
@@ -136,8 +157,10 @@ Kind yylex()
                 }
                 else if(input[i] == '=')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = EQ;
                         i++;
                     }
@@ -148,8 +171,10 @@ Kind yylex()
                 }
                 else if(input[i] == '!')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = NEQ;
                         i++;
                     }
@@ -160,8 +185,10 @@ Kind yylex()
                 }
                 else if(input[i] == '>')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = GE;
                         i++;
                     }
@@ -172,8 +199,10 @@ Kind yylex()
                 }
                 else if(input[i] == '<')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     if(input[i+1] == '=')
                     {
+                        yytext_buffer[yytext_len++] = input[i+1];
                         kd = LE;
                         i++;
                     }
@@ -186,43 +215,53 @@ Kind yylex()
 
                 else if(input[i] == '(')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = LPAREN;
                 }
                 else if(input[i] == ')')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = RPAREN;
                 }
                 else if(input[i] == '{')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = LBRACE;
                 }
                 else if(input[i] == '}')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = RBRACE;
                 }
                 else if(input[i] == ',')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = COMMA;
                 }
                 else if(input[i] == ';')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = SEMICOLON;
                 }
                 else if(input[i] == ':')
                 {
+                    yytext_buffer[yytext_len++] = input[i];
                     kd = COLON;
                 }
-                
-                s = STATE_OPERATION;
             }
             else if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
             {
                 s = STATE_WORD;
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
+            }
+            else if(input[i] == '_')
+            {
+                s = STATE_VARIAVLE_NAME;
+                yytext_buffer[yytext_len++] = input[i];
             }
             else if(input[i] == ' ' || input[i] == '\0' || input[i] == '\n')
             {
-                kd = end;
+                kd = end; //もしinputの最後の文字であればkdはendとして返る。そうでなければ再びwhile文が回って次の文字のkindが代入されるため問題ない。
             }
             else
             {
@@ -231,9 +270,9 @@ Kind yylex()
         }
         else if(s == STATE_ZERO)
         {
-            if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>()", input[i]) != NULL)
+            if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_ENDNUM;
+                s = STATE_END_NUM;
             }
             else
             {
@@ -244,11 +283,11 @@ Kind yylex()
         {
             if(input[i] >= '0' && input[i] <= '9')
             {
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>()", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_ENDNUM;
+                s = STATE_END_NUM;
             }
             else
             {
@@ -257,30 +296,68 @@ Kind yylex()
         }
         else if(s == STATE_OPERATION)
         {
+            yytext_buffer[yytext_len] = '\0';
             return kd;
         }
         else if(s == STATE_WORD)
         {
             if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
             {
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
             }
             else if(input[i] >= '0' && input[i] <= '9')
             {
                 s = STATE_VARIAVLE_NAME;
-                yytext[yytext_len++] = input[i];
+                yytext_buffer[yytext_len++] = input[i];
             }
             else
             {
                 //ここで文字列は終了。予約語かどうか判定する。
+                p = in_word_set(yytext_buffer, yytext_len);
+                if(p == NULL)
+                {
+                    yytext_buffer[yytext_len] = '\0';
+
+                    kd = VARIAVLE_NAME;
+                    return kd;
+                }
+                else
+                {
+                    yytext_buffer[yytext_len] = '\0';
+
+                    kd = p->kind;
+                    return kd;
+                }
+            }
+        }
+        else if(STATE_VARIAVLE_NAME)
+        {
+            if((input[i] >= '0' && input[i] <= '9') || (input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z') || input[i] == '_')
+            {
+                yytext_buffer[yytext_len++] = input[i];
+            }
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            {
+                s = STATE_END_VARIAVLE_NAME;
+            }
+            else
+            {
+                s = STATE_ERROR;
             }
         }
         
-        if(s == STATE_ENDNUM)
+        if(s == STATE_END_NUM)
         {
-            yytext[yytext_len] = '\0';
+            yytext_buffer[yytext_len] = '\0';
 
             kd = NUM;
+            return kd;
+        }
+        else if(s == STATE_END_VARIAVLE_NAME)
+        {
+            yytext_buffer[yytext_len] = '\0';
+
+            kd = VARIAVLE_NAME;
             return kd;
         }
         else if(s == STATE_ERROR)

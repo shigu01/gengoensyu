@@ -51,9 +51,17 @@ typedef enum
     FALSE,
     BOOLEAN,
 
+    VARIAVLE_NAME,
+
     end
 
 }Kind;
+
+struct keyword
+{
+    const char* name;
+    Kind kind;
+};
 
 typedef union {
     int    ival;
