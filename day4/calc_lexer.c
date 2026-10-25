@@ -9,6 +9,9 @@ typedef enum
     STATE_ZERO,
     STATE_NUM,
     STATE_OPERATION,
+    STATE_WORD,
+    STATE_RESERVED_WORD,
+    STATE_VARIAVLE_NAME,
     STATE_ENDNUM,
     STATE_ERROR
 
@@ -25,6 +28,10 @@ void init_lexer(char str[])
     i = 0;
 }
 
+//STATE_WORDの続きから。あと少数も入力される想定に変更。
+
+
+
 Kind yylex()
 {
     Kind kd; //これを返す
@@ -33,8 +40,9 @@ Kind yylex()
     memset(yytext, 0, sizeof(yytext));
     yytext_len = 0;
     State s = STATE_INITIAL;
-    
-    while(i < strlen(input))
+    int input_len = strlen(input);
+
+    while(i < input_len)
     {    
         if(s == STATE_INITIAL)
         {
@@ -48,34 +56,169 @@ Kind yylex()
                 s = STATE_NUM;
                 yytext[yytext_len++] = input[i];
             }
-            else if(strchr("+-*/()", input[i]) != NULL)
+            else if(strchr("+-*/%&|=!<>()", input[i]) != NULL)
             {
                 if(input[i] == '+')
                 {
-                    kd = plus;
+                    if(input[i+1] == '=')
+                    {
+                        kd = ADD_ASSIGN;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = ADD;
+                    }
                 }
                 else if(input[i] == '-')
                 {
-                    kd = minus;
+                    if(input[i+1] == '=')
+                    {
+                        kd = SUB_ASSIGN;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = SUB;
+                    }
                 }
                 else if(input[i] == '*')
                 {
-                    kd = mul;
+                    if(input[i+1] == '=')
+                    {
+                        kd = MUL_ASSIGN;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = MUL;
+                    }
                 }
                 else if(input[i] == '/')
                 {
-                    kd = division;
+                    if(input[i+1] == '=')
+                    {
+                        kd = DIV_ASSIGN;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = DIV;
+                    }
                 }
+                else if(input[i] == '%')
+                {
+                    kd = MOD;
+                }
+                else if(input[i] == '&')
+                {
+                    if(input[i+1] == '&')
+                    {
+                        kd = AND;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = BIT_AND;
+                    }
+                }
+                else if(input[i] == '|')
+                {
+                    if(input[i+1] == '|')
+                    {
+                        kd = OR;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = BIT_OR;
+                    }
+                }
+                else if(input[i] == '=')
+                {
+                    if(input[i+1] == '=')
+                    {
+                        kd = EQ;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = ASSIGN;
+                    }
+                }
+                else if(input[i] == '!')
+                {
+                    if(input[i+1] == '=')
+                    {
+                        kd = NEQ;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = NOT;
+                    }
+                }
+                else if(input[i] == '>')
+                {
+                    if(input[i+1] == '=')
+                    {
+                        kd = GE;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = GT;
+                    }
+                }
+                else if(input[i] == '<')
+                {
+                    if(input[i+1] == '=')
+                    {
+                        kd = LE;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = LT;
+                    }
+                }
+
+
                 else if(input[i] == '(')
                 {
-                    kd = open_paren;
+                    kd = LPAREN;
                 }
                 else if(input[i] == ')')
                 {
-                    kd = close_paren;
+                    kd = RPAREN;
                 }
-
+                else if(input[i] == '{')
+                {
+                    kd = LBRACE;
+                }
+                else if(input[i] == '}')
+                {
+                    kd = RBRACE;
+                }
+                else if(input[i] == ',')
+                {
+                    kd = COMMA;
+                }
+                else if(input[i] == ';')
+                {
+                    kd = SEMICOLON;
+                }
+                else if(input[i] == ':')
+                {
+                    kd = COLON;
+                }
+                
                 s = STATE_OPERATION;
+            }
+            else if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
+            {
+                s = STATE_WORD;
+                yytext[yytext_len++] = input[i];
             }
             else if(input[i] == ' ' || input[i] == '\0' || input[i] == '\n')
             {
@@ -88,7 +231,7 @@ Kind yylex()
         }
         else if(s == STATE_ZERO)
         {
-            if(input[i] == '\0' || strchr(" \t\n\r+-*/()", input[i]) != NULL)
+            if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>()", input[i]) != NULL)
             {
                 s = STATE_ENDNUM;
             }
@@ -103,7 +246,7 @@ Kind yylex()
             {
                 yytext[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/()", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>()", input[i]) != NULL)
             {
                 s = STATE_ENDNUM;
             }
@@ -116,21 +259,29 @@ Kind yylex()
         {
             return kd;
         }
+        else if(s == STATE_WORD)
+        {
+            if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
+            {
+                yytext[yytext_len++] = input[i];
+            }
+            else if(input[i] >= '0' && input[i] <= '9')
+            {
+                s = STATE_VARIAVLE_NAME;
+                yytext[yytext_len++] = input[i];
+            }
+            else
+            {
+                //ここで文字列は終了。予約語かどうか判定する。
+            }
+        }
         
         if(s == STATE_ENDNUM)
         {
             yytext[yytext_len] = '\0';
 
-            kd = num;
-            /*if(sscanf(yytext, "%d", &kd) == 1)
-            {
-                return kd;
-            }
-            else
-            {
-                printf("sscanf error\n");
-                exit(1);
-            }*/
+            kd = NUM;
+            return kd;
         }
         else if(s == STATE_ERROR)
         {
@@ -138,7 +289,7 @@ Kind yylex()
             exit(1);
         }
 
-        i++;   
+        i++;
     }
 
     return kd;

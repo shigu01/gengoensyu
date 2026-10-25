@@ -30,10 +30,10 @@ Token yylex()
     char output[MAX];
     int output_len = 0;
     State s = STATE_INITIAL;
-
+    int input_len = strlen(input);
     //printf("strlen(input) = %ld\n", strlen(input));
     
-    while(i < strlen(input))
+    while(i < input_len)
     {    
         if(s == STATE_INITIAL)
         {
