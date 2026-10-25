@@ -1,12 +1,8 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "calc.h"
 
-extern struct keyword *in_word_set(char*, unsigned int);
-struct keyword* p;
-
-void file_input(char source[], size_t max_size)
+int file_input(char source[], size_t max_size)
 {
     FILE* fp;
     fp = fopen("test.csv", "r");
@@ -14,7 +10,7 @@ void file_input(char source[], size_t max_size)
     if (fp == NULL)
     {
         perror("fopen");
-        exit(1);
+        return 1;
     }
 
     size_t len = 0;
@@ -33,14 +29,14 @@ void file_input(char source[], size_t max_size)
             {
                 printf("Input is too long\n");
                 fclose(fp);
-                exit(1);
+                return 1;
             }
 
             if (ferror(fp))
             {
                 perror("fgetc");
                 fclose(fp);
-                exit(1);
+                return 1;
             }
 
             break;
@@ -55,7 +51,7 @@ void file_input(char source[], size_t max_size)
             {
                 perror("fgets");
                 fclose(fp);
-                exit(1);
+                return 1;
             }
 
             break;
@@ -66,21 +62,203 @@ void file_input(char source[], size_t max_size)
 
     source[len] = '\0';
     fclose(fp);
+
+    return 0;
 }
 
 int main()
 {
+    Kind kind;
     char input[MAX];
-    file_input(input, MAX);
-
-    p = in_word_set(input, strlen(input));
-    if (p == NULL) {
-        printf("no match.->\n%s\n", input);
-    } else {
-        printf("match!\n");
-        printf("name  = %s\n", p->name);
-        printf("kind = %u\n", p->kind);              
+    if(file_input(input, MAX) != 0)
+    {
+        return 1;
     }
+
+    init_lexer(input);
+
+    while((kind = yylex()) != end)
+    {
+        if(kind == NUM)
+        {
+            printf("NUM\n");
+        }
+        else if(kind == ADD)
+        {
+            printf("ADD\n");
+        }
+        else if(kind == SUB)
+        {
+            printf("SUB\n");
+        }
+        else if(kind == MUL)
+        {
+            printf("MUL\n");
+        }
+        else if(kind == DIV)
+        {
+            printf("DIV\n");
+        }
+        else if(kind == MOD)
+        {
+            printf("MOD\n");
+        }
+        else if(kind == EQ)
+        {
+            printf("EQ\n");
+        }
+        else if(kind == NEQ)
+        {
+            printf("NEQ\n");
+        }
+        else if(kind == NOT)
+        {
+            printf("NOT\n");
+        }
+        else if(kind == LT)
+        {
+            printf("LT\n");
+        }
+        else if(kind == LE)
+        {
+            printf("LE\n");
+        }
+        else if(kind == GT)
+        {
+            printf("GT\n");
+        }
+        else if(kind == GE)
+        {
+            printf("GE\n");
+        }
+        else if(kind == ASSIGN)
+        {
+            printf("ASSIGN\n");
+        }
+        else if(kind == ADD_ASSIGN)
+        {
+            printf("ADD_ASSIGN\n");
+        }
+        else if(kind == SUB_ASSIGN)
+        {
+            printf("SUB_ASSIGN\n");
+        }
+        else if(kind == MUL_ASSIGN)
+        {
+            printf("MUL_ASSIGN\n");
+        }
+        else if(kind == DIV_ASSIGN)
+        {
+            printf("DIV_ASSIGN\n");
+        }
+        else if(kind == AND)
+        {
+            printf("AND\n");
+        }
+        else if(kind == OR)
+        {
+            printf("OR\n");
+        }
+        else if(kind == BIT_AND)
+        {
+            printf("BIT_AND\n");
+        }
+        else if(kind == BIT_OR)
+        {
+            printf("BIT_OR\n");
+        }
+        else if(kind == LPAREN)
+        {
+            printf("LPAREN\n");
+        }
+        else if(kind == RPAREN)
+        {
+            printf("RPAREN\n");
+        }
+        else if(kind == LBRACE)
+        {
+            printf("LBRACE\n");
+        }
+        else if(kind == RBRACE)
+        {
+            printf("RBRACE\n");
+        }
+        else if(kind == COMMA)
+        {
+            printf("COMMA\n");
+        }
+        else if(kind == SEMICOLON)
+        {
+            printf("SEMICOLON\n");
+        }
+        else if(kind == COLON)
+        {
+            printf("COLON\n");
+        }
+        else if(kind == INT)
+        {
+            printf("INT\n");
+        }
+        else if(kind == DOUBLE)
+        {
+            printf("DOUBLE\n");
+        }
+        else if(kind == IF)
+        {
+            printf("IF\n");
+        }
+        else if(kind == ELSE)
+        {
+            printf("ELSE\n");
+        }
+        else if(kind == ELSIF)
+        {
+            printf("ELSIF\n");
+        }
+        else if(kind == WHILE)
+        {
+            printf("WHILE\n");
+        }
+        else if(kind == FOR)
+        {
+            printf("FOR\n");
+        }
+        else if(kind == RETURN)
+        {
+            printf("RETURN\n");
+        }
+        else if(kind == BREAK)
+        {
+            printf("BREAK\n");
+        }
+        else if(kind == CONTINUE)
+        {
+            printf("CONTINUE\n");
+        }
+        else if(kind == TRUE)
+        {
+            printf("TRUE\n");
+        }
+        else if(kind == FALSE)
+        {
+            printf("FALSE\n");
+        }
+        else if(kind == BOOLEAN)
+        {
+            printf("BOOLEAN\n");
+        }
+        else if(kind == IDENTIFIER_NAME)
+        {
+            printf("IDENTIFIER_NAME\n");
+        }
+        else
+        {
+            printf("Unknown kind (%d)\n", kind);
+            return 1;
+        }
+    }
+    
+    printf("End of file\n");
 
     return 0;
 }

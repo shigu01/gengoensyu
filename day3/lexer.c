@@ -1,3 +1,5 @@
+//少数の実装とyylvalをやる。
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

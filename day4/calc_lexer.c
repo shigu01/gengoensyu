@@ -11,9 +11,9 @@ typedef enum
     STATE_OPERATION,
     STATE_WORD,
     STATE_RESERVED_WORD,
-    STATE_VARIAVLE_NAME,
+    STATE_IDENTIFIER_NAME,
     STATE_END_NUM,
-    STATE_END_VARIAVLE_NAME,
+    STATE_END_IDENTIFIER_NAME,
     STATE_ERROR
 
 }State;
@@ -24,9 +24,9 @@ static int i = 0;
 static char yytext_buffer[MAX];
 static int yytext_len = 0;
 char* yytext = yytext_buffer;
+YYSTYPE yylval;
 
 extern const struct keyword *in_word_set(char*, unsigned int);
-struct keyword* p;
 
 void init_lexer(char str[])
 {
@@ -35,20 +35,20 @@ void init_lexer(char str[])
     i = 0;
 }
 
-//STATE_WORDの続きから。あと少数も入力される想定に変更。
-
-
-
 Kind yylex()
 {
-    Kind kd; //これを返す
+    if(i >= input_len)
+    {
+        return end;
+    }
 
-    YYSTYPE yylval;
+    Kind kd = end; //これを返す
+
     memset(yytext_buffer, 0, sizeof(yytext_buffer));
     yytext_len = 0;
     State s = STATE_INITIAL;
     
-    while(i < input_len)
+    while(i <= input_len)
     {    
         if(s == STATE_INITIAL)
         {
@@ -62,7 +62,7 @@ Kind yylex()
                 s = STATE_NUM;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(strchr("+-*/%&|=!<>()", input[i]) != NULL)
+            else if(strchr("+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
                 s = STATE_OPERATION;
 
@@ -256,10 +256,10 @@ Kind yylex()
             }
             else if(input[i] == '_')
             {
-                s = STATE_VARIAVLE_NAME;
+                s = STATE_IDENTIFIER_NAME;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == ' ' || input[i] == '\0' || input[i] == '\n')
+            else if(input[i] == '\0' || strchr(" \t\n\r", input[i]) != NULL)
             {
                 kd = end; //もしinputの最後の文字であればkdはendとして返る。そうでなければ再びwhile文が回って次の文字のkindが代入されるため問題ない。
             }
@@ -305,20 +305,21 @@ Kind yylex()
             {
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] >= '0' && input[i] <= '9')
+            else if((input[i] >= '0' && input[i] <= '9') || input[i] == '_')
             {
-                s = STATE_VARIAVLE_NAME;
+                s = STATE_IDENTIFIER_NAME;
                 yytext_buffer[yytext_len++] = input[i];
             }
             else
             {
                 //ここで文字列は終了。予約語かどうか判定する。
+                const struct keyword* p;
                 p = in_word_set(yytext_buffer, yytext_len);
                 if(p == NULL)
                 {
                     yytext_buffer[yytext_len] = '\0';
 
-                    kd = VARIAVLE_NAME;
+                    kd = IDENTIFIER_NAME;
                     return kd;
                 }
                 else
@@ -330,7 +331,7 @@ Kind yylex()
                 }
             }
         }
-        else if(STATE_VARIAVLE_NAME)
+        else if(s == STATE_IDENTIFIER_NAME)
         {
             if((input[i] >= '0' && input[i] <= '9') || (input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z') || input[i] == '_')
             {
@@ -338,7 +339,7 @@ Kind yylex()
             }
             else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_END_VARIAVLE_NAME;
+                s = STATE_END_IDENTIFIER_NAME;
             }
             else
             {
@@ -353,11 +354,11 @@ Kind yylex()
             kd = NUM;
             return kd;
         }
-        else if(s == STATE_END_VARIAVLE_NAME)
+        else if(s == STATE_END_IDENTIFIER_NAME)
         {
             yytext_buffer[yytext_len] = '\0';
 
-            kd = VARIAVLE_NAME;
+            kd = IDENTIFIER_NAME;
             return kd;
         }
         else if(s == STATE_ERROR)

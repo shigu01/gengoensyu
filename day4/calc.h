@@ -51,7 +51,7 @@ typedef enum
     FALSE,
     BOOLEAN,
 
-    VARIAVLE_NAME,
+    IDENTIFIER_NAME,
 
     end
 
