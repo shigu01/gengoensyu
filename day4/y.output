@@ -1,0 +1,174 @@
+Terminals unused in grammar
+
+    INTNUM
+    DECIMAL
+    ADD
+    SUB
+    MUL
+    DIV
+    MOD
+    EQ
+    NEQ
+    NOT
+    LT
+    LE
+    GT
+    GE
+    ASSIGN
+    ADD_ASSIGN
+    SUB_ASSIGN
+    MUL_ASSIGN
+    DIV_ASSIGN
+    AND
+    OR
+    BIT_AND
+    BIT_OR
+    LBRACE
+    RBRACE
+    COMMA
+    COLON
+    INT
+    DOUBLE
+    STRING
+    IF
+    ELSE
+    ELSIF
+    WHILE
+    FOR
+    RETURN
+    BREAK
+    CONTINUE
+    TRUE
+    FALSE
+    BOOLEAN
+
+
+Grammar
+
+    0 $accept: translation_unit $end
+
+    1 translation_unit: statement
+
+    2 statement: IDENTIFIER LPAREN RPAREN SEMICOLON
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    error (256)
+    INTNUM (258)
+    DECIMAL (259)
+    ADD (260)
+    SUB (261)
+    MUL (262)
+    DIV (263)
+    MOD (264)
+    EQ (265)
+    NEQ (266)
+    NOT (267)
+    LT (268)
+    LE (269)
+    GT (270)
+    GE (271)
+    ASSIGN (272)
+    ADD_ASSIGN (273)
+    SUB_ASSIGN (274)
+    MUL_ASSIGN (275)
+    DIV_ASSIGN (276)
+    AND (277)
+    OR (278)
+    BIT_AND (279)
+    BIT_OR (280)
+    LPAREN (281) 2
+    RPAREN (282) 2
+    LBRACE (283)
+    RBRACE (284)
+    COMMA (285)
+    SEMICOLON (286) 2
+    COLON (287)
+    INT (288)
+    DOUBLE (289)
+    STRING (290)
+    IF (291)
+    ELSE (292)
+    ELSIF (293)
+    WHILE (294)
+    FOR (295)
+    RETURN (296)
+    BREAK (297)
+    CONTINUE (298)
+    TRUE (299)
+    FALSE (300)
+    BOOLEAN (301)
+    IDENTIFIER (302) 2
+
+
+Nonterminals, with rules where they appear
+
+    $accept (48)
+        on left: 0
+    translation_unit (49)
+        on left: 1
+        on right: 0
+    statement (50)
+        on left: 2
+        on right: 1
+
+
+State 0
+
+    0 $accept: • translation_unit $end
+
+    IDENTIFIER  shift, and go to state 1
+
+    translation_unit  go to state 2
+    statement         go to state 3
+
+
+State 1
+
+    2 statement: IDENTIFIER • LPAREN RPAREN SEMICOLON
+
+    LPAREN  shift, and go to state 4
+
+
+State 2
+
+    0 $accept: translation_unit • $end
+
+    $end  shift, and go to state 5
+
+
+State 3
+
+    1 translation_unit: statement •
+
+    $default  reduce using rule 1 (translation_unit)
+
+
+State 4
+
+    2 statement: IDENTIFIER LPAREN • RPAREN SEMICOLON
+
+    RPAREN  shift, and go to state 6
+
+
+State 5
+
+    0 $accept: translation_unit $end •
+
+    $default  accept
+
+
+State 6
+
+    2 statement: IDENTIFIER LPAREN RPAREN • SEMICOLON
+
+    SEMICOLON  shift, and go to state 7
+
+
+State 7
+
+    2 statement: IDENTIFIER LPAREN RPAREN SEMICOLON •
+
+    $default  reduce using rule 2 (statement)

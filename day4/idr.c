@@ -32,9 +32,10 @@
 #line 1 "reserved_word.key"
 
 #include "calc.h"
+#include "y.tab.h"
 #include <string.h>
 
-#define TOTAL_KEYWORDS 13
+#define TOTAL_KEYWORDS 14
 #define MIN_WORD_LENGTH 2
 #define MAX_WORD_LENGTH 8
 #define MIN_HASH_VALUE 2
@@ -63,8 +64,8 @@ hash (register const char *str, register size_t len)
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 10,  5,
-       5,  0,  5, 21, 21,  0, 21, 21, 21, 21,
-      21, 21, 21, 21,  0, 21,  5, 21, 21, 15,
+      10,  0,  5, 21, 21,  0, 21, 21, 21, 21,
+      21, 21, 21, 21,  5,  0,  5, 21, 21, 15,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
@@ -89,36 +90,37 @@ in_word_set (register const char *str, register size_t len)
   static struct keyword wordlist[] =
     {
       {""}, {""},
-#line 15 "reserved_word.key"
-      {"if", IF},
-#line 13 "reserved_word.key"
-      {"int", INT},
-#line 16 "reserved_word.key"
-      {"else", ELSE},
 #line 17 "reserved_word.key"
-      {"elsif", ELSIF},
-#line 20 "reserved_word.key"
-      {"return", RETURN},
-      {""},
-#line 19 "reserved_word.key"
-      {"for", FOR},
-#line 23 "reserved_word.key"
-      {"true", TRUE},
-#line 24 "reserved_word.key"
-      {"false", FALSE},
+      {"if", IF},
 #line 14 "reserved_word.key"
-      {"double", DOUBLE},
-      {""},
-#line 22 "reserved_word.key"
-      {"continue", CONTINUE},
+      {"int", INT},
+#line 18 "reserved_word.key"
+      {"else", ELSE},
+#line 19 "reserved_word.key"
+      {"elsif", ELSIF},
+#line 16 "reserved_word.key"
+      {"string", STRING},
       {""},
 #line 21 "reserved_word.key"
-      {"break", BREAK},
-      {""},
+      {"for", FOR},
 #line 25 "reserved_word.key"
+      {"true", TRUE},
+#line 26 "reserved_word.key"
+      {"false", FALSE},
+#line 22 "reserved_word.key"
+      {"return", RETURN},
+      {""},
+#line 24 "reserved_word.key"
+      {"continue", CONTINUE},
+      {""},
+#line 23 "reserved_word.key"
+      {"break", BREAK},
+#line 15 "reserved_word.key"
+      {"double", DOUBLE},
+#line 27 "reserved_word.key"
       {"boolean", BOOLEAN},
       {""}, {""},
-#line 18 "reserved_word.key"
+#line 20 "reserved_word.key"
       {"while", WHILE}
     };
 

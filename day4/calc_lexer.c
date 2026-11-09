@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "calc.h"
+#include "y.tab.h"
 
 typedef enum
 {
@@ -13,10 +14,10 @@ typedef enum
     STATE_OPERATION,
     STATE_WORD,
     STATE_RESERVED_WORD,
-    STATE_IDENTIFIER_NAME,
+    STATE_IDENTIFIER,
     STATE_END_INTNUM,
     STATE_END_DECIMAL,
-    STATE_END_IDENTIFIER_NAME,
+    STATE_END_IDENTIFIER,
     STATE_ERROR
 
 }State;
@@ -27,9 +28,73 @@ static int i = 0;
 static char yytext_buffer[MAX];
 static int yytext_len = 0;
 char* yytext = yytext_buffer;
-YYSTYPE yylval;
+//YYSTYPE yylval;
 
 extern const struct keyword *in_word_set(char*, unsigned int);
+
+int file_input(char source[], size_t max_size)
+{
+    FILE* fp;
+    fp = fopen("test.cs", "r");
+
+    if (fp == NULL)
+    {
+        perror("fopen");
+        return 1;
+    }
+
+    size_t len = 0;
+
+    source[0] = '\0';
+
+    while (1)
+    {
+        // 配列に空きがなくなった場合
+        if (len >= max_size - 1)
+        {
+            // まだ読み込む文字が残っているか確認
+            int ch = fgetc(fp);
+
+            if (ch != EOF)
+            {
+                printf("Input is too long\n");
+                fclose(fp);
+                return 1;
+            }
+
+            if (ferror(fp))
+            {
+                perror("fgetc");
+                fclose(fp);
+                return 1;
+            }
+
+            break;
+        }
+
+        // 残りの領域に読み込む
+        char *p = fgets(source + len, max_size - len, fp);
+
+        if (p == NULL)
+        {
+            if (ferror(fp))
+            {
+                perror("fgets");
+                fclose(fp);
+                return 1;
+            }
+
+            break;
+        }
+
+        len += strlen(p);
+    }
+
+    source[len] = '\0';
+    fclose(fp);
+
+    return 0;
+}
 
 void init_lexer(char str[])
 {
@@ -38,14 +103,14 @@ void init_lexer(char str[])
     i = 0;
 }
 
-Kind yylex()
+int yylex()
 {
     if(i >= input_len)
     {
-        return end;
+        return EOF;
     }
 
-    Kind kd = end; //これを返す
+    int kd = EOF; //これを返す
 
     memset(yytext_buffer, 0, sizeof(yytext_buffer));
     yytext_len = 0;
@@ -92,6 +157,10 @@ Kind yylex()
                         kd = SUB_ASSIGN;
                         i++;
                     }
+                    /*else if(input[i+1] >= '0' && input[i+1] <= '9')
+                    {
+                        s = STATE_NUM;
+                    }*/
                     else
                     {
                         kd = SUB;
@@ -259,12 +328,16 @@ Kind yylex()
             }
             else if(input[i] == '_')
             {
-                s = STATE_IDENTIFIER_NAME;
+                s = STATE_IDENTIFIER;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r", input[i]) != NULL)
+            else if(input[i] == '\0')
             {
-                kd = end; //もしinputの最後の文字であればkdはendとして返る。そうでなければ再びwhile文が回って次の文字のkindが代入されるため問題ない。
+                return EOF;
+            }
+            else if(strchr(" \t\n\r", input[i]) != NULL)
+            {
+                //skip
             }
             else
             {
@@ -335,7 +408,7 @@ Kind yylex()
             }
             else if((input[i] >= '0' && input[i] <= '9') || input[i] == '_')
             {
-                s = STATE_IDENTIFIER_NAME;
+                s = STATE_IDENTIFIER;
                 yytext_buffer[yytext_len++] = input[i];
             }
             else
@@ -345,7 +418,7 @@ Kind yylex()
                 p = in_word_set(yytext_buffer, yytext_len);
                 if(p == NULL)
                 {
-                    s = STATE_END_IDENTIFIER_NAME;
+                    s = STATE_END_IDENTIFIER;
                 }
                 else
                 {
@@ -356,7 +429,7 @@ Kind yylex()
                 }
             }
         }
-        else if(s == STATE_IDENTIFIER_NAME)
+        else if(s == STATE_IDENTIFIER)
         {
             if((input[i] >= '0' && input[i] <= '9') || (input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z') || input[i] == '_')
             {
@@ -364,7 +437,7 @@ Kind yylex()
             }
             else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
             {
-                s = STATE_END_IDENTIFIER_NAME;
+                s = STATE_END_IDENTIFIER;
             }
             else
             {
@@ -390,7 +463,7 @@ Kind yylex()
             kd = DECIMAL;
             return kd;
         }
-        else if(s == STATE_END_IDENTIFIER_NAME)
+        else if(s == STATE_END_IDENTIFIER)
         {
             yytext_buffer[yytext_len] = '\0';
 
@@ -401,7 +474,7 @@ Kind yylex()
             }
             strcpy(yylval.sval, yytext_buffer);
 
-            kd = IDENTIFIER_NAME;
+            kd = IDENTIFIER;
             return kd;
         }
         else if(s == STATE_ERROR)

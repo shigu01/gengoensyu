@@ -4,7 +4,7 @@
 
 #define MAX 1024
 
-typedef enum
+/*typedef enum
 {
     INTNUM,
     DECIMAL,
@@ -40,6 +40,7 @@ typedef enum
 
     INT,
     DOUBLE,
+    STRING,
     IF,
     ELSE,
     ELSIF,
@@ -52,27 +53,30 @@ typedef enum
     FALSE,
     BOOLEAN,
 
-    IDENTIFIER_NAME,
-
-    end
+    IDENTIFIER,
 
 }Kind;
-
-struct keyword
-{
-    const char* name;
-    Kind kind;
-};
 
 typedef union {
     int    ival;
     double dval;
     char  *sval;
 } YYSTYPE;
-
+ 
 extern YYSTYPE yylval;
+*/
+
+struct keyword
+{
+    const char* name;
+    int kind;
+};
+
+
+
+
 
 void init_lexer(char str[]);
-Kind yylex();
+int yylex();
 
 #endif

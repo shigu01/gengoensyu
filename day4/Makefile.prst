@@ -1,0 +1,36 @@
+CC = gcc
+CFLAGS = -g -DDEBUG
+
+OBJS = y.tab.o calc_lexer.o idr.o parsetest.o
+OBJS2 = calc_main.o calc_lexer.o idr.o
+
+# 実行ファイルの生成
+prst: $(OBJS)
+	$(CC) -o prst $(OBJS)
+
+calc: $(OBJS2)
+	$(CC) -o calc $(OBJS2)
+
+# Bisonによる構文解析器の生成
+y.tab.c y.tab.h &: mycalc.y
+	bison -y -d -v mycalc.y
+
+# 各ファイルのコンパイル
+y.tab.o: y.tab.c y.tab.h
+calc_lexer.o: calc_lexer.c calc.h y.tab.h
+idr.o: idr.c calc.h y.tab.h
+parsetest.o: parsetest.c calc.h
+calc_main.o: calc_main.c calc.h y.tab.h
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# 実行
+run: prst
+	./prst
+
+# 生成ファイルの削除
+clean:
+	rm -f $(OBJS) prst y.tab.c y.tab.h y.output
+
+.PHONY: run clean

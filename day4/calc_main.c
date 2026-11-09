@@ -1,74 +1,14 @@
 #include <stdio.h>
-#include <string.h>
 #include "calc.h"
+#include "y.tab.h"
 
-int file_input(char source[], size_t max_size)
-{
-    FILE* fp;
-    fp = fopen("test.csv", "r");
+YYSTYPE yylval;
 
-    if (fp == NULL)
-    {
-        perror("fopen");
-        return 1;
-    }
-
-    size_t len = 0;
-
-    source[0] = '\0';
-
-    while (1)
-    {
-        // 配列に空きがなくなった場合
-        if (len >= max_size - 1)
-        {
-            // まだ読み込む文字が残っているか確認
-            int ch = fgetc(fp);
-
-            if (ch != EOF)
-            {
-                printf("Input is too long\n");
-                fclose(fp);
-                return 1;
-            }
-
-            if (ferror(fp))
-            {
-                perror("fgetc");
-                fclose(fp);
-                return 1;
-            }
-
-            break;
-        }
-
-        // 残りの領域に読み込む
-        char *p = fgets(source + len, max_size - len, fp);
-
-        if (p == NULL)
-        {
-            if (ferror(fp))
-            {
-                perror("fgets");
-                fclose(fp);
-                return 1;
-            }
-
-            break;
-        }
-
-        len += strlen(p);
-    }
-
-    source[len] = '\0';
-    fclose(fp);
-
-    return 0;
-}
+int file_input(char source[], size_t max_size);
 
 int main()
 {
-    Kind kind;
+    int kind;
     char input[MAX];
     if(file_input(input, MAX) != 0)
     {
@@ -77,7 +17,7 @@ int main()
 
     init_lexer(input);
 
-    while((kind = yylex()) != end)
+    while((kind = yylex()) != EOF)
     {
         if(kind == INTNUM)
         {
@@ -207,6 +147,10 @@ int main()
         {
             printf("DOUBLE\n");
         }
+        else if(kind == STRING)
+        {
+            printf("STRING\n");
+        }
         else if(kind == IF)
         {
             printf("IF\n");
@@ -251,9 +195,9 @@ int main()
         {
             printf("BOOLEAN\n");
         }
-        else if(kind == IDENTIFIER_NAME)
+        else if(kind == IDENTIFIER)
         {
-            printf("IDENTIFIER_NAME: %s\n", yylval.sval);
+            printf("IDENTIFIER: %s\n", yylval.sval);
         }
         else
         {
@@ -261,7 +205,7 @@ int main()
             return 1;
         }
     }
-    
+
     printf("End of file\n");
 
     return 0;
