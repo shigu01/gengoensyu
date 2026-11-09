@@ -32,10 +32,10 @@ char* yytext = yytext_buffer;
 
 extern const struct keyword *in_word_set(char*, unsigned int);
 
-int file_input(char source[], size_t max_size)
+int file_input(char source[], size_t max_size, char filename[])
 {
     FILE* fp;
-    fp = fopen("test.cs", "r");
+    fp = fopen(filename, "r");
 
     if (fp == NULL)
     {
@@ -140,7 +140,13 @@ int yylex()
                     if(input[i+1] == '=')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = ADD_ASSIGN;
+                        kd = ADD_ASSIGN_T;
+                        i++;
+                    }
+                    else if(input[i+1] == '+')
+                    {
+                        yytext_buffer[yytext_len++] = input[i+1];
+                        kd = INCREMENT;
                         i++;
                     }
                     else
@@ -154,13 +160,15 @@ int yylex()
                     if(input[i+1] == '=')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = SUB_ASSIGN;
+                        kd = SUB_ASSIGN_T;
                         i++;
                     }
-                    /*else if(input[i+1] >= '0' && input[i+1] <= '9')
+                    else if(input[i+1] == '-')
                     {
-                        s = STATE_NUM;
-                    }*/
+                        yytext_buffer[yytext_len++] = input[i+1];
+                        kd = DECREMENT;
+                        i++;
+                    }
                     else
                     {
                         kd = SUB;
@@ -172,7 +180,7 @@ int yylex()
                     if(input[i+1] == '=')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = MUL_ASSIGN;
+                        kd = MUL_ASSIGN_T;
                         i++;
                     }
                     else
@@ -186,7 +194,7 @@ int yylex()
                     if(input[i+1] == '=')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = DIV_ASSIGN;
+                        kd = DIV_ASSIGN_T;
                         i++;
                     }
                     else
@@ -197,7 +205,16 @@ int yylex()
                 else if(input[i] == '%')
                 {
                     yytext_buffer[yytext_len++] = input[i];
-                    kd = MOD;
+                    if(input[i+1] == '=')
+                    {
+                        yytext_buffer[yytext_len++] = input[i+1];
+                        kd = MOD_ASSIGN_T;
+                        i++;
+                    }
+                    else
+                    {
+                        kd = MOD;
+                    }
                 }
                 else if(input[i] == '&')
                 {
@@ -205,7 +222,7 @@ int yylex()
                     if(input[i+1] == '&')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = AND;
+                        kd = LOGICAL_AND;
                         i++;
                     }
                     else
@@ -219,7 +236,7 @@ int yylex()
                     if(input[i+1] == '|')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = OR;
+                        kd = LOGICAL_OR;
                         i++;
                     }
                     else
@@ -238,7 +255,7 @@ int yylex()
                     }
                     else
                     {
-                        kd = ASSIGN;
+                        kd = ASSIGN_T;
                     }
                 }
                 else if(input[i] == '!')
@@ -247,12 +264,12 @@ int yylex()
                     if(input[i+1] == '=')
                     {
                         yytext_buffer[yytext_len++] = input[i+1];
-                        kd = NEQ;
+                        kd = NE;
                         i++;
                     }
                     else
                     {
-                        kd = NOT;
+                        kd = EXCLAMATION;
                     }
                 }
                 else if(input[i] == '>')
@@ -288,22 +305,22 @@ int yylex()
                 else if(input[i] == '(')
                 {
                     yytext_buffer[yytext_len++] = input[i];
-                    kd = LPAREN;
+                    kd = LP;
                 }
                 else if(input[i] == ')')
                 {
                     yytext_buffer[yytext_len++] = input[i];
-                    kd = RPAREN;
+                    kd = RP;
                 }
                 else if(input[i] == '{')
                 {
                     yytext_buffer[yytext_len++] = input[i];
-                    kd = LBRACE;
+                    kd = LC;
                 }
                 else if(input[i] == '}')
                 {
                     yytext_buffer[yytext_len++] = input[i];
-                    kd = RBRACE;
+                    kd = RC;
                 }
                 else if(input[i] == ',')
                 {
@@ -339,9 +356,26 @@ int yylex()
             {
                 //skip
             }
+            else if(input[i] == '#')
+            {
+                // 改行または入力終端まで読み飛ばす
+                while(i < input_len && input[i] != '\n')
+                {
+                    i++;
+                }
+
+                // 改行も読み飛ばす
+                if(input[i] == '\n')
+                {
+                    i++;
+                }
+
+                continue;
+            }
             else
             {
                 s = STATE_ERROR;
+                yytext_buffer[yytext_len++] = input[i];
             }
         }
         else if(s == STATE_ZERO)
@@ -395,11 +429,6 @@ int yylex()
                 s = STATE_ERROR;
             }
         }
-        else if(s == STATE_OPERATION)
-        {
-            yytext_buffer[yytext_len] = '\0';
-            return kd;
-        }
         else if(s == STATE_WORD)
         {
             if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
@@ -451,7 +480,7 @@ int yylex()
 
             yylval.ival = atoi(yytext_buffer);
 
-            kd = INTNUM;
+            kd = INT_LITERAL;
             return kd;
         }
         else if(s == STATE_END_DECIMAL)
@@ -460,7 +489,7 @@ int yylex()
 
             yylval.dval = strtod(yytext_buffer, NULL);
 
-            kd = DECIMAL;
+            kd = DOUBLE_LITERAL;
             return kd;
         }
         else if(s == STATE_END_IDENTIFIER)
@@ -477,9 +506,16 @@ int yylex()
             kd = IDENTIFIER;
             return kd;
         }
+        else if(s == STATE_OPERATION)
+        {
+            yytext_buffer[yytext_len] = '\0';
+            i++;
+            return kd;
+        }
         else if(s == STATE_ERROR)
         {
             printf("Lexical analysis error\n");
+            printf("yytext :%s\n",yytext);
             exit(1);
         }
 

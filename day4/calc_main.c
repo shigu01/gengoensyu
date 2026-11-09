@@ -4,13 +4,13 @@
 
 YYSTYPE yylval;
 
-int file_input(char source[], size_t max_size);
+int file_input(char source[], size_t max_size, char filename[]);
 
 int main()
 {
     int kind;
     char input[MAX];
-    if(file_input(input, MAX) != 0)
+    if(file_input(input, MAX, "test.csv") != 0)
     {
         return 1;
     }
@@ -19,13 +19,13 @@ int main()
 
     while((kind = yylex()) != EOF)
     {
-        if(kind == INTNUM)
+        if(kind == INT_LITERAL)
         {
-            printf("INTNUM: %d\n", yylval.ival);
+            printf("INT_LITERAL: %d\n", yylval.ival);
         }
-        else if(kind == DECIMAL)
+        else if(kind == DOUBLE_LITERAL)
         {
-            printf("DECIMAL: %f\n", yylval.dval);
+            printf("DOBLE_LITERAL: %f\n", yylval.dval);
         }
         else if(kind == ADD)
         {
@@ -51,13 +51,13 @@ int main()
         {
             printf("EQ\n");
         }
-        else if(kind == NEQ)
+        else if(kind == NE)
         {
-            printf("NEQ\n");
+            printf("NE\n");
         }
-        else if(kind == NOT)
+        else if(kind == EXCLAMATION)
         {
-            printf("NOT\n");
+            printf("EXCLAMATION\n");
         }
         else if(kind == LT)
         {
@@ -75,33 +75,37 @@ int main()
         {
             printf("GE\n");
         }
-        else if(kind == ASSIGN)
+        else if(kind == ASSIGN_T)
         {
-            printf("ASSIGN\n");
+            printf("ASSIGN_T\n");
         }
-        else if(kind == ADD_ASSIGN)
+        else if(kind == ADD_ASSIGN_T)
         {
-            printf("ADD_ASSIGN\n");
+            printf("ADD_ASSIGN_T\n");
         }
-        else if(kind == SUB_ASSIGN)
+        else if(kind == SUB_ASSIGN_T)
         {
-            printf("SUB_ASSIGN\n");
+            printf("SUB_ASSIGN_T\n");
         }
-        else if(kind == MUL_ASSIGN)
+        else if(kind == MUL_ASSIGN_T)
         {
-            printf("MUL_ASSIGN\n");
+            printf("MUL_ASSIGN_T\n");
         }
-        else if(kind == DIV_ASSIGN)
+        else if(kind == DIV_ASSIGN_T)
         {
-            printf("DIV_ASSIGN\n");
+            printf("DIV_ASSIGN_T\n");
         }
-        else if(kind == AND)
+        else if(kind == MOD_ASSIGN_T)
         {
-            printf("AND\n");
+            printf("MOD_ASSIGN_T\n");
         }
-        else if(kind == OR)
+        else if(kind == LOGICAL_AND)
         {
-            printf("OR\n");
+            printf("LOGICAL_AND\n");
+        }
+        else if(kind == LOGICAL_OR)
+        {
+            printf("LOGICAL_OR\n");
         }
         else if(kind == BIT_AND)
         {
@@ -111,21 +115,29 @@ int main()
         {
             printf("BIT_OR\n");
         }
-        else if(kind == LPAREN)
+        else if(kind == INCREMENT)
         {
-            printf("LPAREN\n");
+            printf("INCREMENT\n");
         }
-        else if(kind == RPAREN)
+        else if(kind == DECREMENT)
         {
-            printf("RPAREN\n");
+            printf("DECREMENT\n");
         }
-        else if(kind == LBRACE)
+        else if(kind == LP)
         {
-            printf("LBRACE\n");
+            printf("LP\n");
         }
-        else if(kind == RBRACE)
+        else if(kind == RP)
         {
-            printf("RBRACE\n");
+            printf("RP\n");
+        }
+        else if(kind == LC)
+        {
+            printf("LC\n");
+        }
+        else if(kind == RC)
+        {
+            printf("RC\n");
         }
         else if(kind == COMMA)
         {
@@ -139,17 +151,17 @@ int main()
         {
             printf("COLON\n");
         }
-        else if(kind == INT)
+        else if(kind == INT_T)
         {
-            printf("INT\n");
+            printf("INT_T\n");
         }
-        else if(kind == DOUBLE)
+        else if(kind == DOUBLE_T)
         {
-            printf("DOUBLE\n");
+            printf("DOUBLE_T\n");
         }
-        else if(kind == STRING)
+        else if(kind == STRING_T)
         {
-            printf("STRING\n");
+            printf("STRING_T\n");
         }
         else if(kind == IF)
         {
@@ -183,17 +195,17 @@ int main()
         {
             printf("CONTINUE\n");
         }
-        else if(kind == TRUE)
+        else if(kind == TRUE_T)
         {
-            printf("TRUE\n");
+            printf("TRUE_T\n");
         }
-        else if(kind == FALSE)
+        else if(kind == FALSE_T)
         {
-            printf("FALSE\n");
+            printf("FALSE_T\n");
         }
-        else if(kind == BOOLEAN)
+        else if(kind == BOOLEAN_T)
         {
-            printf("BOOLEAN\n");
+            printf("BOOLEAN_T\n");
         }
         else if(kind == IDENTIFIER)
         {

@@ -2,13 +2,15 @@
 #include <stdlib.h>
 #include "calc.h"
 
+//extern char* yytext;
+
 int main(void) {
 
     extern int yyparse(void);
-    int file_input(char source[], size_t max_size);
+    int file_input(char source[], size_t max_size, char filename[]);
     char input[MAX];
 
-    if(file_input(input, MAX) != 0)
+    if(file_input(input, MAX, "tests/prog1.cs") != 0)
     {
         return 1;
     }

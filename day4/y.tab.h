@@ -54,51 +54,55 @@ extern int yydebug;
     YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    INTNUM = 258,                  /* INTNUM  */
-    DECIMAL = 259,                 /* DECIMAL  */
-    ADD = 260,                     /* ADD  */
-    SUB = 261,                     /* SUB  */
-    MUL = 262,                     /* MUL  */
-    DIV = 263,                     /* DIV  */
-    MOD = 264,                     /* MOD  */
-    EQ = 265,                      /* EQ  */
-    NEQ = 266,                     /* NEQ  */
-    NOT = 267,                     /* NOT  */
-    LT = 268,                      /* LT  */
-    LE = 269,                      /* LE  */
+    LP = 258,                      /* LP  */
+    RP = 259,                      /* RP  */
+    LC = 260,                      /* LC  */
+    RC = 261,                      /* RC  */
+    COMMA = 262,                   /* COMMA  */
+    LOGICAL_AND = 263,             /* LOGICAL_AND  */
+    LOGICAL_OR = 264,              /* LOGICAL_OR  */
+    BIT_AND = 265,                 /* BIT_AND  */
+    BIT_OR = 266,                  /* BIT_OR  */
+    EQ = 267,                      /* EQ  */
+    ASSIGN_T = 268,                /* ASSIGN_T  */
+    NE = 269,                      /* NE  */
     GT = 270,                      /* GT  */
     GE = 271,                      /* GE  */
-    ASSIGN = 272,                  /* ASSIGN  */
-    ADD_ASSIGN = 273,              /* ADD_ASSIGN  */
-    SUB_ASSIGN = 274,              /* SUB_ASSIGN  */
-    MUL_ASSIGN = 275,              /* MUL_ASSIGN  */
-    DIV_ASSIGN = 276,              /* DIV_ASSIGN  */
-    AND = 277,                     /* AND  */
-    OR = 278,                      /* OR  */
-    BIT_AND = 279,                 /* BIT_AND  */
-    BIT_OR = 280,                  /* BIT_OR  */
-    LPAREN = 281,                  /* LPAREN  */
-    RPAREN = 282,                  /* RPAREN  */
-    LBRACE = 283,                  /* LBRACE  */
-    RBRACE = 284,                  /* RBRACE  */
-    COMMA = 285,                   /* COMMA  */
-    SEMICOLON = 286,               /* SEMICOLON  */
-    COLON = 287,                   /* COLON  */
-    INT = 288,                     /* INT  */
-    DOUBLE = 289,                  /* DOUBLE  */
-    STRING = 290,                  /* STRING  */
-    IF = 291,                      /* IF  */
-    ELSE = 292,                    /* ELSE  */
-    ELSIF = 293,                   /* ELSIF  */
-    WHILE = 294,                   /* WHILE  */
-    FOR = 295,                     /* FOR  */
-    RETURN = 296,                  /* RETURN  */
-    BREAK = 297,                   /* BREAK  */
-    CONTINUE = 298,                /* CONTINUE  */
-    TRUE = 299,                    /* TRUE  */
-    FALSE = 300,                   /* FALSE  */
-    BOOLEAN = 301,                 /* BOOLEAN  */
-    IDENTIFIER = 302               /* IDENTIFIER  */
+    LE = 272,                      /* LE  */
+    LT = 273,                      /* LT  */
+    SEMICOLON = 274,               /* SEMICOLON  */
+    COLON = 275,                   /* COLON  */
+    ADD = 276,                     /* ADD  */
+    SUB = 277,                     /* SUB  */
+    MUL = 278,                     /* MUL  */
+    DIV = 279,                     /* DIV  */
+    MOD = 280,                     /* MOD  */
+    ADD_ASSIGN_T = 281,            /* ADD_ASSIGN_T  */
+    SUB_ASSIGN_T = 282,            /* SUB_ASSIGN_T  */
+    MUL_ASSIGN_T = 283,            /* MUL_ASSIGN_T  */
+    DIV_ASSIGN_T = 284,            /* DIV_ASSIGN_T  */
+    MOD_ASSIGN_T = 285,            /* MOD_ASSIGN_T  */
+    INCREMENT = 286,               /* INCREMENT  */
+    DECREMENT = 287,               /* DECREMENT  */
+    EXCLAMATION = 288,             /* EXCLAMATION  */
+    DOT = 289,                     /* DOT  */
+    INT_LITERAL = 290,             /* INT_LITERAL  */
+    DOUBLE_LITERAL = 291,          /* DOUBLE_LITERAL  */
+    IDENTIFIER = 292,              /* IDENTIFIER  */
+    IF = 293,                      /* IF  */
+    ELSE = 294,                    /* ELSE  */
+    ELSIF = 295,                   /* ELSIF  */
+    WHILE = 296,                   /* WHILE  */
+    FOR = 297,                     /* FOR  */
+    RETURN = 298,                  /* RETURN  */
+    BREAK = 299,                   /* BREAK  */
+    CONTINUE = 300,                /* CONTINUE  */
+    TRUE_T = 301,                  /* TRUE_T  */
+    FALSE_T = 302,                 /* FALSE_T  */
+    BOOLEAN_T = 303,               /* BOOLEAN_T  */
+    INT_T = 304,                   /* INT_T  */
+    DOUBLE_T = 305,                /* DOUBLE_T  */
+    STRING_T = 306                 /* STRING_T  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -107,51 +111,55 @@ extern int yydebug;
 #define YYEOF 0
 #define YYerror 256
 #define YYUNDEF 257
-#define INTNUM 258
-#define DECIMAL 259
-#define ADD 260
-#define SUB 261
-#define MUL 262
-#define DIV 263
-#define MOD 264
-#define EQ 265
-#define NEQ 266
-#define NOT 267
-#define LT 268
-#define LE 269
+#define LP 258
+#define RP 259
+#define LC 260
+#define RC 261
+#define COMMA 262
+#define LOGICAL_AND 263
+#define LOGICAL_OR 264
+#define BIT_AND 265
+#define BIT_OR 266
+#define EQ 267
+#define ASSIGN_T 268
+#define NE 269
 #define GT 270
 #define GE 271
-#define ASSIGN 272
-#define ADD_ASSIGN 273
-#define SUB_ASSIGN 274
-#define MUL_ASSIGN 275
-#define DIV_ASSIGN 276
-#define AND 277
-#define OR 278
-#define BIT_AND 279
-#define BIT_OR 280
-#define LPAREN 281
-#define RPAREN 282
-#define LBRACE 283
-#define RBRACE 284
-#define COMMA 285
-#define SEMICOLON 286
-#define COLON 287
-#define INT 288
-#define DOUBLE 289
-#define STRING 290
-#define IF 291
-#define ELSE 292
-#define ELSIF 293
-#define WHILE 294
-#define FOR 295
-#define RETURN 296
-#define BREAK 297
-#define CONTINUE 298
-#define TRUE 299
-#define FALSE 300
-#define BOOLEAN 301
-#define IDENTIFIER 302
+#define LE 272
+#define LT 273
+#define SEMICOLON 274
+#define COLON 275
+#define ADD 276
+#define SUB 277
+#define MUL 278
+#define DIV 279
+#define MOD 280
+#define ADD_ASSIGN_T 281
+#define SUB_ASSIGN_T 282
+#define MUL_ASSIGN_T 283
+#define DIV_ASSIGN_T 284
+#define MOD_ASSIGN_T 285
+#define INCREMENT 286
+#define DECREMENT 287
+#define EXCLAMATION 288
+#define DOT 289
+#define INT_LITERAL 290
+#define DOUBLE_LITERAL 291
+#define IDENTIFIER 292
+#define IF 293
+#define ELSE 294
+#define ELSIF 295
+#define WHILE 296
+#define FOR 297
+#define RETURN 298
+#define BREAK 299
+#define CONTINUE 300
+#define TRUE_T 301
+#define FALSE_T 302
+#define BOOLEAN_T 303
+#define INT_T 304
+#define DOUBLE_T 305
+#define STRING_T 306
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -163,7 +171,7 @@ union YYSTYPE
     double dval;
     char *sval;
 
-#line 167 "y.tab.h"
+#line 175 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

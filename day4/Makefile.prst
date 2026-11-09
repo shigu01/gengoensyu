@@ -15,6 +15,10 @@ calc: $(OBJS2)
 y.tab.c y.tab.h &: mycalc.y
 	bison -y -d -v mycalc.y
 
+# gperfによるキーワードファイルの生成
+idr.c : reserved_word.key
+	gperf -tT reserved_word.key > idr.c
+
 # 各ファイルのコンパイル
 y.tab.o: y.tab.c y.tab.h
 calc_lexer.o: calc_lexer.c calc.h y.tab.h
