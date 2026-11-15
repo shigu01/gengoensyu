@@ -31,9 +31,56 @@ static int yytext_len = 0;
 char* yytext = yytext_buffer;
 //YYSTYPE yylval;
 
+FILE *yyin = NULL;
+static int input_loaded = 0;
+
 extern const struct keyword *in_word_set(char*, unsigned int);
 
-int file_input(char source[], size_t max_size, char filename[])
+static void load_input_from_yyin(void)
+{
+    size_t len = 0;
+    int ch;
+
+    if (yyin == NULL)
+    {
+        fprintf(stderr, "yyin is NULL\n");
+        exit(1);
+    }
+
+    while ((ch = fgetc(yyin)) != EOF)
+    {
+        if (len >= sizeof(input) - 1)
+        {
+            fprintf(stderr, "Input is too long\n");
+            exit(1);
+        }
+
+        input[len++] = (char)ch;
+    }
+
+    if (ferror(yyin))
+    {
+        perror("fgetc");
+        exit(1);
+    }
+
+    input[len] = '\0';
+
+    input_len = (int)len;
+    i = 0;
+    input_loaded = 1;
+}
+
+void lexer_reset(void)
+{
+    input_loaded = 0;
+    input_len = 0;
+    i = 0;
+    yytext_len = 0;
+    yytext_buffer[0] = '\0';
+}
+
+/*int file_input(char source[], size_t max_size, char filename[])
 {
     FILE* fp;
     fp = fopen(filename, "r");
@@ -95,23 +142,30 @@ int file_input(char source[], size_t max_size, char filename[])
     fclose(fp);
 
     return 0;
-}
+}*/
 
 void init_lexer(char str[])
 {
     snprintf(input, sizeof(input), "%s", str);
     input_len = strlen(input);
     i = 0;
+    input_loaded = 1;
 }
 
 int yylex()
 {
-    if(i >= input_len)
+    // 初回だけyyinからファイルを読み込む
+    if (!input_loaded)
     {
-        return EOF;
+        load_input_from_yyin();
     }
 
-    int kd = EOF; //これを返す
+    if(i >= input_len)
+    {
+        return 0;
+    }
+
+    int kd = 0;
 
     memset(yytext_buffer, 0, sizeof(yytext_buffer));
     yytext_len = 0;
