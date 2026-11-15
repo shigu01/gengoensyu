@@ -165,13 +165,15 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 8 "mycalc.y"
+#line 10 "mycalc.y"
 
-    int ival;
-    double dval;
-    char *sval;
+    int                ival;
+    double             dval;
+    char               *sval;
+    Expression         *expression;
+    AssignmentOperator assignment_operator;
 
-#line 175 "y.tab.h"
+#line 177 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

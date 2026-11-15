@@ -69,13 +69,15 @@
 /* First part of user prologue.  */
 #line 1 "mycalc.y"
 
-# include <stdio.h>
-# define YYDEBUG 1
+#include <stdio.h>
+#define YYDEBUG 1
+#include "csua.h"    
 
-int yylex(void);
-int yyerror(const char *str);
+int yyerror(char const *str);
+int yylex();
 
-#line 79 "y.tab.c"
+
+#line 81 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -230,13 +232,15 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 8 "mycalc.y"
+#line 10 "mycalc.y"
 
-    int ival;
-    double dval;
-    char *sval;
+    int                ival;
+    double             dval;
+    char               *sval;
+    Expression         *expression;
+    AssignmentOperator assignment_operator;
 
-#line 240 "y.tab.c"
+#line 244 "y.tab.c"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -714,11 +718,11 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    69,    69,    73,    74,    78,    82,    87,    88,    91,
-      92,    93,    94,    95,    96,   100,   101,   104,   105,   109,
-     110,   111,   115,   116,   117,   118,   119,   123,   124,   125,
-     129,   130,   131,   132,   136,   137,   138,   142,   143,   144,
-     145,   149,   150,   151,   152,   153,   154
+       0,    79,    79,    83,    84,    88,    96,   106,   107,   113,
+     114,   115,   116,   117,   118,   122,   123,   126,   127,   131,
+     132,   133,   137,   138,   139,   140,   141,   145,   146,   147,
+     151,   152,   153,   154,   158,   159,   160,   164,   165,   166,
+     167,   171,   172,   173,   174,   175,   176
 };
 #endif
 
@@ -1324,194 +1328,215 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
+  case 5: /* statement: expression SEMICOLON  */
+#line 89 "mycalc.y"
+        {
+    CS_Compiler* compiler = cs_get_current_compiler();
+    compiler->expr_list = cs_chain_expression_list(compiler->expr_list, (yyvsp[-1].expression));
+        }
+#line 1338 "y.tab.c"
+    break;
+
+  case 6: /* expression: assignment_expression  */
+#line 97 "mycalc.y"
+         { 
+             Expression* expr = (yyvsp[0].expression);
+             printf("type = %d\n", expr->kind);
+             (yyval.expression) = (yyvsp[0].expression);
+         }
+#line 1348 "y.tab.c"
+    break;
+
   case 8: /* assignment_expression: postfix_expression assignment_operator assignment_expression  */
-#line 88 "mycalc.y"
-                                                                       {printf("assign\n");}
-#line 1331 "y.tab.c"
+#line 108 "mycalc.y"
+        {
+          (yyval.expression) = cs_create_assignment_expression((yyvsp[-2].expression), (yyvsp[-1].assignment_operator), (yyvsp[0].expression));
+        }
+#line 1356 "y.tab.c"
     break;
 
   case 9: /* assignment_operator: ASSIGN_T  */
-#line 91 "mycalc.y"
-                          { printf("=\n"); }
-#line 1337 "y.tab.c"
+#line 113 "mycalc.y"
+                          { (yyval.assignment_operator) = ASSIGN;     }
+#line 1362 "y.tab.c"
     break;
 
   case 10: /* assignment_operator: ADD_ASSIGN_T  */
-#line 92 "mycalc.y"
-                          { printf("+=\n"); }
-#line 1343 "y.tab.c"
+#line 114 "mycalc.y"
+                          { (yyval.assignment_operator) = ADD_ASSIGN; }
+#line 1368 "y.tab.c"
     break;
 
   case 11: /* assignment_operator: SUB_ASSIGN_T  */
-#line 93 "mycalc.y"
-                          { printf("-=\n"); }
-#line 1349 "y.tab.c"
+#line 115 "mycalc.y"
+                          { (yyval.assignment_operator) = SUB_ASSIGN; }
+#line 1374 "y.tab.c"
     break;
 
   case 12: /* assignment_operator: MUL_ASSIGN_T  */
-#line 94 "mycalc.y"
-                          { printf("*=\n"); }
-#line 1355 "y.tab.c"
+#line 116 "mycalc.y"
+                          { (yyval.assignment_operator) = MUL_ASSIGN; }
+#line 1380 "y.tab.c"
     break;
 
   case 13: /* assignment_operator: DIV_ASSIGN_T  */
-#line 95 "mycalc.y"
-                          { printf("/=\n"); }
-#line 1361 "y.tab.c"
+#line 117 "mycalc.y"
+                          { (yyval.assignment_operator) = DIV_ASSIGN; }
+#line 1386 "y.tab.c"
     break;
 
   case 14: /* assignment_operator: MOD_ASSIGN_T  */
-#line 96 "mycalc.y"
-                          { printf("%%=\n"); }
-#line 1367 "y.tab.c"
+#line 118 "mycalc.y"
+                          { (yyval.assignment_operator) = MOD_ASSIGN; }
+#line 1392 "y.tab.c"
     break;
 
   case 16: /* logical_or_expression: logical_or_expression LOGICAL_OR logical_and_expression  */
-#line 101 "mycalc.y"
-                                                                  { printf("LOR\n"); }
-#line 1373 "y.tab.c"
+#line 123 "mycalc.y"
+                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_OR_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+#line 1398 "y.tab.c"
     break;
 
   case 18: /* logical_and_expression: logical_and_expression LOGICAL_AND equality_expression  */
-#line 105 "mycalc.y"
-                                                                  { printf("LAND\n"); }
-#line 1379 "y.tab.c"
+#line 127 "mycalc.y"
+                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_AND_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+#line 1404 "y.tab.c"
     break;
 
   case 20: /* equality_expression: equality_expression EQ relational_expression  */
-#line 110 "mycalc.y"
-                                                       { printf("EQ\n"); }
-#line 1385 "y.tab.c"
+#line 132 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(EQ_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+#line 1410 "y.tab.c"
     break;
 
   case 21: /* equality_expression: equality_expression NE relational_expression  */
-#line 111 "mycalc.y"
-                                                       { printf("NE\n"); }
-#line 1391 "y.tab.c"
+#line 133 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(NE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+#line 1416 "y.tab.c"
     break;
 
   case 23: /* relational_expression: relational_expression GT additive_expression  */
-#line 116 "mycalc.y"
-                                                       { printf("gt\n"); }
-#line 1397 "y.tab.c"
+#line 138 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(GT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1422 "y.tab.c"
     break;
 
   case 24: /* relational_expression: relational_expression GE additive_expression  */
-#line 117 "mycalc.y"
-                                                       { printf("ge\n"); }
-#line 1403 "y.tab.c"
+#line 139 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(GE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1428 "y.tab.c"
     break;
 
   case 25: /* relational_expression: relational_expression LT additive_expression  */
-#line 118 "mycalc.y"
-                                                       { printf("lt\n"); }
-#line 1409 "y.tab.c"
+#line 140 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(LT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1434 "y.tab.c"
     break;
 
   case 26: /* relational_expression: relational_expression LE additive_expression  */
-#line 119 "mycalc.y"
-                                                       { printf("ge\n"); }
-#line 1415 "y.tab.c"
+#line 141 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(LE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1440 "y.tab.c"
     break;
 
   case 28: /* additive_expression: additive_expression ADD multiplicative_expression  */
-#line 124 "mycalc.y"
-                                                             { printf("add\n"); }
-#line 1421 "y.tab.c"
+#line 146 "mycalc.y"
+                                                             { (yyval.expression) = cs_create_binary_expression(ADD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1446 "y.tab.c"
     break;
 
   case 29: /* additive_expression: additive_expression SUB multiplicative_expression  */
-#line 125 "mycalc.y"
-                                                             { printf("sub\n"); }
-#line 1427 "y.tab.c"
+#line 147 "mycalc.y"
+                                                             { (yyval.expression) = cs_create_binary_expression(SUB_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1452 "y.tab.c"
     break;
 
   case 31: /* multiplicative_expression: multiplicative_expression MUL unary_expression  */
-#line 130 "mycalc.y"
-                                                         { printf("mul\n"); }
-#line 1433 "y.tab.c"
+#line 152 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(MUL_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1458 "y.tab.c"
     break;
 
   case 32: /* multiplicative_expression: multiplicative_expression DIV unary_expression  */
-#line 131 "mycalc.y"
-                                                         { printf("div\n"); }
-#line 1439 "y.tab.c"
+#line 153 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(DIV_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1464 "y.tab.c"
     break;
 
   case 33: /* multiplicative_expression: multiplicative_expression MOD unary_expression  */
-#line 132 "mycalc.y"
-                                                         { printf("mod\n"); }
-#line 1445 "y.tab.c"
+#line 154 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(MOD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+#line 1470 "y.tab.c"
     break;
 
   case 35: /* unary_expression: SUB unary_expression  */
-#line 137 "mycalc.y"
-                                        { printf("unary sub\n"); }
-#line 1451 "y.tab.c"
+#line 159 "mycalc.y"
+                                        { (yyval.expression) = cs_create_minus_expression((yyvsp[0].expression)); }
+#line 1476 "y.tab.c"
     break;
 
   case 36: /* unary_expression: EXCLAMATION unary_expression  */
-#line 138 "mycalc.y"
-                                        { printf("unary exclamation\n"); }
-#line 1457 "y.tab.c"
+#line 160 "mycalc.y"
+                                        { (yyval.expression) = cs_create_logical_not_expression((yyvsp[0].expression)); }
+#line 1482 "y.tab.c"
     break;
 
   case 38: /* postfix_expression: postfix_expression LP RP  */
-#line 143 "mycalc.y"
-                                       { printf("function call\n"); }
-#line 1463 "y.tab.c"
+#line 165 "mycalc.y"
+                                       { (yyval.expression) = cs_create_function_call_expression((yyvsp[-2].expression), NULL); }
+#line 1488 "y.tab.c"
     break;
 
   case 39: /* postfix_expression: postfix_expression INCREMENT  */
-#line 144 "mycalc.y"
-                                       { printf("increment\n"); }
-#line 1469 "y.tab.c"
+#line 166 "mycalc.y"
+                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), INCREMENT_EXPRESSION);}
+#line 1494 "y.tab.c"
     break;
 
   case 40: /* postfix_expression: postfix_expression DECREMENT  */
-#line 145 "mycalc.y"
-                                       { printf("decrement\n"); }
-#line 1475 "y.tab.c"
+#line 167 "mycalc.y"
+                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), DECREMENT_EXPRESSION);}
+#line 1500 "y.tab.c"
     break;
 
   case 41: /* primary_expression: LP expression RP  */
-#line 149 "mycalc.y"
-                           { printf("LP expr RP\n"); }
-#line 1481 "y.tab.c"
+#line 171 "mycalc.y"
+                           { (yyval.expression) = (yyvsp[-1].expression);}
+#line 1506 "y.tab.c"
     break;
 
   case 42: /* primary_expression: IDENTIFIER  */
-#line 150 "mycalc.y"
-                      { printf("IDENTIFIER\n"); }
-#line 1487 "y.tab.c"
+#line 172 "mycalc.y"
+                           { (yyval.expression) = cs_create_identifier_expression((yyvsp[0].sval)); }
+#line 1512 "y.tab.c"
     break;
 
   case 43: /* primary_expression: INT_LITERAL  */
-#line 151 "mycalc.y"
-                      { printf("INT_LITERAL\n");}
-#line 1493 "y.tab.c"
+#line 173 "mycalc.y"
+                           { (yyval.expression) = cs_create_int_expression((yyvsp[0].ival)); }
+#line 1518 "y.tab.c"
     break;
 
   case 44: /* primary_expression: DOUBLE_LITERAL  */
-#line 152 "mycalc.y"
-                         { printf("DOUBLE_LITERAL\n");}
-#line 1499 "y.tab.c"
+#line 174 "mycalc.y"
+                           { (yyval.expression) = cs_create_double_expression((yyvsp[0].dval)); }
+#line 1524 "y.tab.c"
     break;
 
   case 45: /* primary_expression: TRUE_T  */
-#line 153 "mycalc.y"
-                      { printf("TRUE_T\n");}
-#line 1505 "y.tab.c"
+#line 175 "mycalc.y"
+                           { (yyval.expression) = cs_create_boolean_expression(CS_TRUE); }
+#line 1530 "y.tab.c"
     break;
 
   case 46: /* primary_expression: FALSE_T  */
-#line 154 "mycalc.y"
-                      { printf("FALSE_T\n");}
-#line 1511 "y.tab.c"
+#line 176 "mycalc.y"
+                           { (yyval.expression) = cs_create_boolean_expression(CS_FALSE); }
+#line 1536 "y.tab.c"
     break;
 
 
-#line 1515 "y.tab.c"
+#line 1540 "y.tab.c"
 
       default: break;
     }
@@ -1704,14 +1729,12 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 156 "mycalc.y"
-
+#line 178 "mycalc.y"
 
 int
-yyerror(const char *str)
+yyerror(char const *str)
 {
     extern char *yytext;
     fprintf(stderr, "parser error near %s\n", yytext);
     return 0;
 }
-

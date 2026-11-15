@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "calc.h"
+#include "csua.h"
 #include "y.tab.h"
 
 typedef enum
