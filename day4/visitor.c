@@ -19,6 +19,32 @@ void print_depth() {
     }
 }
 
+/*
+static char* get_type_name(CS_BasicType type) {
+    switch(type) {
+        case CS_BOOLEAN_TYPE: {
+            return "boolean";            
+        }
+        case CS_INT_TYPE: {
+            return "int";
+        }
+        case CS_DOUBLE_TYPE: {
+            return "double";            
+        }
+        default: {
+            return "untyped";
+        }
+    }
+}
+*/
+
+static CS_BasicType get_type(Expression* expr) {
+    if (expr->type) {
+        return expr->type->basic_type;
+    }
+    return CS_BASIC_TYPE_PLUS_ONE;
+}
+
 static void enter_castexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter castexpr : %d\n", expr->u.cast_expression.ctype);
@@ -27,7 +53,7 @@ static void enter_castexpr(Expression* expr, Visitor* visitor) {
 static void leave_castexpr(Expression* expr, Visitor* visitor) { 
     decrement();
     print_depth();
-    fprintf(stderr, "leave castexpr\n");
+    fprintf(stderr, "leave castexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_boolexpr(Expression* expr, Visitor* visitor) {
@@ -38,7 +64,7 @@ static void enter_boolexpr(Expression* expr, Visitor* visitor) {
 static void leave_boolexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave boolexpr\n");
+    fprintf(stderr, "leave boolexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 
@@ -50,7 +76,7 @@ static void enter_intexpr(Expression* expr, Visitor* visitor) {
 static void leave_intexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave intexpr\n");
+    fprintf(stderr, "leave intexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_doubleexpr(Expression* expr, Visitor* visitor) {
@@ -61,7 +87,7 @@ static void enter_doubleexpr(Expression* expr, Visitor* visitor) {
 static void leave_doubleexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave doubleexpr\n");            
+    fprintf(stderr, "leave doubleexpr(type:%s)\n", get_type_name(get_type(expr)));            
 }
 
 static void enter_identexpr(Expression* expr, Visitor* visitor) {
@@ -72,7 +98,7 @@ static void enter_identexpr(Expression* expr, Visitor* visitor) {
 static void leave_identexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave identifierexpr\n");            
+    fprintf(stderr, "leave identifierexpr(type:%s)\n", get_type_name(get_type(expr)));            
 }
 
 
@@ -84,7 +110,7 @@ static void enter_addexpr(Expression* expr, Visitor* visitor) {
 static void leave_addexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave addexpr\n");
+    fprintf(stderr, "leave addexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_subexpr(Expression* expr, Visitor* visitor) {
@@ -95,7 +121,7 @@ static void enter_subexpr(Expression* expr, Visitor* visitor) {
 static void leave_subexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave subexpr\n");
+    fprintf(stderr, "leave subexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_mulexpr(Expression* expr, Visitor* visitor) {
@@ -106,7 +132,7 @@ static void enter_mulexpr(Expression* expr, Visitor* visitor) {
 static void leave_mulexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave mulexpr\n");
+    fprintf(stderr, "leave mulexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_divexpr(Expression* expr, Visitor* visitor) {
@@ -117,7 +143,7 @@ static void enter_divexpr(Expression* expr, Visitor* visitor) {
 static void leave_divexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave divexpr\n");
+    fprintf(stderr, "leave divexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_modexpr(Expression* expr, Visitor* visitor) {
@@ -128,7 +154,7 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave modexpr\n");
+    fprintf(stderr, "leave modexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 
@@ -140,7 +166,7 @@ static void enter_gtexpr(Expression* expr, Visitor* visitor) {
 static void leave_gtexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave gtexpr\n");
+    fprintf(stderr, "leave gtexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_geexpr(Expression* expr, Visitor* visitor) {
@@ -151,7 +177,7 @@ static void enter_geexpr(Expression* expr, Visitor* visitor) {
 static void leave_geexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave geexpr\n");
+    fprintf(stderr, "leave geexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_ltexpr(Expression* expr, Visitor* visitor) {
@@ -162,7 +188,7 @@ static void enter_ltexpr(Expression* expr, Visitor* visitor) {
 static void leave_ltexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave ltexpr\n");
+    fprintf(stderr, "leave ltexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_leexpr(Expression* expr, Visitor* visitor) {
@@ -173,7 +199,7 @@ static void enter_leexpr(Expression* expr, Visitor* visitor) {
 static void leave_leexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave leexpr\n");
+    fprintf(stderr, "leave leexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_eqexpr(Expression* expr, Visitor* visitor) {
@@ -184,7 +210,7 @@ static void enter_eqexpr(Expression* expr, Visitor* visitor) {
 static void leave_eqexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave eqexpr\n");
+    fprintf(stderr, "leave eqexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_neexpr(Expression* expr, Visitor* visitor) {
@@ -195,7 +221,7 @@ static void enter_neexpr(Expression* expr, Visitor* visitor) {
 static void leave_neexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave neexpr\n");
+    fprintf(stderr, "leave neexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_landexpr(Expression* expr, Visitor* visitor) {
@@ -206,7 +232,7 @@ static void enter_landexpr(Expression* expr, Visitor* visitor) {
 static void leave_landexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave landexpr\n");
+    fprintf(stderr, "leave landexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_lorexpr(Expression* expr, Visitor* visitor) {
@@ -217,7 +243,7 @@ static void enter_lorexpr(Expression* expr, Visitor* visitor) {
 static void leave_lorexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave lorexpr\n");
+    fprintf(stderr, "leave lorexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_incexpr(Expression* expr, Visitor* visitor) {
@@ -228,7 +254,7 @@ static void enter_incexpr(Expression* expr, Visitor* visitor) {
 static void leave_incexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave incexpr\n");
+    fprintf(stderr, "leave incexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_decexpr(Expression* expr, Visitor* visitor) {
@@ -239,7 +265,7 @@ static void enter_decexpr(Expression* expr, Visitor* visitor) {
 static void leave_decexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave decexpr\n");
+    fprintf(stderr, "leave decexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
@@ -250,7 +276,7 @@ static void enter_minusexpr(Expression* expr, Visitor* visitor) {
 static void leave_minusexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave minusexpr\n");
+    fprintf(stderr, "leave minusexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
@@ -261,7 +287,7 @@ static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave lognotexpr\n");
+    fprintf(stderr, "leave lognotexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
@@ -272,7 +298,7 @@ static void enter_assignexpr(Expression* expr, Visitor* visitor) {
 static void leave_assignexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave assignexpr\n");
+    fprintf(stderr, "leave assignexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
@@ -283,7 +309,7 @@ static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
 static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave function call\n");
+    fprintf(stderr, "leave function call(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 /* For statement */
@@ -300,9 +326,9 @@ static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
 
 static void enter_declstmt(Statement* stmt, Visitor* visitor) {
     print_depth();
-    fprintf(stderr, "enter declstmt name=%s, type=%d:\n", 
+    fprintf(stderr, "enter declstmt name=%s, type=%s:\n", 
             stmt->u.declaration_s->name,
-            stmt->u.declaration_s->type->basic_type);
+            get_type_name(stmt->u.declaration_s->type->basic_type));
             
     increment(); 
 }

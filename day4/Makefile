@@ -7,6 +7,9 @@ EXEC = scantest.o
 
 YACC = mycalc.y
 
+meant: $(MEMORY) $(OBJS) meantest.o
+	$(CC) -o $@ $^
+
 astt: $(MEMORY) $(OBJS) asttest.o
 	$(CC) -o $@ $^
 
@@ -33,4 +36,4 @@ y.tab.c: $(YACC)
 	$(CC) -c $(CFLAGS) $*.c
 
 clean:
-	rm -rf $(TARGET) *~ idr.c *.o y.tab.h y.tab.c y.output prst memt treet astt
+	rm -rf $(TARGET) *~ idr.c *.o y.tab.h y.tab.c y.output prst memt treet astt meant

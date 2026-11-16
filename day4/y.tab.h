@@ -172,10 +172,11 @@ union YYSTYPE
     char               *sval;
     Expression         *expression;
     Statement          *statement;
+    FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
 
-#line 179 "y.tab.h"
+#line 180 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

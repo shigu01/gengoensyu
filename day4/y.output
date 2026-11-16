@@ -159,7 +159,7 @@ Nonterminals, with rules where they appear
     definition_or_statement (54)
         on left: 3 4
         on right: 1 2
-    function_definition (55)
+    function_definition <function_declaration> (55)
         on left: 5
         on right: 3
     statement <statement> (56)

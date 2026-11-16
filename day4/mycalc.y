@@ -13,6 +13,7 @@ int yylex();
     char               *sval;
     Expression         *expression;
     Statement          *statement;
+    FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
 }
@@ -78,17 +79,23 @@ int yylex();
 %type <assignment_operator> assignment_operator
 %type <type_specifier> type_specifier
 %type <statement> statement declaration_statement
+%type <function_declaration> function_definition
 
 %%
 translation_unit
-        : definition_or_statement  {printf("definition_or_statement\n");}
-        | translation_unit definition_or_statement {printf("unit definition\n");}
+        : definition_or_statement  
+        | translation_unit definition_or_statement 
 	;
 definition_or_statement
         : function_definition
+        {
+           CS_Compiler* compiler = cs_get_current_compiler();
+           if (compiler) {
+               compiler->func_list = cs_chain_function_declaration_list(compiler->func_list, $1);
+           }
+        }
         | statement  
         {
-           printf("match statement\n");
            CS_Compiler* compiler = cs_get_current_compiler();
            if (compiler) {
                compiler->stmt_list = cs_chain_statement_list(compiler->stmt_list, $1);
@@ -97,7 +104,9 @@ definition_or_statement
         ;
 
 function_definition
-        : type_specifier IDENTIFIER LP RP SEMICOLON
+        : type_specifier IDENTIFIER LP RP SEMICOLON { $$ = cs_create_function_declaration($1, $2);}
+    
+
         ;
 
 statement
@@ -136,7 +145,7 @@ expression
 	: assignment_expression 
          { 
              Expression* expr = $1;
-             printf("type = %d\n", expr->kind);
+//             printf("type = %d\n", expr->kind);
              $$ = $1;
          }
 	;
@@ -220,6 +229,11 @@ int
 yyerror(char const *str)
 {
     extern char *yytext;
+    CS_Compiler* compiler = cs_get_current_compiler();
+    if (compiler) {
+        fprintf(stderr, "line %d :", compiler->current_line);
+    }
+    
     fprintf(stderr, "parser error near %s\n", yytext);
     return 0;
 }

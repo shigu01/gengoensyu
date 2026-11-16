@@ -1,36 +1,66 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "visitor.h"
 #include "MEM.h"
 
 
 
-static Expression* cast_type(TypeSpecifier* ltype, Expression* expr) {
-//    printf("ltype     = %d\n", ltype->basic_type);
-//    printf("expr type = %d\n", expr->type->basic_type);
-    
-    if (ltype->basic_type == expr->type->basic_type) {
-        return expr;
-    } else if ((ltype->basic_type == CS_INT_TYPE) && (expr->type->basic_type == CS_DOUBLE_TYPE) ) {
-        Expression* cast = cs_create_cast_expression(CS_DOUBLE_TO_INT, expr);
-        cast->type = cs_create_type_specifier(CS_INT_TYPE);
-        return cast;
-    } else if ((ltype->basic_type == CS_DOUBLE_TYPE) && (expr->type->basic_type == CS_INT_TYPE) ) {
-//       printf("int to double\n");        
-        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, expr);
-        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
-        
-        return cast;
-    } else {
-        fprintf(stderr, "Type Error\n");
-        exit(1);
+#define cs_is_type(type, cs_type) \
+  ((type)->basic_type == (cs_type))
+
+#define cs_is_int(type) \
+    (cs_is_type(type, CS_INT_TYPE))
+#define cs_is_double(type) \
+    (cs_is_type(type, CS_DOUBLE_TYPE))
+#define cs_is_boolean(type) \
+    (cs_is_type(type, CS_BOOLEAN_TYPE))
+
+#define cs_same_type(type1, type2) \
+    ((type1)->basic_type == (type2)->basic_type)
+
+
+char* get_type_name(CS_BasicType type) {
+    switch(type) {
+        case CS_BOOLEAN_TYPE: {
+            return "boolean";            
+        }
+        case CS_INT_TYPE: {
+            return "int";
+        }
+        case CS_DOUBLE_TYPE: {
+            return "double";            
+        }
+        default: {
+            return "untyped";
+        }
     }
-    return expr;
 }
 
 
+static void add_check_log(const char* str, Visitor* visitor) {
+    MeanCheckLogger* log = (MeanCheckLogger*)cs_malloc(sizeof(MeanCheckLogger));
+    log->next = NULL;
+    log->log_str = (char*)cs_malloc(strlen(str) + 1);
+    strcpy(log->log_str, str);
+    MeanCheckLogger* p = NULL;
+    if (((MeanVisitor*)visitor)->check_log == NULL) {
+        ((MeanVisitor*)visitor)->check_log = log;
+        return;
+    } else {
+        for (p = ((MeanVisitor*)visitor)->check_log; p->next; p = p->next);
+        p->next = log;
+    }
+}
+
+void show_mean_error(MeanVisitor* visitor) {
+    MeanCheckLogger* p;
+    for (p = visitor->check_log; p; p = p->next) {
+        fprintf(stderr, "%s\n", p->log_str);
+    }
+}
 
 static void enter_castexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter castexpr\n");
@@ -70,58 +100,164 @@ static void enter_identexpr(Expression* expr, Visitor* visitor) {
 static void leave_identexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave identifierexpr %s\n", expr->u.identifier.name);
     Declaration* decl = cs_search_decl_in_block();
+    FunctionDeclaration* function = NULL;
     if (!decl) {
         decl = cs_search_decl_global(expr->u.identifier.name);
     }
+    
     if (decl) {
         expr->type = decl->type;
-    } else {
-        fprintf(stderr, "Cannot find lefthand type in meanvisitor\n");
-        exit(1);
+        expr->u.identifier.u.declaration = decl;
+        expr->u.identifier.is_function = CS_FALSE;
+        return;
     }
+    function = cs_search_function(expr->u.identifier.name);
+    if (function) {
+        expr->type = function->type;
+        expr->u.identifier.u.function = function;
+        expr->u.identifier.is_function = CS_TRUE;
+        return;
+    }
+    
+    char message[50];
+    sprintf(message, "%d: Cannot find identifier %s", expr->line_number, expr->u.identifier.name);
+    add_check_log(message, visitor); 
 }
 
+static CS_Boolean check_nulltype_binary_expr(Expression* expr, Visitor* visitor) {
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    if (left->type == NULL) {
+        char message[100];
+        sprintf(message, "%d: Cannot find left hand type", expr->line_number);
+        add_check_log(message, visitor);
+    }
+    if (right->type == NULL) {
+        char message[100];
+        sprintf(message, "%d: Cannot find right hand type", expr->line_number);
+        add_check_log(message, visitor);
+    }
+     if ((left->type == NULL) || (right->type == NULL)) {
+         return CS_TRUE;
+    }
+    return CS_FALSE;    
+}
+
+static void unacceptable_type_binary_expr(Expression* expr, Visitor* visitor) {
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    char message[100];
+    sprintf(message, "%d: type mismatch in arithmetic binary expression left:%s, right:%s", 
+            expr->line_number, 
+            get_type_name(left->type->basic_type),
+            get_type_name(right->type->basic_type));
+    
+    add_check_log(message, visitor);   
+}
+
+static void cast_arithmetic_binary_expr(Expression* expr, Visitor* visitor) {
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+        
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }        
+    
+    if (cs_is_int(left->type) && cs_is_int(right->type)) {
+        expr->type = cs_create_type_specifier(CS_INT_TYPE);
+        return;
+    } else if(cs_is_int(left->type) && cs_is_double(right->type)) {
+        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, expr);
+        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
+        cast->u.cast_expression.expr = left;
+        expr->u.binary_expression.left = cast;
+        expr->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
+    } else if (cs_is_double(left->type) && cs_is_int(right->type)) {
+        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, expr);
+        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
+        cast->u.cast_expression.expr = right;
+        expr->u.binary_expression.right = cast;
+        expr->type = cs_create_type_specifier(CS_DOUBLE_TYPE);        
+    } else if(cs_is_double(left->type) && cs_is_double(right->type)) {
+        expr->type = cs_create_type_specifier(CS_DOUBLE_TYPE);        
+        return;
+    } else {
+        unacceptable_type_binary_expr(expr, visitor);       
+    }        
+    
+}
+
+/* arithmetic calculation*/
 static void enter_addexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter addexpr : +\n");
 }
 static void leave_addexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave addexpr\n");
+    cast_arithmetic_binary_expr(expr, visitor);
 }
-
 static void enter_subexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter subexpr : -\n");
 }
 static void leave_subexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave subexpr\n");
+    cast_arithmetic_binary_expr(expr, visitor);
 }
-
 static void enter_mulexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter mulexpr : *\n");
 }
 static void leave_mulexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave mulexpr\n");
+    cast_arithmetic_binary_expr(expr, visitor);    
 }
-
 static void enter_divexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter divexpr : /\n");
 }
 static void leave_divexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave divexpr\n");
+    cast_arithmetic_binary_expr(expr, visitor);    
 }
-
 static void enter_modexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter modexpr : mod \n");
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave modexpr\n");
+    cast_arithmetic_binary_expr(expr, visitor);    
 }
 
+static void compare_type_check(Expression* expr, Visitor* visitor) {
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+    
+    if(cs_same_type(left->type, right->type)) {
+        expr->type = cs_create_type_specifier(left->type->basic_type);
+        return;
+    } else if(cs_is_int(left->type) && cs_is_double(right->type)) {
+        // cast left to double        
+        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, left);
+        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
+        expr->u.binary_expression.left = cast;
+    } else if (cs_is_double(left->type) && cs_is_int(right->type)) {
+        // cast right to double
+        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, right);
+        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
+        expr->u.binary_expression.right = cast;
+    } else {
+        unacceptable_type_binary_expr(expr, visitor);
+    }
+    
+    expr->type = cs_create_type_specifier(CS_BOOLEAN_TYPE);
+}
 
 static void enter_gtexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter gtexpr : > \n");
 }
 static void leave_gtexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave gtexpr\n");
+    compare_type_check(expr, visitor);
 }
 
 static void enter_geexpr(Expression* expr, Visitor* visitor) {
@@ -129,6 +265,7 @@ static void enter_geexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_geexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave geexpr\n");
+    compare_type_check(expr, visitor);
 }
 
 static void enter_ltexpr(Expression* expr, Visitor* visitor) {
@@ -136,6 +273,7 @@ static void enter_ltexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_ltexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave ltexpr\n");
+    compare_type_check(expr, visitor);
 }
 
 static void enter_leexpr(Expression* expr, Visitor* visitor) {
@@ -143,6 +281,34 @@ static void enter_leexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_leexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave leexpr\n");
+    compare_type_check(expr, visitor);
+}
+
+static void compare_equality_type_check(Expression* expr, Visitor* visitor) {
+    
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    char message[100];    
+    if (cs_is_boolean(left->type) && !cs_is_boolean(right->type)) {
+        sprintf(message, "%d: type mismatch in equality binary expression left:%s, right:%s", 
+                expr->line_number, 
+                get_type_name(left->type->basic_type),
+                get_type_name(right->type->basic_type));
+        
+        add_check_log(message, visitor);  
+    } else if (!cs_is_boolean(left->type) && cs_is_boolean(right->type)) {
+        sprintf(message, "%d: type mismatch in equality binary expression left:%s, right:%s", 
+                expr->line_number, 
+                get_type_name(left->type->basic_type),
+                get_type_name(right->type->basic_type));
+        
+        add_check_log(message, visitor);  
+    } else {
+        compare_type_check(expr, visitor);
+    }    
 }
 
 static void enter_eqexpr(Expression* expr, Visitor* visitor) {
@@ -150,6 +316,7 @@ static void enter_eqexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_eqexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave eqexpr\n");
+    compare_equality_type_check(expr, visitor);
 }
 
 static void enter_neexpr(Expression* expr, Visitor* visitor) {
@@ -157,13 +324,39 @@ static void enter_neexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_neexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave neexpr\n");
+    compare_equality_type_check(expr, visitor);
 }
+
+
+static void logical_type_check(Expression* expr, Visitor* visitor) {
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+    
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    
+    if (cs_is_boolean(left->type) && cs_is_boolean(right->type)) {
+        expr->type = cs_create_type_specifier(CS_BOOLEAN_TYPE);
+    } else {
+        char message[100]; 
+        sprintf(message, "%d: && or || accept only boolean left:%s, right:%s", 
+            expr->line_number, 
+            get_type_name(left->type->basic_type),
+            get_type_name(right->type->basic_type));
+    
+        add_check_log(message, visitor);   
+        
+    }
+}
+
 
 static void enter_landexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter landexpr : && \n");
 }
 static void leave_landexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave landexpr\n");
+    logical_type_check(expr, visitor);
 }
 
 static void enter_lorexpr(Expression* expr, Visitor* visitor) {
@@ -171,13 +364,35 @@ static void enter_lorexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_lorexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave lorexpr\n");
+    logical_type_check(expr, visitor);
 }
 
+
+static void incdec_typecheck(Expression* expr, Visitor* visitor) {
+    Expression* idexpr = expr->u.inc_dec;
+    char message[100];    
+    if (idexpr->type == NULL) {
+        sprintf(message, "%d: Cannot find ++ or -- type", expr->line_number);
+        add_check_log(message, visitor);        
+        return;
+    }
+   
+    if (idexpr->type->basic_type != CS_INT_TYPE) {
+        sprintf(message, "%d: Operand is not INT type (%s)", 
+                expr->line_number, 
+                get_type_name(idexpr->type->basic_type));
+        add_check_log(message, visitor);        
+        return;
+    } else {
+        expr->type = idexpr->type;
+    }
+}
 static void enter_incexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter incexpr : ++ \n");
 }
 static void leave_incexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave incexpr\n");
+    incdec_typecheck(expr, visitor);   
 }
 
 static void enter_decexpr(Expression* expr, Visitor* visitor) {
@@ -185,13 +400,33 @@ static void enter_decexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_decexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave decexpr\n");
+    incdec_typecheck(expr, visitor);    
 }
+
 
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter minusexpr : - \n");
 }
 static void leave_minusexpr(Expression* expr, Visitor* visitor) {
-    fprintf(stderr, "leave minusexpr\n");
+    fprintf(stderr, "leave minusexpr\n");   
+
+    char message[100];
+    TypeSpecifier* type = expr->u.minus_expression->type;
+    if (type == NULL) {
+        sprintf(message, "%d: Cannot find - type", expr->line_number);
+        add_check_log(message, visitor);        
+        return;
+    }
+    
+    if ((type->basic_type != CS_INT_TYPE) && (type->basic_type != CS_DOUBLE_TYPE)) {
+        sprintf(message, "%d: Operand is not INT or DOUBLE type (%s)", 
+                expr->line_number, 
+                get_type_name(type->basic_type));
+        add_check_log(message, visitor);        
+        return;        
+    } else {
+        expr->type = type;    
+    }
 }
 
 static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
@@ -199,8 +434,67 @@ static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave lognotexpr\n");
+
+    char message[100];
+    TypeSpecifier* type = expr->u.logical_not_expression->type;
+    
+    if (type == NULL) {
+        sprintf(message, "%d: Cannot find ! type", expr->line_number);
+        add_check_log(message, visitor);        
+        return;
+    }
+    
+    
+    if (type->basic_type != CS_BOOLEAN_TYPE) {
+        sprintf(message, "%d: Operand is not BOOLEAN type (%s)", 
+                expr->line_number, 
+                get_type_name(type->basic_type));
+        add_check_log(message, visitor);        
+        return;    
+    } else {
+        expr->type = type;    
+    }
 }
 
+
+
+
+static Expression* assignment_type_check(TypeSpecifier* ltype, Expression* expr, Visitor* visitor) {
+    
+    if (ltype == NULL) {
+        char message[100];
+        sprintf(message, "%d: Cannot find left hand type", expr->line_number);
+        add_check_log(message, visitor);
+        return expr;
+    }
+    if (expr->type == NULL) {
+        char message[100];
+        sprintf(message, "%d: Cannot find right hand type", expr->line_number);
+        add_check_log(message, visitor);
+        return expr;
+    }
+    
+    
+    if (ltype->basic_type == expr->type->basic_type) {
+        return expr;
+    } else if ((ltype->basic_type == CS_INT_TYPE) && (expr->type->basic_type == CS_DOUBLE_TYPE) ) {
+        Expression* cast = cs_create_cast_expression(CS_DOUBLE_TO_INT, expr);
+        cast->type = cs_create_type_specifier(CS_INT_TYPE);
+        return cast;
+    } else if ((ltype->basic_type == CS_DOUBLE_TYPE) && (expr->type->basic_type == CS_INT_TYPE) ) {
+        Expression* cast = cs_create_cast_expression(CS_INT_TO_DOUBLE, expr);
+        cast->type = cs_create_type_specifier(CS_DOUBLE_TYPE);       
+        return cast;
+    } else {
+        char message[100];
+        sprintf(message, "%d: assignment type error %s = %s", 
+                expr->line_number,
+                get_type_name(ltype->basic_type),
+                get_type_name(expr->type->basic_type));
+        add_check_log(message, visitor);
+    }
+    return expr;
+}
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter assignexpr : %d \n", expr->u.assignment_expression.aope);
 }
@@ -208,8 +502,8 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave assignexpr\n");
     Expression* left  = expr->u.assignment_expression.left;
     Expression* right = expr->u.assignment_expression.right;
-     
-    expr->u.assignment_expression.right = cast_type(left->type, right);
+    expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
+    expr->type = left->type;
     
     
 }
@@ -219,6 +513,7 @@ static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "leave function call\n");
+    expr->type = expr->u.function_call_expression.function->type;
 }
 
 /* For statement */
@@ -240,7 +535,7 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     fprintf(stderr, "leave declstmt\n");
     Declaration* decl = stmt->u.declaration_s;
     if (decl->initializer != NULL) {
-        decl->initializer = cast_type(decl->type, decl->initializer);
+        decl->initializer = assignment_type_check(decl->type, decl->initializer, visitor);
     }
 }
 
@@ -252,6 +547,7 @@ MeanVisitor* create_mean_visitor() {
     visit_stmt* leave_stmt_list;
     
     MeanVisitor* visitor = MEM_malloc(sizeof(MeanVisitor));
+    visitor->check_log = NULL;
     visitor->compiler = cs_get_current_compiler();
     if (visitor->compiler == NULL) {
         fprintf(stderr, "Compile is NULL\n");

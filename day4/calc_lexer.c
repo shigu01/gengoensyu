@@ -36,6 +36,15 @@ static int input_loaded = 0;
 
 extern const struct keyword *in_word_set(char*, unsigned int);
 
+static void increment_line(void)
+{
+    CS_Compiler *compiler = cs_get_current_compiler();
+
+    if (compiler != NULL) {
+        compiler->current_line++;
+    }
+}
+
 static void load_input_from_yyin(void)
 {
     size_t len = 0;
@@ -407,7 +416,11 @@ int yylex()
             {
                 return EOF;
             }
-            else if(strchr(" \t\n\r", input[i]) != NULL)
+            else if(input[i] == '\n')
+            {
+                increment_line();
+            }
+            else if(strchr(" \t\r", input[i]) != NULL)
             {
                 //skip
             }
@@ -422,6 +435,7 @@ int yylex()
                 // 改行も読み飛ばす
                 if(input[i] == '\n')
                 {
+                    increment_line();
                     i++;
                 }
 
