@@ -32,6 +32,7 @@
 #line 1 "reserved_word.key"
 
 #include "calc.h"
+#include "csua.h"
 #include "y.tab.h"
 #include <string.h>
 
@@ -90,37 +91,37 @@ in_word_set (register const char *str, register size_t len)
   static struct keyword wordlist[] =
     {
       {""}, {""},
-#line 17 "reserved_word.key"
-      {"if", IF},
-#line 14 "reserved_word.key"
-      {"int", INT_T},
 #line 18 "reserved_word.key"
-      {"else", ELSE},
+      {"if", IF},
+#line 15 "reserved_word.key"
+      {"int", INT_T},
 #line 19 "reserved_word.key"
+      {"else", ELSE},
+#line 20 "reserved_word.key"
       {"elsif", ELSIF},
-#line 16 "reserved_word.key"
+#line 17 "reserved_word.key"
       {"string", STRING_T},
       {""},
-#line 21 "reserved_word.key"
-      {"for", FOR},
-#line 25 "reserved_word.key"
-      {"true", TRUE_T},
-#line 26 "reserved_word.key"
-      {"false", FALSE_T},
 #line 22 "reserved_word.key"
+      {"for", FOR},
+#line 26 "reserved_word.key"
+      {"true", TRUE_T},
+#line 27 "reserved_word.key"
+      {"false", FALSE_T},
+#line 23 "reserved_word.key"
       {"return", RETURN},
       {""},
-#line 24 "reserved_word.key"
+#line 25 "reserved_word.key"
       {"continue", CONTINUE},
       {""},
-#line 23 "reserved_word.key"
+#line 24 "reserved_word.key"
       {"break", BREAK},
-#line 15 "reserved_word.key"
+#line 16 "reserved_word.key"
       {"double", DOUBLE_T},
-#line 27 "reserved_word.key"
+#line 28 "reserved_word.key"
       {"boolean", BOOLEAN_T},
       {""}, {""},
-#line 20 "reserved_word.key"
+#line 21 "reserved_word.key"
       {"while", WHILE}
     };
 

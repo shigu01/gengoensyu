@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "csua.h"
@@ -11,6 +12,8 @@ CS_Compiler* CS_create_compiler() {
     compiler = (CS_Compiler*)MEM_storage_malloc(storage, sizeof(CS_Compiler));
     compiler->storage = storage;
     compiler->expr_list = NULL;
+    compiler->stmt_list = NULL;
+    compiler->decl_list = NULL;
     
     cs_set_current_compiler(compiler);
     

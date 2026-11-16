@@ -171,9 +171,11 @@ union YYSTYPE
     double             dval;
     char               *sval;
     Expression         *expression;
+    Statement          *statement;
     AssignmentOperator assignment_operator;
+    CS_BasicType       type_specifier;
 
-#line 177 "y.tab.h"
+#line 179 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

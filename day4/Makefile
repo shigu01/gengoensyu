@@ -2,7 +2,7 @@ TARGET = scant
 CC = /usr/bin/gcc
 CFLAGS = -g -DDEBUG
 MEMORY = memory.o storage.o
-OBJS = y.tab.o calc_lexer.o idr.o create.o visitor.o traversor.o util.o interface.o
+OBJS = y.tab.o calc_lexer.o idr.o create.o visitor.o traversor.o util.o interface.o meanvisitor.o
 EXEC = scantest.o
 
 YACC = mycalc.y
