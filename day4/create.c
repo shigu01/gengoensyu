@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "csua.h"
-#include "MEM.h"
+#include "./memory/MEM.h"
 
 static MEM_Storage storage = NULL;
 static CS_Compiler* compiler = NULL;

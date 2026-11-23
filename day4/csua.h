@@ -8,11 +8,13 @@
 #ifndef _CSUA_H_
 #define _CSUA_H_
 #include <stdio.h>
-#include "MEM.h"
+#include <stdint.h>
+#include "./memory/MEM.h"
 
 typedef struct Expression_tag Expression;
 typedef struct Visitor_tag Visitor;
 typedef struct MeanVisitor_tag MeanVisitor;
+typedef struct CodegenVisitor_tag CodegenVisitor;
 typedef struct CS_Compiler_tag CS_Compiler;
 
 typedef struct TypeSpecifier_tag TypeSpecifier;
@@ -191,6 +193,38 @@ struct CS_Compiler_tag {
     int current_line;
 };
 
+/* For Code Generation */
+
+typedef struct {
+    char          *name;
+    TypeSpecifier *type;
+} CS_Variable;
+
+typedef enum {
+    CS_CONSTANT_INT,
+    CS_CONSTANT_DOUBLE
+} CS_ConstantType;
+
+typedef struct {
+    CS_ConstantType type;
+    union {
+      int    c_int;
+      double c_double;
+    }u;    
+} CS_ConstantPool;
+
+
+typedef struct {
+    uint32_t         constant_pool_count;
+    CS_ConstantPool *constant_pool;
+    uint32_t         global_variable_count;
+    CS_Variable     *global_variable;
+    uint32_t        code_size;
+    uint8_t         *code;
+} CS_Executable;
+
+
+
 
 
 /* create.c */
@@ -225,7 +259,7 @@ FunctionDeclarationList* cs_create_function_declaration_list(FunctionDeclaration
 
 /* interface.c */
 CS_Compiler* CS_create_compiler();
-void CS_compile(CS_Compiler* compiler, FILE *fin);
+CS_Boolean CS_compile(CS_Compiler* compiler, FILE *fin);
 void CS_delete_compiler(CS_Compiler* compiler);
 
 /* util.c */

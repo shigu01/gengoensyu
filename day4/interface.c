@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "csua.h"
+#include "visitor.h"
 
 
 
@@ -27,21 +28,61 @@ void CS_delete_compiler(CS_Compiler* compiler) {
     MEM_dispose(storage);
 }
 
-void CS_compile(CS_Compiler* compiler, FILE *fin) {
+static CS_Boolean do_mean_check(CS_Compiler* compiler) {
+    MeanVisitor* mean_visitor = create_mean_visitor();
+
+    printf("--------------\n");    
+    
+    StatementList* stmt_list = compiler->stmt_list;
+    while(stmt_list) {
+        traverse_stmt(stmt_list->stmt, (Visitor*)mean_visitor);
+        stmt_list = stmt_list->next;
+    }
+    
+    DeclarationList* dp = NULL;
+    dp = compiler->decl_list;
+    for (int i = 0; dp; dp = dp->next, ++i) {
+        dp->decl->index = i;
+    }
+        
+    FunctionDeclarationList* func_list = compiler->func_list;
+    for (int i = 0; func_list; func_list = func_list->next, ++i) {
+        func_list->func->index = i;
+    }
+
+/*    
+    func_list = compiler->func_list;    
+    for (; func_list; func_list = func_list->next) {
+        printf("func name[%d] = %s\n", func_list->func->index, func_list->func->name);
+    }    
+    
+    dp = compiler->decl_list;
+    for (int i = 0; dp; dp = dp->next, ++i) {
+        printf("index = %d\n", dp->decl->index);
+    }
+*/    
+    if (mean_visitor->check_log != NULL) {
+        show_mean_error(mean_visitor);
+        delete_visitor((Visitor*)mean_visitor);
+        return CS_FALSE;
+    } else {
+        delete_visitor((Visitor*)mean_visitor);
+        return CS_TRUE;
+    }    
+}
+
+CS_Boolean CS_compile(CS_Compiler* compiler, FILE *fin) {
     extern int yyparse(void);
     extern FILE *yyin;
-    extern void lexer_reset(void);
-
     yyin = fin;
     if (yyin == NULL) {
         fprintf(stderr, "cannot open file\n");
         exit(1);
     }
-
-    lexer_reset();
-
     if (yyparse()) {
         fprintf(stderr, "Parse Error");
         exit(1);
-    }    
+    }   
+    
+    return do_mean_check((compiler));
 }
