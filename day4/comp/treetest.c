@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 #include "visitor.h"
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 int main(void) {
     Expression* left   = cs_create_int_expression(10);
@@ -41,3 +41,4 @@ int main(void) {
     
     return 0;
 }
+

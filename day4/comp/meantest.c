@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "csua.h"
 #include "visitor.h"
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 
 int main(int argc, char* argv[]) {

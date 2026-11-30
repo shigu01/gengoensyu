@@ -1,43 +1,13 @@
-TARGET = scant
-CC = /usr/bin/gcc
-CFLAGS = -g -DDEBUG
-MEMORY = ./memory/memory.o ./memory/storage.o
-CODEGEN = ./svm/opinfo.o codegenvisitor.o
-OBJS = y.tab.o calc_lexer.o idr.o create.o visitor.o traversor.o util.o interface.o meanvisitor.o
-EXEC = scantest.o
 
-YACC = mycalc.y
+MAKE = /usr/bin/make
 
-cgent: $(MEMORY) $(OBJS) $(CODEGEN) codegentest.o
-	$(CC) -o $@ $^
-
-meant: $(MEMORY) $(OBJS) meantest.o
-	$(CC) -o $@ $^
-
-astt: $(MEMORY) $(OBJS) asttest.o
-	$(CC) -o $@ $^
-
-treet: $(MEMORY) $(OBJS) treetest.o
-	$(CC) -o $@ $^
-
-memt: $(MEMORY) memtest.o
-	$(CC) -o $@ $^
-
-prst: $(OBJS) parsetest.o
-	$(CC) -o $@ $^
-
-scant: $(OBJS) scantest.o
-	$(CC) -o $@ $^
-
-
-idr.c: reserved_word.key
-	gperf -tT $^ > $@
-	
-y.tab.c: $(YACC)
-	bison --yacc -dv $^
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+all:
+	$(MAKE) -C comp/
+	$(MAKE) -C memory/
+	$(MAKE) -C svm/
 
 clean:
-	rm -rf $(TARGET) *~ idr.c *.o memory/*.o svm/*.o y.tab.h y.tab.c y.output prst memt treet astt meant cgent
+	$(MAKE) clean -C comp/
+	$(MAKE) clean -C memory/
+	$(MAKE) clean -C svm/
+	

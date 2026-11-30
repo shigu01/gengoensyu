@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "csua.h"
@@ -74,11 +73,15 @@ static CS_Boolean do_mean_check(CS_Compiler* compiler) {
 CS_Boolean CS_compile(CS_Compiler* compiler, FILE *fin) {
     extern int yyparse(void);
     extern FILE *yyin;
+    extern void lexer_reset(void);
     yyin = fin;
     if (yyin == NULL) {
         fprintf(stderr, "cannot open file\n");
         exit(1);
     }
+
+    lexer_reset();
+
     if (yyparse()) {
         fprintf(stderr, "Parse Error");
         exit(1);
@@ -86,3 +89,4 @@ CS_Boolean CS_compile(CS_Compiler* compiler, FILE *fin) {
     
     return do_mean_check((compiler));
 }
+

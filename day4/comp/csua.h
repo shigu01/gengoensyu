@@ -9,7 +9,7 @@
 #define _CSUA_H_
 #include <stdio.h>
 #include <stdint.h>
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 typedef struct Expression_tag Expression;
 typedef struct Visitor_tag Visitor;
@@ -276,3 +276,4 @@ FunctionDeclaration* cs_search_function(const char* name);
 /* scanner.c */
 int get_current_line();
 #endif /* CSUA_H */
+

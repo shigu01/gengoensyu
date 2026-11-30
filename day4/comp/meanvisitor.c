@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "visitor.h"
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 
 

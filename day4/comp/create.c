@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "csua.h"
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 static MEM_Storage storage = NULL;
 static CS_Compiler* compiler = NULL;
@@ -209,3 +209,4 @@ FunctionDeclarationList* cs_create_function_declaration_list(FunctionDeclaration
     list->func = func;
     return list;
 }
+

@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "visitor.h"
-#include "./memory/MEM.h"
+#include "../memory/MEM.h"
 
 static int depth = 0;
 
