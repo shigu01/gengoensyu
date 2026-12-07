@@ -274,6 +274,12 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_PUSH_FUNCTION:
             case SVM_POP:
             case SVM_ADD_INT:
+            case SVM_GT_INT:
+            case SVM_GE_INT:
+            case SVM_LT_INT:
+            case SVM_LE_INT:
+            case SVM_EQ_INT:
+            case SVM_NE_INT:
             case SVM_INVOKE: {
                 add_string(&dinfo, oinfo->opname);
                 break;

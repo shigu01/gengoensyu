@@ -231,9 +231,23 @@ static void compare_type_check(Expression* expr, Visitor* visitor) {
     if (check_nulltype_binary_expr(expr, visitor)) {
         return;
     }
+
+    if (expr->kind != EQ_EXPRESSION &&
+        expr->kind != NE_EXPRESSION) {
+        if (cs_is_boolean(left->type) ||
+            cs_is_boolean(right->type)) {
+            char message[100];
+            sprintf(message,
+                    "%d: relational operators require numeric operands",
+                    expr->line_number);
+
+            add_check_log(message, visitor);
+            return;
+        }
+    }
     
     if(cs_same_type(left->type, right->type)) {
-        expr->type = cs_create_type_specifier(left->type->basic_type);
+        expr->type = cs_create_type_specifier(CS_BOOLEAN_TYPE);
         return;
     } else if(cs_is_int(left->type) && cs_is_double(right->type)) {
         // cast left to double        
