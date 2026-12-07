@@ -301,43 +301,77 @@ static void leave_modexpr(Expression* expr, Visitor* visitor) {
 static void enter_gtexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter gtexpr : > \n");
 }
+
 static void leave_gtexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave gtexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_GT_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in greater than expression\n");
+        exit(1);
+    }
 }
 
 static void enter_geexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter geexpr : >= \n");
 }
+
 static void leave_geexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave geexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_GE_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in greater equal expression\n");
+        exit(1);
+    }
 }
 
 static void enter_ltexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter ltexpr : < \n");
 }
 static void leave_ltexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave ltexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LT_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in less than expression\n");
+        exit(1);
+    }
 }
 
 static void enter_leexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter leexpr : <= \n");
 }
 static void leave_leexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave leexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LE_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in less equal expression\n");
+        exit(1);
+    }
 }
 
 static void enter_eqexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter eqexpr : == \n");
 }
 static void leave_eqexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave eqexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
+        expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_EQ_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in equal expression\n");
+        exit(1);
+    }
 }
 
 static void enter_neexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter neexpr : != \n");
 }
 static void leave_neexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave neexpr\n");
+    if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
+        expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_NE_INT);
+    } else {
+        fprintf(stderr, "Unsupported type in not equal expression\n");
+        exit(1);
+    }
 }
 
 static void enter_landexpr(Expression* expr, Visitor* visitor) {
