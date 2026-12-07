@@ -13,7 +13,7 @@ static int read_int(uint8_t **p) {
     uint8_t v1 = **p; (*p)++;
     uint8_t v2 = **p; (*p)++;
     uint8_t v3 = **p; (*p)++;
-    uint8_t v4 = **p; (*p)++;        
+    uint8_t v4 = **p; (*p)++;
     int v =(int)( v1 << 24 | v2 << 16 | v3 << 8 | v4);
     return v;
 }
@@ -27,9 +27,9 @@ static double read_double(uint8_t **p) {
     uint8_t v6 = **p; (*p)++;
     uint8_t v7 = **p; (*p)++;
     uint8_t v8 = **p; (*p)++;
-    
+
     long lv = (long)((long)v1 << 56 | (long)v2 << 48 | (long)v3 << 40 | (long)v4 << 32
-			| (long)v5 << 24 | (long)v6 << 16 | (long)v7 << 8 | (long)v8);    
+			| (long)v5 << 24 | (long)v6 << 16 | (long)v7 << 8 | (long)v8);
     double* pdv = (double*)&lv;
     return *pdv;
 
@@ -45,15 +45,15 @@ static void parse_header(uint8_t **p) {
         printf("%c ", (char)(**p));
         (*p)++;
     }
-    printf("\n");        
+    printf("\n");
 }
 
 typedef struct {
     char s_buf[128];
-    char row_buf[32];    
+    char row_buf[32];
     int s_index;
     int r_index;
-    
+
 } DInfo;
 
 static void dump(DInfo *info) {
@@ -69,12 +69,12 @@ static void add_opname(DInfo *info, const char* str) {
     info->s_index += len;
     for (int i = 0; i < (20-len); ++i, ++info->s_index) {
         info->s_buf[info->s_index] = ' ';
-    }        
+    }
     info->s_buf[info->s_index] = 0;
 }
 
 static void add_padding(DInfo *info) {
-    for(int i = 0; i < 4; ++i, ++info->s_index) info->s_buf[info->s_index] = ' ';    
+    for(int i = 0; i < 4; ++i, ++info->s_index) info->s_buf[info->s_index] = ' ';
 }
 
 static void add_uint16(DInfo *info, const uint16_t iv) {
@@ -96,13 +96,13 @@ static void disasm(SVM_VirtualMachine* svm) {
     uint8_t *p = svm->code;
     DInfo dinfo = {0};
     int param_len = 0;
-    
+
     for (int i = 0; i < svm->code_size; ++i, p++) {
         OpcodeInfo *oinfo = &svm_opcode_info[*p];
         add_rowcode(&dinfo, *p);
         switch(*p) {
             case SVM_PUSH_INT:
-            case SVM_POP_STATIC_INT: 
+            case SVM_POP_STATIC_INT:
             case SVM_PUSH_STATIC_INT:
             case SVM_PUSH_FUNCTION:
             case SVM_POP:
@@ -125,7 +125,7 @@ static void disasm(SVM_VirtualMachine* svm) {
                     uint16_t op = (uint16_t)( uv << 8 | *(++p));
                     add_uint16(&dinfo, op);
                     add_rowcode(&dinfo, uv);
-                    add_rowcode(&dinfo, *p);                     
+                    add_rowcode(&dinfo, *p);
                     i += 2;
                     break;
                 }
@@ -136,9 +136,9 @@ static void disasm(SVM_VirtualMachine* svm) {
             }
         }
         if (param_len == 0) add_padding(&dinfo);
-        
-        dump(&dinfo);        
-    }    
+
+        dump(&dinfo);
+    }
 }
 
 
@@ -148,7 +148,7 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
     svm->constant_pool_count = read_int(&pos);
     printf("constant_pool_count = %d\n", svm->constant_pool_count);
     svm->constant_pool = (SVM_Constant*)MEM_malloc(sizeof(SVM_Constant) * svm->constant_pool_count);
-    
+
     uint8_t type;
     for (int i = 0; i < svm->constant_pool_count; ++i) {
         switch(type = read_byte(&pos)) {
@@ -161,7 +161,7 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
             case SVM_DOUBLE: {
                 double dv = read_double(&pos);
                 svm->constant_pool[i].type = SVM_DOUBLE;
-                svm->constant_pool[i].u.c_double = dv;                
+                svm->constant_pool[i].u.c_double = dv;
                 break;
             }
             default: {
@@ -170,12 +170,12 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
             }
         }
     }
-    
+
     svm->global_variable_count = read_int(&pos);
     svm->global_variables = (SVM_Value*)MEM_malloc(sizeof(SVM_Value) * svm->global_variable_count);
     svm->global_variable_types = (uint8_t*)MEM_malloc(sizeof(uint8_t) * svm->global_variable_count);
     printf("global_variable_count = %d\n", svm->global_variable_count);
-    for (int i = 0; i < svm->global_variable_count; ++i) {        
+    for (int i = 0; i < svm->global_variable_count; ++i) {
 //        uint8_t type = read_byte(&pos);
         svm->global_variable_types[i] = read_byte(&pos);
         switch (svm->global_variable_types[i]) {
@@ -184,7 +184,7 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
                 break;
             }
             case SVM_DOUBLE: {
-                printf("DOUBLE\n");                
+                printf("DOUBLE\n");
                 break;
             }
             defulat: {
@@ -192,18 +192,18 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
             }
         }
     }
-    
+
     svm->code_size = read_int(&pos);
     printf("code_size = %d\n", svm->code_size);
     svm->code = (uint8_t*)MEM_malloc(svm->code_size);
     memcpy(svm->code, pos, svm->code_size);
     pos += svm->code_size;
     svm->stack_size = read_int(&pos);
-    printf("stack_size = %d\n", svm->stack_size);    
-    
+    printf("stack_size = %d\n", svm->stack_size);
+
 //    svm->code = pos;
  //   disasm(pos, svm->code_size);
- 
+
 }
 
 
@@ -249,7 +249,7 @@ static void svm_delete(SVM_VirtualMachine* svm) {
     if (svm->stack_value_type) {
         MEM_free(svm->stack_value_type);
     }
-    
+
     MEM_free(svm);
 }
 
@@ -259,7 +259,7 @@ void svm_add_native_function(SVM_VirtualMachine* svm, SVM_NativeFunction native_
     svm->functions[svm->function_count].name = name;
     svm->functions[svm->function_count].arg_count = arg_count;
     svm->functions[svm->function_count].u.n_func = native_f;
-    svm->function_count++;    
+    svm->function_count++;
 }
 
 
@@ -311,8 +311,8 @@ static void init_svm(SVM_VirtualMachine* svm) {
     svm->stack_value_type = (uint8_t*)MEM_malloc(sizeof(uint8_t) * svm->stack_size);
     svm->pc = 0;
     svm->sp = 0;
-    
-    
+
+
     for (int i = 0; i < svm->global_variable_count; ++i) {
         switch(svm->global_variable_types[i]) {
             case SVM_INT: {
@@ -328,7 +328,7 @@ static void init_svm(SVM_VirtualMachine* svm) {
                 exit(1);
             }
         }
-    }    
+    }
 }
 
 static void show_status(SVM_VirtualMachine* svm) {
@@ -368,10 +368,10 @@ static void show_status(SVM_VirtualMachine* svm) {
             }
         }
     }
-    
+
 }
 
-static void svm_run(SVM_VirtualMachine* svm) {    
+static void svm_run(SVM_VirtualMachine* svm) {
     bool running = true;
 
     uint8_t op = 0;
@@ -384,7 +384,7 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 break;
             }
             case SVM_POP_STATIC_INT: { // save val to global variable
-                uint16_t s_idx = fetch2(svm); 
+                uint16_t s_idx = fetch2(svm);
                 int iv = pop_i(svm);
                 write_global_i(svm, s_idx, iv);
 //                show_status(svm);
@@ -420,11 +420,11 @@ static void svm_run(SVM_VirtualMachine* svm) {
                  */
                 switch (svm->functions[f_idx].f_type) {
                     case NATIVE_FUNCTION: {
-                        SVM_Value val = svm->functions[f_idx].u.n_func(svm, 
-                                &svm->stack[svm->sp], 
+                        SVM_Value val = svm->functions[f_idx].u.n_func(svm,
+                                &svm->stack[svm->sp - svm->functions[f_idx].arg_count],
                                 svm->functions[f_idx].arg_count);
                         svm->sp -= svm->functions[f_idx].arg_count;
-                        svm->stack[svm->sp++] = val;                        
+                        svm->stack[svm->sp++] = val;
                         break;
                     }
                     default: {
@@ -444,11 +444,11 @@ static void svm_run(SVM_VirtualMachine* svm) {
             }
             default: {
                 fprintf(stderr, "unknown opcode: %02x in svm_run\n", op);
-                show_status(svm);                
-                exit(1);                
+                show_status(svm);
+                exit(1);
             }
         }
-                              
+
         running = svm->pc < svm->code_size;
     }
     show_status(svm);
@@ -467,40 +467,40 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Usage ./svm [optino] file\n");
         exit(1);
     }
-    
+
     if (argc == 3) {
         if (!strcmp("-d", argv[1])) {
-          printf("disasm\n");  
+          printf("disasm\n");
           file_idx++;
-          disasm_mode = true;                  
+          disasm_mode = true;
         } else {
             fprintf(stderr, "No such option)\n");
         }
     }
-    
+
     SVM_VirtualMachine* svm = svm_create();
     struct stat st;
     stat(argv[file_idx], &st);
     uint8_t* buf = (uint8_t*)malloc(st.st_size);
-    int fp = open(argv[file_idx], O_RDONLY); 
+    int fp = open(argv[file_idx], O_RDONLY);
     read(fp, buf, st.st_size);
-    parse(buf, svm);        
+    parse(buf, svm);
     close(fp);
     free(buf);
-    
 
-    
+
+
     if (disasm_mode) {
         disasm(svm);
-    } else {        
-        add_native_functions(svm);        
+    } else {
+        add_native_functions(svm);
         init_svm(svm);
         svm_run(svm);
     }
-    
+
     svm_delete(svm);
     MEM_dump_memory();
-    
-    
+
+
     return 0;
 }

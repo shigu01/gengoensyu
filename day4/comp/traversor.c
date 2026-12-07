@@ -19,7 +19,7 @@ void traverse_expr(Expression* expr, Visitor* visitor) {
         traverse_expr_children(expr, visitor);
         visitor->leave_expr_list[expr->kind](expr, visitor);
 
-    }    
+    }
 }
 
 void traverse_stmt(Statement* stmt, Visitor* visitor) {
@@ -38,7 +38,7 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
     switch(stmt->type) {
         case EXPRESSION_STATEMENT: {
             traverse_expr(stmt->u.expression_s, visitor);
-          break;  
+          break;
         }
         case DECLARATION_STATEMENT: {
             traverse_expr(stmt->u.declaration_s->initializer, visitor);
@@ -79,8 +79,8 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
                     visitor->notify_expr_list[ASSIGN_EXPRESSION](expr, visitor);
                 }
             }
-            
-            
+
+
             traverse_expr(expr->u.assignment_expression.left, visitor);
             break;
         }
@@ -89,17 +89,18 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
             break;
         }
         case FUNCTION_CALL_EXPRESSION: {
+            traverse_expr(expr->u.function_call_expression.argument, visitor);
             traverse_expr(expr->u.function_call_expression.function, visitor);
             break;
         }
         case LOGICAL_AND_EXPRESSION:
-        case LOGICAL_OR_EXPRESSION:            
+        case LOGICAL_OR_EXPRESSION:
         case LT_EXPRESSION:
         case LE_EXPRESSION:
         case GT_EXPRESSION:
         case GE_EXPRESSION:
         case EQ_EXPRESSION:
-        case NE_EXPRESSION:            
+        case NE_EXPRESSION:
         case MOD_EXPRESSION:
         case DIV_EXPRESSION:
         case MUL_EXPRESSION:

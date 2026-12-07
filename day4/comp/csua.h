@@ -1,4 +1,4 @@
-/* 
+/*
  * File:   csua.h
  * Author: hiroaki
  *
@@ -22,7 +22,7 @@ typedef struct Statement_tag Statement;
 
 typedef enum {
     CS_FALSE = 0,
-    CS_TRUE = 1    
+    CS_TRUE = 1
 } CS_Boolean;
 
 
@@ -35,7 +35,7 @@ typedef enum {
 
 typedef enum {
     CS_INT_TO_DOUBLE = 1,
-    CS_DOUBLE_TO_INT,               
+    CS_DOUBLE_TO_INT,
 } CS_CastType;
 
 struct TypeSpecifier_tag {
@@ -46,13 +46,13 @@ typedef struct {
     char          *name;
     TypeSpecifier *type;
     Expression    *initializer;
-    int           index;    
+    int           index;
 } Declaration;
 
 typedef struct {
     char          *name;
     TypeSpecifier *type;
-    int            index;   
+    int            index;
 } FunctionDeclaration;
 
 typedef enum {
@@ -86,11 +86,12 @@ typedef enum {
 
 
 typedef struct {
-    Expression  *function;    
+    Expression  *function;
+    Expression  *argument;
 } FunctionCallExpression;
 
 typedef struct {
-    char *name;    
+    char *name;
     CS_Boolean is_function;
     union {
         Declaration         *declaration;
@@ -100,7 +101,7 @@ typedef struct {
 
 typedef struct {
     Expression *left;
-    Expression *right;    
+    Expression *right;
 } BinaryExpression;
 
 typedef enum {
@@ -110,23 +111,23 @@ typedef enum {
     MUL_ASSIGN,
     DIV_ASSIGN,
     MOD_ASSIGN,
-    ASSIGN_PLUS_ONE    
+    ASSIGN_PLUS_ONE
 } AssignmentOperator;
 
 typedef struct {
     CS_CastType ctype;
-    Expression* expr;    
+    Expression* expr;
 } CastExpression;
 
 typedef struct {
     AssignmentOperator aope;
     Expression         *left;
-    Expression         *right;        
+    Expression         *right;
 } AssignmentExpression;
 
 struct Expression_tag {
     ExpressionKind kind;
-    TypeSpecifier* type; 
+    TypeSpecifier* type;
     int line_number;
     union {
         double                 double_value;
@@ -136,7 +137,7 @@ struct Expression_tag {
         Expression             *inc_dec;
         FunctionCallExpression function_call_expression;
         Expression             *minus_expression;
-        Expression             *logical_not_expression;        
+        Expression             *logical_not_expression;
         BinaryExpression       binary_expression;
         AssignmentExpression   assignment_expression;
         CastExpression         cast_expression;
@@ -210,7 +211,7 @@ typedef struct {
     union {
       int    c_int;
       double c_double;
-    }u;    
+    }u;
 } CS_ConstantPool;
 
 
@@ -235,7 +236,7 @@ Expression* cs_create_double_expression(double v);
 Expression* cs_create_boolean_expression(CS_Boolean v);
 Expression* cs_create_identifier_expression(char* identifier);
 Expression* cs_create_inc_dec_expression(Expression* id_expr, ExpressionKind inc_dec);
-Expression* cs_create_function_call_expression(Expression* function, void* args);
+Expression* cs_create_function_call_expression(Expression* function, Expression* argument);
 Expression* cs_create_minus_expression(Expression* operand);
 Expression* cs_create_logical_not_expression(Expression* operand);
 Expression* cs_create_binary_expression(ExpressionKind kind, Expression* left, Expression* right);
