@@ -251,6 +251,21 @@ static void enter_mulexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_mulexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave mulexpr\n");
+    switch(expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MUL_INT);
+            break;
+        }
+        /*case CS_DOUBLE_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MUL_DOUBLE);
+            break;
+        }*/
+        default: {
+            fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number); 
+            exit(1);
+        }
+        
+    }
 }
 
 static void enter_divexpr(Expression* expr, Visitor* visitor) {
