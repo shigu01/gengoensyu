@@ -34,27 +34,27 @@ static CS_Executable* code_generate(CS_Compiler* compiler) {
     exec->constant_pool_count = 0;
     exec->global_variable = NULL;
     exec->global_variable_count = 0;
-    
-    
+
+
     copy_declaration(compiler, exec); // copy variables
     CodegenVisitor* cgen_visitor = create_codegen_visitor(compiler, exec);
-    
+
     StatementList* stmt_list = compiler->stmt_list;
     while(stmt_list) {
         traverse_stmt(stmt_list->stmt, (Visitor*)cgen_visitor);
         stmt_list = stmt_list->next;
     }
-    
+
     exec->code_size = cgen_visitor->pos;
     exec->code = (uint8_t*)MEM_malloc(exec->code_size);
     memcpy(exec->code, cgen_visitor->code, exec->code_size);
-    
+
     if (cgen_visitor->code) {
         MEM_free(cgen_visitor->code);
     }
     delete_visitor((Visitor*)cgen_visitor);
-    
-    return exec;        
+
+    return exec;
 }
 
 static void delete_executable(CS_Executable* exec) {
@@ -63,16 +63,16 @@ static void delete_executable(CS_Executable* exec) {
         MEM_free(exec->global_variable[i].type);
     }
     MEM_free(exec->global_variable);
-    
+
     if (exec->constant_pool != NULL) {
         MEM_free(exec->constant_pool);
     }
-    
+
     if (exec->code != NULL) {
         MEM_free(exec->code);
     }
-    
-    
+
+
     MEM_free(exec);
 }
 
@@ -118,7 +118,7 @@ static void write_int(const uint32_t v, FILE* fp) {
 }
 
 static void write_double(const double dv, FILE *fp) {
-    write_reverse(&dv, sizeof(double), fp);    
+    write_reverse(&dv, sizeof(double), fp);
 }
 
 static void write_bytes(uint8_t *p, int len, FILE* fp) {
@@ -143,27 +143,27 @@ static int count_stack_size(uint8_t* code, size_t len) {
                     exit(1);
                 }
             }
-        }        
+        }
     }
     return st_size;
 }
 
 static void serialize(CS_Executable* exec){
     FILE *fp;
-    
+
     if ((fp = fopen("a.csb", "wb")) == NULL) {
         fprintf(stderr, "Error\n");
         exit(1);
     }
     write_char('C', fp);
-    write_char('A', fp);    
+    write_char('A', fp);
     write_char('P', fp);
     write_char('H', fp);
-    write_char('E', fp);    
+    write_char('E', fp);
     write_char('S', fp);
     write_char('U', fp);
     write_char('A', fp);
-    
+
 //    printf("global len = %d\n", exec->global_variable_count);
     write_int(exec->constant_pool_count, fp);
     for (int i = 0; i < exec->constant_pool_count; ++i) {
@@ -173,9 +173,14 @@ static void serialize(CS_Executable* exec){
                 write_int(exec->constant_pool[i].u.c_int, fp);
                 break;
             }
+            case CS_CONSTANT_BOOLEAN: {
+                write_char(SVM_BOOLEAN, fp);
+                write_int(exec->constant_pool[i].u.c_int, fp);
+                break;
+            }
             case CS_CONSTANT_DOUBLE: {
                 write_char(SVM_DOUBLE, fp);
-                write_double(exec->constant_pool[0].u.c_double, fp);
+                write_double(exec->constant_pool[i].u.c_double, fp);
                 break;
             }
             default: {
@@ -185,13 +190,16 @@ static void serialize(CS_Executable* exec){
         }
 
     }
-    
-    
-    
+
+
+
     write_int(exec->global_variable_count, fp);
     for (int i = 0; i < exec->global_variable_count; ++i) {
         switch(exec->global_variable[i].type->basic_type) {
-            case CS_BOOLEAN_TYPE:
+            case CS_BOOLEAN_TYPE: {
+                write_char(SVM_BOOLEAN, fp);
+                break;
+            }
             case CS_INT_TYPE: {
                 write_char(SVM_INT, fp);
                 break;
@@ -204,27 +212,27 @@ static void serialize(CS_Executable* exec){
                 fprintf(stderr, "No such type\n");
                 exit(1);
             }
-                
+
         }
     }
-    
-    
-    
+
+
+
     write_int(exec->code_size, fp);
     write_bytes(exec->code, exec->code_size, fp);
     int stack_size = count_stack_size(exec->code, exec->code_size);
 //    printf("s_size = %d\n", stack_size);
     write_int(stack_size, fp);
-    
+
     fclose(fp);
 }
 
 static void exec_disasm(CS_Executable* exec) {
-    
+
     fprintf(stderr, "< Disassemble Start >\n");
     fprintf(stderr, "-- global variables --\n");
     for (int i = 0; i < exec->global_variable_count; ++i) {
-        fprintf(stderr, "[%d]%s:%s ", i, exec->global_variable[i].name, 
+        fprintf(stderr, "[%d]%s:%s ", i, exec->global_variable[i].name,
                 get_type_name(exec->global_variable[i].type->basic_type));
         if (i % 10 == 0) fprintf(stderr, "\n");
     }
@@ -234,7 +242,8 @@ static void exec_disasm(CS_Executable* exec) {
     for (int i = 0; i < exec->constant_pool_count; ++i) {
         fprintf(stderr, "[%d]:", i);
         switch(exec->constant_pool[i].type) {
-            case CS_CONSTANT_INT: {
+            case CS_CONSTANT_INT:
+            case CS_CONSTANT_BOOLEAN: {
                 fprintf(stderr, "%d\n", exec->constant_pool[i].u.c_int);
                 break;
             }
@@ -249,11 +258,11 @@ static void exec_disasm(CS_Executable* exec) {
         }
 
     }
-               
+
     fprintf(stderr, "-- code --\n");
     for (int i = 0; i < exec->code_size; ++i) {
         if (i % 16 == 0) fprintf(stderr, "\n");
-        fprintf(stderr, "%02x ", exec->code[i]);        
+        fprintf(stderr, "%02x ", exec->code[i]);
     }
     fprintf(stderr, "\n\n");
     DInfo dinfo;
@@ -263,14 +272,17 @@ static void exec_disasm(CS_Executable* exec) {
 //    add_uint16(&dinfo, 10);
 //    dump(&dinfo);
     uint8_t* code = exec->code;
-    
+
 
     for (int i = 0; i < exec->code_size; ++i) {
         OpcodeInfo *oinfo = &svm_opcode_info[code[i]];
         switch(code[i]) {
-            case SVM_PUSH_INT: 
-            case SVM_POP_STATIC_INT: 
+            case SVM_PUSH_INT:
+            case SVM_PUSH_DOUBLE:
+            case SVM_POP_STATIC_INT:
+            case SVM_POP_STATIC_DOUBLE:
             case SVM_PUSH_STATIC_INT:
+            case SVM_PUSH_STATIC_DOUBLE:
             case SVM_PUSH_FUNCTION:
             case SVM_POP:
             case SVM_ADD_INT:
@@ -318,10 +330,10 @@ static void exec_disasm(CS_Executable* exec) {
 
 
 int main(int argc, char* argv[]) {
-    
+
     if (argc == 1) {
         printf("Usage ./meant dir/filename.cs\n");
-        return 1;        
+        return 1;
     }
     FILE *fin = fopen(argv[1], "r");
     if (fin == NULL) {
@@ -330,27 +342,27 @@ int main(int argc, char* argv[]) {
     }
     CS_Compiler* compiler = CS_create_compiler();
     CS_Boolean compile_result = CS_compile(compiler, fin);
-    
-    
-    
-    
+
+
+
+
     if (compile_result) {
         // Code Generate
         CS_Executable* exec = code_generate(compiler);
         exec_disasm(exec);
         serialize(exec);
         delete_executable(exec);
-        
+
         fprintf(stderr, "\n--- Tree View ---\n");
-        Visitor* visitor = create_treeview_visitor();    
+        Visitor* visitor = create_treeview_visitor();
         StatementList* stmt_list = compiler->stmt_list;
         while(stmt_list) {
             traverse_stmt(stmt_list->stmt, visitor);
             stmt_list = stmt_list->next;
         }
         delete_visitor(visitor);
-    }    
-    
+    }
+
     fclose(fin);
     CS_delete_compiler(compiler);
     MEM_dump_memory();

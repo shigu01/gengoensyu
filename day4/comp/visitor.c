@@ -23,13 +23,13 @@ void print_depth() {
 static char* get_type_name(CS_BasicType type) {
     switch(type) {
         case CS_BOOLEAN_TYPE: {
-            return "boolean";            
+            return "boolean";
         }
         case CS_INT_TYPE: {
             return "int";
         }
         case CS_DOUBLE_TYPE: {
-            return "double";            
+            return "double";
         }
         default: {
             return "untyped";
@@ -50,7 +50,7 @@ static void enter_castexpr(Expression* expr, Visitor* visitor) {
     fprintf(stderr, "enter castexpr : %d\n", expr->u.cast_expression.ctype);
     increment();
 }
-static void leave_castexpr(Expression* expr, Visitor* visitor) { 
+static void leave_castexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
     fprintf(stderr, "leave castexpr(type:%s)\n", get_type_name(get_type(expr)));
@@ -87,7 +87,7 @@ static void enter_doubleexpr(Expression* expr, Visitor* visitor) {
 static void leave_doubleexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave doubleexpr(type:%s)\n", get_type_name(get_type(expr)));            
+    fprintf(stderr, "leave doubleexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 static void enter_identexpr(Expression* expr, Visitor* visitor) {
@@ -98,7 +98,7 @@ static void enter_identexpr(Expression* expr, Visitor* visitor) {
 static void leave_identexpr(Expression* expr, Visitor* visitor) {
     decrement();
     print_depth();
-    fprintf(stderr, "leave identifierexpr(type:%s)\n", get_type_name(get_type(expr)));            
+    fprintf(stderr, "leave identifierexpr(type:%s)\n", get_type_name(get_type(expr)));
 }
 
 
@@ -249,7 +249,7 @@ static void leave_lorexpr(Expression* expr, Visitor* visitor) {
 static void enter_incexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter incexpr : ++ \n");
-    increment();   
+    increment();
 }
 static void leave_incexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -260,7 +260,7 @@ static void leave_incexpr(Expression* expr, Visitor* visitor) {
 static void enter_decexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter decexpr : -- \n");
-    increment();   
+    increment();
 }
 static void leave_decexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -271,7 +271,7 @@ static void leave_decexpr(Expression* expr, Visitor* visitor) {
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter minusexpr : - \n");
-    increment();   
+    increment();
 }
 static void leave_minusexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -282,7 +282,7 @@ static void leave_minusexpr(Expression* expr, Visitor* visitor) {
 static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter lognotexpr : ! \n");
-    increment();  
+    increment();
 }
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -293,7 +293,7 @@ static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter assignexpr : %d \n", expr->u.assignment_expression.aope);
-    increment(); 
+    increment();
 }
 static void leave_assignexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -304,7 +304,7 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter function call :\n");
-    increment(); 
+    increment();
 }
 static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
     decrement();
@@ -316,7 +316,7 @@ static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
 static void enter_exprstmt(Statement* stmt, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter exprstmt :\n");
-    increment(); 
+    increment();
 }
 static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
     decrement();
@@ -326,11 +326,11 @@ static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
 
 static void enter_declstmt(Statement* stmt, Visitor* visitor) {
     print_depth();
-    fprintf(stderr, "enter declstmt name=%s, type=%s:\n", 
+    fprintf(stderr, "enter declstmt name=%s, type=%s:\n",
             stmt->u.declaration_s->name,
             get_type_name(stmt->u.declaration_s->type->basic_type));
-            
-    increment(); 
+
+    increment();
 }
 
 static void leave_declstmt(Statement* stmt, Visitor* visitor) {
@@ -339,30 +339,42 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     fprintf(stderr, "leave declstmt\n");
 }
 
+static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter blockstmt :\n");
+    increment();
+}
+
+static void leave_blockstmt(Statement* stmt, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave blockstmt\n");
+}
+
 
 Visitor* create_treeview_visitor() {
     visit_expr* enter_expr_list;
     visit_expr* leave_expr_list;
     visit_stmt* enter_stmt_list;
     visit_stmt* leave_stmt_list;
-    
+
     Visitor* visitor = MEM_malloc(sizeof(Visitor));
     enter_expr_list = (visit_expr*)MEM_malloc(sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
     leave_expr_list = (visit_expr*)MEM_malloc(sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
     enter_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
-    leave_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);    
-    
-    
+    leave_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+
+
 
     enter_expr_list[BOOLEAN_EXPRESSION]       = enter_boolexpr;
     enter_expr_list[INT_EXPRESSION]           = enter_intexpr;
     enter_expr_list[DOUBLE_EXPRESSION]        = enter_doubleexpr;
-    enter_expr_list[IDENTIFIER_EXPRESSION]    = enter_identexpr;    
+    enter_expr_list[IDENTIFIER_EXPRESSION]    = enter_identexpr;
     enter_expr_list[ADD_EXPRESSION]           = enter_addexpr;
     enter_expr_list[SUB_EXPRESSION]           = enter_subexpr;
     enter_expr_list[MUL_EXPRESSION]           = enter_mulexpr;
     enter_expr_list[DIV_EXPRESSION]           = enter_divexpr;
-    enter_expr_list[MOD_EXPRESSION]           = enter_modexpr;    
+    enter_expr_list[MOD_EXPRESSION]           = enter_modexpr;
     enter_expr_list[GT_EXPRESSION]            = enter_gtexpr;
     enter_expr_list[GE_EXPRESSION]            = enter_geexpr;
     enter_expr_list[LT_EXPRESSION]            = enter_ltexpr;
@@ -378,21 +390,21 @@ Visitor* create_treeview_visitor() {
     enter_expr_list[ASSIGN_EXPRESSION]        = enter_assignexpr;
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
-    
+
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
-    
-    
-    
+    enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
+
+
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
     leave_expr_list[INT_EXPRESSION]           = leave_intexpr;
     leave_expr_list[DOUBLE_EXPRESSION]        = leave_doubleexpr;
-    leave_expr_list[IDENTIFIER_EXPRESSION]    = leave_identexpr;    
+    leave_expr_list[IDENTIFIER_EXPRESSION]    = leave_identexpr;
     leave_expr_list[ADD_EXPRESSION]           = leave_addexpr;
     leave_expr_list[SUB_EXPRESSION]           = leave_subexpr;
     leave_expr_list[MUL_EXPRESSION]           = leave_mulexpr;
     leave_expr_list[DIV_EXPRESSION]           = leave_divexpr;
-    leave_expr_list[MOD_EXPRESSION]           = leave_modexpr;    
+    leave_expr_list[MOD_EXPRESSION]           = leave_modexpr;
     leave_expr_list[GT_EXPRESSION]            = leave_gtexpr;
     leave_expr_list[GE_EXPRESSION]            = leave_geexpr;
     leave_expr_list[LT_EXPRESSION]            = leave_ltexpr;
@@ -409,19 +421,20 @@ Visitor* create_treeview_visitor() {
     leave_expr_list[ASSIGN_EXPRESSION]        = leave_assignexpr;
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
-    
+
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
-    
+    leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
+
 
     visitor->enter_expr_list = enter_expr_list;
     visitor->leave_expr_list = leave_expr_list;
     visitor->enter_stmt_list = enter_stmt_list;
     visitor->leave_stmt_list = leave_stmt_list;
     visitor->notify_expr_list = NULL;
-            
-    
-    
+
+
+
 
     return visitor;
 }

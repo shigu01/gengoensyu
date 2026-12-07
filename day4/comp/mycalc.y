@@ -1,7 +1,7 @@
 %{
 #include <stdio.h>
 #define YYDEBUG 1
-#include "csua.h"    
+#include "csua.h"
 
 int yyerror(char const *str);
 int yylex();
@@ -13,6 +13,7 @@ int yylex();
     char               *sval;
     Expression         *expression;
     Statement          *statement;
+    StatementList      *statement_list;
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
@@ -75,16 +76,17 @@ int yylex();
                  logical_and_expression equality_expression relational_expression
                  additive_expression multiplicative_expression unary_expression
                  postfix_expression primary_expression
-                 
+
 %type <assignment_operator> assignment_operator
 %type <type_specifier> type_specifier
-%type <statement> statement declaration_statement
+%type <statement> statement declaration_statement block_statement
+%type <statement_list> statement_list
 %type <function_declaration> function_definition
 
 %%
 translation_unit
-        : definition_or_statement  
-        | translation_unit definition_or_statement 
+        : definition_or_statement
+        | translation_unit definition_or_statement
 	;
 definition_or_statement
         : function_definition
@@ -94,7 +96,7 @@ definition_or_statement
                compiler->func_list = cs_chain_function_declaration_list(compiler->func_list, $1);
            }
         }
-        | statement  
+        | statement
         {
            CS_Compiler* compiler = cs_get_current_compiler();
            if (compiler) {
@@ -105,12 +107,12 @@ definition_or_statement
 
 function_definition
         : type_specifier IDENTIFIER LP RP SEMICOLON { $$ = cs_create_function_declaration($1, $2);}
-    
+
 
         ;
 
 statement
-	: expression SEMICOLON 
+	: expression SEMICOLON
         {
     /*
            CS_Compiler* compiler = cs_get_current_compiler();
@@ -121,20 +123,31 @@ statement
             $$ = cs_create_expression_statement($1);
         }
         | declaration_statement { /*printf("declaration_statement\n"); */}
+        | block_statement
 	;
-        
+
+block_statement
+        : LC statement_list RC { $$ = cs_create_block_statement($2); }
+        | LC RC                { $$ = cs_create_block_statement(NULL); }
+        ;
+
+statement_list
+        : statement                { $$ = cs_chain_statement_list(NULL, $1); }
+        | statement_list statement { $$ = cs_chain_statement_list($1, $2); }
+        ;
+
 declaration_statement
-        : type_specifier IDENTIFIER SEMICOLON 
-        { 
-            $$ = cs_create_declaration_statement($1, $2, NULL); 
-        }
-        | type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON 
+        : type_specifier IDENTIFIER SEMICOLON
         {
-            $$ = cs_create_declaration_statement($1, $2, $4); 
+            $$ = cs_create_declaration_statement($1, $2, NULL);
+        }
+        | type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON
+        {
+            $$ = cs_create_declaration_statement($1, $2, $4);
         }
         ;
-        
-        
+
+
 type_specifier
         : BOOLEAN_T { $$ = CS_BOOLEAN_TYPE; }
         | INT_T     { $$ = CS_INT_TYPE;     }
@@ -142,8 +155,8 @@ type_specifier
         ;
 
 expression
-	: assignment_expression 
-         { 
+	: assignment_expression
+         {
              Expression* expr = $1;
 //             printf("type = %d\n", expr->kind);
              $$ = $1;
@@ -153,7 +166,7 @@ expression
 
 assignment_expression
         : logical_or_expression
-        | postfix_expression assignment_operator assignment_expression 
+        | postfix_expression assignment_operator assignment_expression
         {
           $$ = cs_create_assignment_expression($1, $2, $3);
         }
@@ -204,7 +217,7 @@ multiplicative_expression
         ;
 
 unary_expression
-        : postfix_expression   
+        : postfix_expression
         | SUB unary_expression          { $$ = cs_create_minus_expression($2); }
         | EXCLAMATION unary_expression  { $$ = cs_create_logical_not_expression($2); }
         ;
@@ -212,6 +225,7 @@ unary_expression
 postfix_expression
         : primary_expression
         | postfix_expression LP RP     { $$ = cs_create_function_call_expression($1, NULL); }
+        | postfix_expression LP expression RP { $$ = cs_create_function_call_expression($1, $3); }
         | postfix_expression INCREMENT { $$ = cs_create_inc_dec_expression($1, INCREMENT_EXPRESSION);}
         | postfix_expression DECREMENT { $$ = cs_create_inc_dec_expression($1, DECREMENT_EXPRESSION);}
         ;
@@ -233,7 +247,7 @@ yyerror(char const *str)
     if (compiler) {
         fprintf(stderr, "line %d :", compiler->current_line);
     }
-    
+
     fprintf(stderr, "parser error near %s\n", yytext);
     return 0;
 }
