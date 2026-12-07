@@ -110,7 +110,10 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_POP_STATIC_DOUBLE:
             case SVM_PUSH_STATIC_DOUBLE:
             case SVM_ADD_INT:
-            case SVM_INVOKE: {
+            case SVM_INVOKE:
+            case SVM_JUMP:
+            case SVM_JUMP_IF_TRUE:
+            case SVM_JUMP_IF_FALSE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
                 break;
@@ -501,6 +504,25 @@ static void svm_run(SVM_VirtualMachine* svm) {
 //                printf("sp = %d\n", svm->sp);
                 pop_i(svm);
 //                exit(1);
+                break;
+            }
+            case SVM_JUMP: {
+                uint16_t address = fetch2(svm);
+                svm->pc = address;
+                break;
+            }
+            case SVM_JUMP_IF_TRUE: {
+                uint16_t address = fetch2(svm);
+                if (pop_i(svm)) {
+                    svm->pc = address;
+                }
+                break;
+            }
+            case SVM_JUMP_IF_FALSE: {
+                uint16_t address = fetch2(svm);
+                if (!pop_i(svm)) {
+                    svm->pc = address;
+                }
                 break;
             }
             default: {

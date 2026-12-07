@@ -65,6 +65,16 @@ static void gen_byte_code(CodegenVisitor* visitor, SVM_Opcode op, ...) {
 
 }
 
+static uint32_t gen_jump(CodegenVisitor* visitor, SVM_Opcode op) {
+    gen_byte_code(visitor, op, 0);
+    return visitor->pos - 2;
+}
+
+static void set_jump_address(CodegenVisitor* visitor, uint32_t operand_pos, uint32_t address) {
+    visitor->code[operand_pos]     = (address >> 8) & 0xff;
+    visitor->code[operand_pos + 1] = address        & 0xff;
+}
+
 static int add_constant(CS_Executable* exec, CS_ConstantPool* cpp) {
     exec->constant_pool = MEM_realloc(exec->constant_pool,
             sizeof(CS_ConstantPool) * (exec->constant_pool_count+1));
