@@ -56,6 +56,7 @@ typedef enum {
 typedef enum {
     SVM_INT = 1,
     SVM_DOUBLE,
+    SVM_BOOLEAN,
 } SVM_ConstantType;
 
 
@@ -63,7 +64,7 @@ typedef struct {
     SVM_ConstantType type;
     union {
         int c_int;
-        int c_double;
+        double c_double;
     } u;
 } SVM_Constant;
 
@@ -74,7 +75,7 @@ typedef union {
 
 typedef struct {
     char    *opname;
-    char    *parameter;    
+    char    *parameter;
     char    s_size;
 } OpcodeInfo;
 
@@ -103,22 +104,22 @@ struct SVM_VirtualMachine_tag {
     SVM_Value     *global_variables;
     uint8_t       *global_variable_types;
     uint32_t       code_size;
-    uint8_t       *code;  
+    uint8_t       *code;
     uint32_t      function_count;
     SVM_Function  *functions;
     uint32_t       stack_size;
     uint8_t       *stack_value_type;
     SVM_Value     *stack;
     uint32_t       pc;
-    uint32_t       sp;    
-    
+    uint32_t       sp;
+
 };
 
 
 extern OpcodeInfo svm_opcode_info[];
 
 /* svm.c */
-void svm_add_native_function(SVM_VirtualMachine* svm, 
+void svm_add_native_function(SVM_VirtualMachine* svm,
         SVM_NativeFunction native_f, char* name, int arg_count);
 
 /* native.c */

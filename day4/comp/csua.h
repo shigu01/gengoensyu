@@ -203,7 +203,8 @@ typedef struct {
 
 typedef enum {
     CS_CONSTANT_INT,
-    CS_CONSTANT_DOUBLE
+    CS_CONSTANT_DOUBLE,
+    CS_CONSTANT_BOOLEAN
 } CS_ConstantType;
 
 typedef struct {

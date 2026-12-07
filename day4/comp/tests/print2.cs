@@ -1,0 +1,12 @@
+int print();
+int i;
+double d;
+boolean t;
+i = 10;
+d = 2.5;
+t = true;
+print(i);
+print(d);
+print(t);
+print(false);
+print(3.14);

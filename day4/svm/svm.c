@@ -106,6 +106,9 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_PUSH_STATIC_INT:
             case SVM_PUSH_FUNCTION:
             case SVM_POP:
+            case SVM_PUSH_DOUBLE:
+            case SVM_POP_STATIC_DOUBLE:
+            case SVM_PUSH_STATIC_DOUBLE:
             case SVM_ADD_INT:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
@@ -158,6 +161,12 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
                 svm->constant_pool[i].u.c_int = v;
                 break;
             }
+            case SVM_BOOLEAN: {
+                int v = read_int(&pos);
+                svm->constant_pool[i].type = SVM_BOOLEAN;
+                svm->constant_pool[i].u.c_int = v;
+                break;
+            }
             case SVM_DOUBLE: {
                 double dv = read_double(&pos);
                 svm->constant_pool[i].type = SVM_DOUBLE;
@@ -181,6 +190,10 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
         switch (svm->global_variable_types[i]) {
             case SVM_INT: {
                 printf("INT\n");
+                break;
+            }
+            case SVM_BOOLEAN: {
+                printf("BOOLEAN\n");
                 break;
             }
             case SVM_DOUBLE: {
@@ -291,6 +304,28 @@ static int pop_i(SVM_VirtualMachine *svm) {
     return svm->stack[svm->sp].ival;
 }
 
+static double read_static_double(SVM_VirtualMachine* svm, uint16_t idx) {
+    return read_static(svm, idx)->u.c_double;
+}
+
+static void push_d(SVM_VirtualMachine* svm, double dv) {
+    svm->stack[svm->sp].dval = dv;
+    svm->stack_value_type[svm->sp] = SVM_DOUBLE;
+    svm->sp++;
+}
+
+static double pop_d(SVM_VirtualMachine *svm) {
+    --svm->sp;
+    return svm->stack[svm->sp].dval;
+}
+
+static void write_global_d(SVM_VirtualMachine* svm, uint32_t idx, double dv) {
+    svm->global_variables[idx].dval = dv;
+}
+static double read_global_d(SVM_VirtualMachine* svm, uint32_t idx) {
+    return svm->global_variables[idx].dval;
+}
+
 static void write_i(SVM_Value* head, uint32_t offset, uint32_t idx, int iv) {
     head[offset+idx].ival = iv;
 }
@@ -315,7 +350,8 @@ static void init_svm(SVM_VirtualMachine* svm) {
 
     for (int i = 0; i < svm->global_variable_count; ++i) {
         switch(svm->global_variable_types[i]) {
-            case SVM_INT: {
+            case SVM_INT:
+            case SVM_BOOLEAN: {
                 svm->global_variables[i].ival = 0;
                 break;
             }
@@ -341,6 +377,10 @@ static void show_status(SVM_VirtualMachine* svm) {
                 printf("[%d:svm_int] = %d\n", i, svm->global_variables[i].ival);
                 break;
             }
+            case SVM_BOOLEAN: {
+                printf("[%d:svm_bool] = %s\n", i, svm->global_variables[i].ival ? "true" : "false");
+                break;
+            }
             case SVM_DOUBLE: {
                 printf("[%d:svm_dbl] = %f\n", i, svm->global_variables[i].dval);
                 break;
@@ -356,6 +396,10 @@ static void show_status(SVM_VirtualMachine* svm) {
         switch(svm->stack_value_type[i]) {
             case SVM_INT: {
                 printf("[%d:svm_int] = %d\n", i, svm->stack[i].ival);
+                break;
+            }
+            case SVM_BOOLEAN: {
+                printf("[%d:svm_bool] = %s\n", i, svm->stack[i].ival ? "true" : "false");
                 break;
             }
             case SVM_DOUBLE: {
@@ -381,6 +425,7 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 uint16_t s_idx = fetch2(svm);
                 int v = read_static_int(svm, s_idx);
                 push_i(svm, v);
+                svm->stack_value_type[svm->sp - 1] = svm->constant_pool[s_idx].type;
                 break;
             }
             case SVM_POP_STATIC_INT: { // save val to global variable
@@ -396,6 +441,22 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 int iv = read_global_i(svm, s_idx);
 //                printf("iv = %d\n", iv);
                 push_i(svm, iv);
+                svm->stack_value_type[svm->sp - 1] = svm->global_variable_types[s_idx];
+                break;
+            }
+            case SVM_PUSH_DOUBLE: {
+                uint16_t s_idx = fetch2(svm);
+                push_d(svm, read_static_double(svm, s_idx));
+                break;
+            }
+            case SVM_POP_STATIC_DOUBLE: {
+                uint16_t s_idx = fetch2(svm);
+                write_global_d(svm, s_idx, pop_d(svm));
+                break;
+            }
+            case SVM_PUSH_STATIC_DOUBLE: {
+                uint16_t s_idx = fetch2(svm);
+                push_d(svm, read_global_d(svm, s_idx));
                 break;
             }
             case SVM_ADD_INT: {
