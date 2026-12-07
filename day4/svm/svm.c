@@ -109,6 +109,7 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_ADD_INT:
             case SVM_SUB_INT:
             case SVM_MUL_INT:
+            case SVM_DIV_INT:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
@@ -416,6 +417,19 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, (left * right));
+                break;
+            }
+            case SVM_DIV_INT: {
+                int right = pop_i(svm);
+                int left = pop_i(svm);
+
+                if(right == 0)
+                {
+                    fprintf(stderr, "Division by zero\n");
+                    exit(1);
+                }
+
+                push_i(svm, (left / right));
                 break;
             }
             case SVM_PUSH_FUNCTION: {

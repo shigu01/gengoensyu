@@ -276,6 +276,7 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_ADD_INT:
             case SVM_SUB_INT:
             case SVM_MUL_INT:
+            case SVM_DIV_INT:
             case SVM_INVOKE: {
                 add_string(&dinfo, oinfo->opname);
                 break;
