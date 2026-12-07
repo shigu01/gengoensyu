@@ -404,6 +404,12 @@ static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
 
 }
 
+static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void leave_blockstmt(Statement* stmt, Visitor* visitor) {
+}
+
 static void enter_declstmt(Statement* stmt, Visitor* visitor) {
 //    fprintf(stderr, "enter declstmt name=%s, type=%s:\n",
 //            stmt->u.declaration_s->name,
@@ -481,6 +487,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
+    enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
 
     notify_expr_list[ASSIGN_EXPRESSION]       = notify_assignexpr;
 
@@ -514,6 +521,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
+    leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
 
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;

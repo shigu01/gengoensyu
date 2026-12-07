@@ -13,6 +13,7 @@ int yylex();
     char               *sval;
     Expression         *expression;
     Statement          *statement;
+    StatementList      *statement_list;
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
@@ -78,7 +79,8 @@ int yylex();
 
 %type <assignment_operator> assignment_operator
 %type <type_specifier> type_specifier
-%type <statement> statement declaration_statement
+%type <statement> statement declaration_statement block_statement
+%type <statement_list> statement_list
 %type <function_declaration> function_definition
 
 %%
@@ -121,7 +123,18 @@ statement
             $$ = cs_create_expression_statement($1);
         }
         | declaration_statement { /*printf("declaration_statement\n"); */}
+        | block_statement
 	;
+
+block_statement
+        : LC statement_list RC { $$ = cs_create_block_statement($2); }
+        | LC RC                { $$ = cs_create_block_statement(NULL); }
+        ;
+
+statement_list
+        : statement                { $$ = cs_chain_statement_list(NULL, $1); }
+        | statement_list statement { $$ = cs_chain_statement_list($1, $2); }
+        ;
 
 declaration_statement
         : type_specifier IDENTIFIER SEMICOLON

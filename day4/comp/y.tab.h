@@ -153,12 +153,13 @@ typedef union YYSTYPE
     char               *sval;
     Expression         *expression;
     Statement          *statement;
+    StatementList      *statement_list;
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
 }
 /* Line 1529 of yacc.c.  */
-#line 162 "y.tab.h"
+#line 163 "y.tab.h"
 	YYSTYPE;
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1

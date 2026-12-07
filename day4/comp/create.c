@@ -179,6 +179,11 @@ Statement* cs_create_declaration_statement(CS_BasicType type, char* name, Expres
     return stmt;
 }
 
+Statement* cs_create_block_statement(StatementList* stmt_list) {
+    Statement* stmt = cs_create_statement(BLOCK_STATEMENT);
+    stmt->u.block_s = stmt_list;
+    return stmt;
+}
 
 StatementList* cs_create_statement_list(Statement* stmt) {
     StatementList* stmt_list = (StatementList*)cs_malloc(sizeof(StatementList));
