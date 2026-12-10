@@ -110,10 +110,9 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_POP_STATIC_DOUBLE:
             case SVM_PUSH_STATIC_DOUBLE:
             case SVM_ADD_INT:
-            case SVM_INVOKE:
             case SVM_JUMP:
             case SVM_JUMP_IF_TRUE:
-            case SVM_JUMP_IF_FALSE: {
+            case SVM_JUMP_IF_FALSE:
             case SVM_SUB_INT:
             case SVM_MUL_INT:
             case SVM_DIV_INT:
@@ -501,6 +500,8 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 }
 
                 push_i(svm, (left / right));
+                break;
+            }
             case SVM_GT_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
