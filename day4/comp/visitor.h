@@ -39,6 +39,7 @@ struct MeanVisitor_tag {
 typedef enum {
     VISIT_NORMAL,
     VISIT_NOMAL_ASSIGN,
+    VISIT_INCDEC
 } VisitState;
 
 struct CodegenVisitor_tag {

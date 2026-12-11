@@ -290,6 +290,9 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_MUL_INT:
             case SVM_DIV_INT:
             case SVM_MINUS_INT:
+            case SVM_LOGICAL_NOT:
+            case SVM_INCREMENT:
+            case SVM_DECREMENT:
             case SVM_GT_INT:
             case SVM_GE_INT:
             case SVM_LT_INT:

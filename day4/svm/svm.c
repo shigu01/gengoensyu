@@ -117,6 +117,9 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_MUL_INT:
             case SVM_DIV_INT:
             case SVM_MINUS_INT:
+            case SVM_LOGICAL_NOT:
+            case SVM_INCREMENT:
+            case SVM_DECREMENT:
             case SVM_GT_INT:
             case SVM_GE_INT:
             case SVM_LT_INT:
@@ -506,6 +509,32 @@ static void svm_run(SVM_VirtualMachine* svm) {
             case SVM_MINUS_INT: {
                 int value = pop_i(svm);
                 push_i(svm, -value);
+                break;
+            }
+            case SVM_LOGICAL_NOT: {
+                int value = pop_i(svm);
+                push_i(svm, !value);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_INCREMENT: {
+                uint16_t index = fetch2(svm);
+
+                int old_value = read_global_i(svm, index);
+
+                write_global_i(svm, index, old_value + 1);
+
+                push_i(svm, old_value);
+                break;
+            }
+            case SVM_DECREMENT: {
+                uint16_t index = fetch2(svm);
+
+                int old_value = read_global_i(svm, index);
+
+                write_global_i(svm, index, old_value - 1);
+
+                push_i(svm, old_value);
                 break;
             }
             case SVM_GT_INT: {

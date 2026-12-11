@@ -1,11 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "visitor.h"
 #include "../memory/MEM.h"
-
 
 
 #define cs_is_type(type, cs_type) \
@@ -387,6 +385,12 @@ static void incdec_typecheck(Expression* expr, Visitor* visitor) {
     char message[100];
     if (idexpr->type == NULL) {
         sprintf(message, "%d: Cannot find ++ or -- type", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
+
+    if (idexpr->kind != IDENTIFIER_EXPRESSION || idexpr->u.identifier.is_function) {
+        sprintf(message, "%d: Operand of ++ or -- must be a variable", expr->line_number);
         add_check_log(message, visitor);
         return;
     }

@@ -52,17 +52,6 @@ static void gen_byte_code(CodegenVisitor* visitor, SVM_Opcode op, ...) {
     printf("\n");
     */
     va_end(ap);
-
-
-
-
-
-
-
-
-
-
-
 }
 
 static uint32_t gen_jump(CodegenVisitor* visitor, SVM_Opcode op) {
@@ -216,6 +205,9 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
                 }
             }
 
+            break;
+        }
+        case VISIT_INCDEC: {
             break;
         }
         default: {
@@ -414,16 +406,36 @@ static void leave_lorexpr(Expression* expr, Visitor* visitor) {
 
 static void enter_incexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter incexpr : ++ \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
 }
 static void leave_incexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave incexpr\n");
+    Expression* operand = expr->u.inc_dec;
+
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_INCREMENT,
+        operand->u.identifier.u.declaration->index
+    );
+
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void enter_decexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter decexpr : -- \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
 }
 static void leave_decexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave decexpr\n");
+    Expression* operand = expr->u.inc_dec;
+
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_DECREMENT,
+        operand->u.identifier.u.declaration->index
+    );
+
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
@@ -448,6 +460,13 @@ static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave lognotexpr\n");
+    if (expr->type->basic_type == CS_BOOLEAN_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LOGICAL_NOT);
+    } else {
+        fprintf(stderr, "%d: unsupported type in logical not expression\n",
+                expr->line_number);
+        exit(1);
+    }
 }
 
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
