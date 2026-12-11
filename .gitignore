@@ -1,1 +1,30 @@
 /day4/comp/tests
+# オブジェクトファイル
+*.o
+
+# 実行ファイル
+*.exe
+a.out
+
+# day4の実行ファイル
+/day4/comp/cgent
+/day4/comp/meant
+/day4/comp/astt
+/day4/comp/treet
+/day4/comp/prst
+/day4/comp/scant
+/day4/comp/calc
+/day4/svm/svm
+/day4/memory/memtest
+
+# コンパイル後のバイトコード
+*.csb
+
+# Bisonによる生成ファイル
+/day4/comp/y.tab.c
+/day4/comp/y.tab.h
+/day4/comp/y.output
+
+# エディタのバックアップファイル
+*~
+*.swp
