@@ -51,6 +51,21 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
             }
             break;
         }
+        case IF_STATEMENT: {
+            IfStatement* ifs = stmt->u.if_s;
+            traverse_expr(ifs->condition, visitor);
+            if (visitor->notify_stmt_list && visitor->notify_stmt_list[IF_STATEMENT]) {
+                visitor->notify_stmt_list[IF_STATEMENT](stmt, visitor);
+            }
+            traverse_stmt(ifs->then_s, visitor);
+            if (ifs->else_s) {
+                if (visitor->notify_else_stmt_list && visitor->notify_else_stmt_list[IF_STATEMENT]) {
+                    visitor->notify_else_stmt_list[IF_STATEMENT](stmt, visitor);
+                }
+                traverse_stmt(ifs->else_s, visitor);
+            }
+            break;
+        }
         default: {
             fprintf(stderr, "No such stmt->type %d in traverse_stmt_children\n", stmt->type);
         }

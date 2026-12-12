@@ -351,6 +351,18 @@ static void leave_blockstmt(Statement* stmt, Visitor* visitor) {
     fprintf(stderr, "leave blockstmt\n");
 }
 
+static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter ifstmt :\n");
+    increment();
+}
+
+static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave ifstmt\n");
+}
+
 
 Visitor* create_treeview_visitor() {
     visit_expr* enter_expr_list;
@@ -394,6 +406,7 @@ Visitor* create_treeview_visitor() {
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
+    enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -425,6 +438,7 @@ Visitor* create_treeview_visitor() {
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
+    leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
 
 
     visitor->enter_expr_list = enter_expr_list;
@@ -432,6 +446,8 @@ Visitor* create_treeview_visitor() {
     visitor->enter_stmt_list = enter_stmt_list;
     visitor->leave_stmt_list = leave_stmt_list;
     visitor->notify_expr_list = NULL;
+    visitor->notify_stmt_list = NULL;
+    visitor->notify_else_stmt_list = NULL;
 
 
 
@@ -446,6 +462,12 @@ void delete_visitor(Visitor* visitor) {
     MEM_free(visitor->leave_stmt_list);
     if (visitor->notify_expr_list) {
         MEM_free(visitor->notify_expr_list);
+    }
+    if (visitor->notify_stmt_list) {
+        MEM_free(visitor->notify_stmt_list);
+    }
+    if (visitor->notify_else_stmt_list) {
+        MEM_free(visitor->notify_else_stmt_list);
     }
     MEM_free(visitor);
 }

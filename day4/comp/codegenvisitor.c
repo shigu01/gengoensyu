@@ -263,10 +263,10 @@ static void leave_subexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_subexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_subexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -285,10 +285,10 @@ static void leave_mulexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -307,10 +307,10 @@ static void leave_divexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_divexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_divexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -510,6 +510,31 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
 //    fprintf(stderr, "leave declstmt\n");
 }
 
+static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void notify_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    stmt->u.if_s->false_jump_pos = gen_jump(c_visitor, SVM_JUMP_IF_FALSE);
+}
+
+static void notify_else_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    IfStatement* ifs = stmt->u.if_s;
+    ifs->end_jump_pos = gen_jump(c_visitor, SVM_JUMP);
+    set_jump_address(c_visitor, ifs->false_jump_pos, c_visitor->pos);
+}
+
+static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    IfStatement* ifs = stmt->u.if_s;
+    if (ifs->else_s) {
+        set_jump_address(c_visitor, ifs->end_jump_pos, c_visitor->pos);
+    } else {
+        set_jump_address(c_visitor, ifs->false_jump_pos, c_visitor->pos);
+    }
+}
+
 
 CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exec) {
     visit_expr* enter_expr_list;
@@ -518,6 +543,8 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     visit_stmt* leave_stmt_list;
 
     visit_expr* notify_expr_list;
+    visit_stmt* notify_stmt_list;
+    visit_stmt* notify_else_stmt_list;
 
     if (compiler == NULL || exec == NULL) {
         fprintf(stderr, "Compiler or Executable is NULL\n");
@@ -541,6 +568,11 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     enter_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
     leave_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+
+    notify_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    notify_else_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    memset(notify_stmt_list, 0, sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    memset(notify_else_stmt_list, 0, sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
 
     memset(enter_expr_list, 0, sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
     memset(leave_expr_list, 0, sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
@@ -579,6 +611,11 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
 
     notify_expr_list[ASSIGN_EXPRESSION]       = notify_assignexpr;
+
+    enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
+    leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
+    notify_stmt_list[IF_STATEMENT]            = notify_ifstmt;
+    notify_else_stmt_list[IF_STATEMENT]       = notify_else_ifstmt;
 
 
 
@@ -619,6 +656,9 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
 
     ((Visitor*)visitor)->notify_expr_list = notify_expr_list;
+
+    ((Visitor*)visitor)->notify_stmt_list = notify_stmt_list;
+    ((Visitor*)visitor)->notify_else_stmt_list = notify_else_stmt_list;
 
 
 

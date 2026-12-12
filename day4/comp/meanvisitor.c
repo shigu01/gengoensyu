@@ -245,7 +245,7 @@ static void compare_type_check(Expression* expr, Visitor* visitor) {
             return;
         }
     }
-    
+
     if(cs_same_type(left->type, right->type)) {
         expr->type = cs_create_type_specifier(CS_BOOLEAN_TYPE);
         return;
@@ -559,6 +559,18 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     }
 }
 
+static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
+    char message[50];
+    Expression* cond = stmt->u.if_s->condition;
+    if (cond->type == NULL || !cs_is_boolean(cond->type)) {
+        sprintf(message, "%d: if condition must be boolean", cond->line_number);
+        add_check_log(message, visitor);
+    }
+}
+
 
 MeanVisitor* create_mean_visitor() {
     visit_expr* enter_expr_list;
@@ -611,6 +623,7 @@ MeanVisitor* create_mean_visitor() {
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
+    enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -642,12 +655,15 @@ MeanVisitor* create_mean_visitor() {
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
+    leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
     ((Visitor*)visitor)->leave_expr_list = leave_expr_list;
     ((Visitor*)visitor)->enter_stmt_list = enter_stmt_list;
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
     ((Visitor*)visitor)->notify_expr_list = NULL;
+    ((Visitor*)visitor)->notify_stmt_list = NULL;
+    ((Visitor*)visitor)->notify_else_stmt_list = NULL;
 
 
 
