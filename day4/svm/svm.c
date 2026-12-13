@@ -116,6 +116,7 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_SUB_INT:
             case SVM_MUL_INT:
             case SVM_DIV_INT:
+            case SVM_MOD_INT:
             case SVM_MINUS_INT:
             case SVM_LOGICAL_NOT:
             case SVM_INCREMENT:
@@ -504,6 +505,18 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 }
 
                 push_i(svm, (left / right));
+                break;
+            }
+            case SVM_MOD_INT: {
+                int right = pop_i(svm);
+                int left = pop_i(svm);
+
+                if (right == 0) {
+                    fprintf(stderr, "Modulo by zero\n");
+                    exit(1);
+                }
+
+                push_i(svm, left % right);
                 break;
             }
             case SVM_MINUS_INT: {

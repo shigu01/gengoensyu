@@ -311,6 +311,18 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
+    switch (expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MOD_INT);
+            break;
+        }
+        default: {
+            fprintf(stderr,
+                    "%d: unknown type in leave_modexpr codegenvisitor\n",
+                    expr->line_number);
+            exit(1);
+        }
+    }
 }
 
 

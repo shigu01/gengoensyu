@@ -219,7 +219,27 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
-    cast_arithmetic_binary_expr(expr, visitor);
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+
+    if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+        char message[120];
+
+        sprintf(message,
+                "%d: modulo operator requires int operands (left:%s, right:%s)",
+                expr->line_number,
+                get_type_name(left->type->basic_type),
+                get_type_name(right->type->basic_type));
+
+        add_check_log(message, visitor);
+        return;
+    }
+
+    expr->type = cs_create_type_specifier(CS_INT_TYPE);
 }
 
 static void compare_type_check(Expression* expr, Visitor* visitor) {
