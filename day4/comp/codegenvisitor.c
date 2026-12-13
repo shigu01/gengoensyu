@@ -138,16 +138,16 @@ static void leave_logical_expr(
         exit(1);
     }
 
-    // 右辺の評価後、最後まで飛ばすジャンプ
+    // 最後まで飛ばすジャンプ
     uint32_t end_jump = gen_jump(cg, SVM_JUMP);
 
-    // 条件が成立しなかった場合のジャンプ先を設定
+    // 条件が成立しなかった場合のジャンプ先
     set_jump_address(cg, conditional_jump, cg->pos);
 
     // 短絡評価時の結果（false または true）を積む
     gen_boolean_constant(cg, short_value);
 
-    // 最終的なジャンプ先を設定
+    // 最終的なジャンプ先
     set_jump_address(cg, end_jump, cg->pos);
 
     cg->logical_depth--;

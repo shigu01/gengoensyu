@@ -540,10 +540,57 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave assignexpr\n");
     Expression* left  = expr->u.assignment_expression.left;
     Expression* right = expr->u.assignment_expression.right;
-    expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
+
+    AssignmentOperator op = expr->u.assignment_expression.aope;
+
+    /* 複合代入の場合 */
+    if (op != ASSIGN) {
+
+        /* 左辺が変数であることを確認 */
+        if (left->kind != IDENTIFIER_EXPRESSION) {
+            char message[160];
+            sprintf(message,
+                    "%d: left side of compound assignment must be a variable",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        if (left->type == NULL || right->type == NULL) {
+            return;
+        }
+
+        /* 関数への代入を禁止 */
+        if (left->u.identifier.is_function) {
+            char message[160];
+            sprintf(message,
+                    "%d: cannot use compound assignment on a function",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        /* int型同士の演算に限定 */
+        if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+            char message[160];
+            sprintf(message,
+                    "%d: compound assignment requires int operands (left:%s, right:%s)",
+                    expr->line_number,
+                    get_type_name(left->type->basic_type),
+                    get_type_name(right->type->basic_type));
+            add_check_log(message, visitor);
+            return;
+        }
+
+        expr->type = left->type;
+        return;
+    }
+
+    /* 通常の代入 */
+    expr->u.assignment_expression.right =
+        assignment_type_check(left->type, right, visitor);
+
     expr->type = left->type;
-
-
 }
 
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
