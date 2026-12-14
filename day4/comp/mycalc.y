@@ -72,6 +72,9 @@ int yylex();
 %token DOUBLE_T
 %token STRING_T
 
+%nonassoc LOWER_THAN_ELSE
+%nonassoc ELSE
+
 %type <expression> expression assignment_expression logical_or_expression
                  logical_and_expression equality_expression relational_expression
                  additive_expression multiplicative_expression unary_expression
@@ -134,15 +137,11 @@ block_statement
         ;
 
 if_statement
-        : IF LP expression RP block_statement
+        : IF LP expression RP statement %prec LOWER_THAN_ELSE
         {
             $$ = cs_create_if_statement($3, $5, NULL);
         }
-        | IF LP expression RP block_statement ELSE block_statement
-        {
-            $$ = cs_create_if_statement($3, $5, $7);
-        }
-        | IF LP expression RP block_statement ELSE if_statement
+        | IF LP expression RP statement ELSE statement
         {
             $$ = cs_create_if_statement($3, $5, $7);
         }

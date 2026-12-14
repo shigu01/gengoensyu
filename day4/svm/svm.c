@@ -554,36 +554,42 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left > right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_GE_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left >= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_LT_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left < right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_LE_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left <= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_EQ_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left == right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_NE_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
                 push_i(svm, left != right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
             }
             case SVM_PUSH_FUNCTION: {

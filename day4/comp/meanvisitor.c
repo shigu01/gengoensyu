@@ -605,6 +605,11 @@ static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
 static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave function call\n");
     expr->type = expr->u.function_call_expression.function->type;
+    if (expr->u.function_call_expression.argument == NULL) {
+        char message[100];
+        snprintf(message, sizeof(message), "%d: function call requires an argument", expr->line_number);
+        add_check_log(message, visitor);
+    }
 }
 
 /* For statement */
@@ -636,6 +641,12 @@ static void leave_blockstmt(Statement* stmt, Visitor* visitor) {
 
 static void enter_declstmt(Statement* stmt, Visitor* visitor) {
     CS_Compiler* compiler = ((MeanVisitor*)visitor)->compiler;
+    if (cs_search_decl_global(stmt->u.declaration_s->name)) {
+        char message[100];
+        snprintf(message, sizeof(message), "%s is already declared", stmt->u.declaration_s->name);
+        add_check_log(message, visitor);
+        return;
+    }
     compiler->decl_list = cs_chain_declaration(compiler->decl_list, stmt->u.declaration_s);
 //    fprintf(stderr, "enter declstmt\n");
 
