@@ -118,6 +118,11 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_DIV_INT:
             case SVM_MOD_INT:
             case SVM_MINUS_INT:
+            case SVM_ADD_DOUBLE:
+            case SVM_SUB_DOUBLE:
+            case SVM_MUL_DOUBLE:
+            case SVM_DIV_DOUBLE:
+            case SVM_MINUS_DOUBLE:
             case SVM_LOGICAL_NOT:
             case SVM_INCREMENT:
             case SVM_DECREMENT:
@@ -127,6 +132,8 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_CAST_INT_TO_DOUBLE:
+            case SVM_CAST_DOUBLE_TO_INT:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
@@ -524,6 +531,41 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 push_i(svm, -value);
                 break;
             }
+            case SVM_ADD_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left + right);
+                break;
+            }
+            case SVM_SUB_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left - right);
+                break;
+            }
+            case SVM_MUL_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left * right);
+                break;
+            }           
+            case SVM_DIV_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                if (right == 0.0) {
+                    fprintf(stderr, "Division by zero\n");
+                    exit(1);
+                }
+
+                push_d(svm, left / right);
+                break;
+            }
+            case SVM_MINUS_DOUBLE: {
+                double value = pop_d(svm);
+                push_d(svm, -value);
+                break;
+            }
             case SVM_LOGICAL_NOT: {
                 int value = pop_i(svm);
                 push_i(svm, !value);
@@ -647,6 +689,16 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 if (!pop_i(svm)) {
                     svm->pc = address;
                 }
+                break;
+            }
+            case SVM_CAST_INT_TO_DOUBLE: {
+                int value = pop_i(svm);
+                push_d(svm, (double)value);
+                break;
+            }
+            case SVM_CAST_DOUBLE_TO_INT: {
+                double value = pop_d(svm);
+                push_i(svm, (int)value);
                 break;
             }
             default: {

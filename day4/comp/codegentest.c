@@ -291,6 +291,11 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_DIV_INT:
             case SVM_MOD_INT:
             case SVM_MINUS_INT:
+            case SVM_ADD_DOUBLE:
+            case SVM_SUB_DOUBLE:
+            case SVM_MUL_DOUBLE:
+            case SVM_DIV_DOUBLE:
+            case SVM_MINUS_DOUBLE:
             case SVM_LOGICAL_NOT:
             case SVM_INCREMENT:
             case SVM_DECREMENT:
@@ -303,6 +308,8 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_CAST_INT_TO_DOUBLE:
+            case SVM_CAST_DOUBLE_TO_INT:
             case SVM_INVOKE: {
                 add_string(&dinfo, oinfo->opname);
                 break;
