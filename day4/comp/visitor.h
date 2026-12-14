@@ -26,6 +26,7 @@ struct Visitor_tag {
     
     visit_stmt* enter_stmt_list;
     visit_stmt* leave_stmt_list;
+    visit_stmt after_while_condition;
 };
 
 struct MeanVisitor_tag {
@@ -47,7 +48,8 @@ struct CodegenVisitor_tag {
     CS_Executable *exec;
     
     VisitState     v_state;
-    uint16_t       assign_depth;
+    Expression    *discard_assignment;
+    struct JumpContext *jump;
     
     uint32_t       CODE_ALLOC_SIZE;
     uint32_t       current_code_size;

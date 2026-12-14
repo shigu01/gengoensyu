@@ -124,6 +124,7 @@ statement
         }
         | declaration_statement { /*printf("declaration_statement\n"); */}
         | block_statement
+        | WHILE LP expression RP statement { $$ = cs_create_while_statement($3, $5); }
 	;
 
 block_statement

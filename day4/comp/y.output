@@ -8,7 +8,6 @@ Terminals unused in grammar
     IF
     ELSE
     ELSIF
-    WHILE
     FOR
     RETURN
     BREAK
@@ -31,127 +30,128 @@ Grammar
     6 statement: expression SEMICOLON
     7          | declaration_statement
     8          | block_statement
+    9          | WHILE LP expression RP statement
 
-    9 block_statement: LC statement_list RC
-   10                | LC RC
+   10 block_statement: LC statement_list RC
+   11                | LC RC
 
-   11 statement_list: statement
-   12               | statement_list statement
+   12 statement_list: statement
+   13               | statement_list statement
 
-   13 declaration_statement: type_specifier IDENTIFIER SEMICOLON
-   14                      | type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON
+   14 declaration_statement: type_specifier IDENTIFIER SEMICOLON
+   15                      | type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON
 
-   15 type_specifier: BOOLEAN_T
-   16               | INT_T
-   17               | DOUBLE_T
+   16 type_specifier: BOOLEAN_T
+   17               | INT_T
+   18               | DOUBLE_T
 
-   18 expression: assignment_expression
+   19 expression: assignment_expression
 
-   19 assignment_expression: logical_or_expression
-   20                      | postfix_expression assignment_operator assignment_expression
+   20 assignment_expression: logical_or_expression
+   21                      | postfix_expression assignment_operator assignment_expression
 
-   21 assignment_operator: ASSIGN_T
-   22                    | ADD_ASSIGN_T
-   23                    | SUB_ASSIGN_T
-   24                    | MUL_ASSIGN_T
-   25                    | DIV_ASSIGN_T
-   26                    | MOD_ASSIGN_T
+   22 assignment_operator: ASSIGN_T
+   23                    | ADD_ASSIGN_T
+   24                    | SUB_ASSIGN_T
+   25                    | MUL_ASSIGN_T
+   26                    | DIV_ASSIGN_T
+   27                    | MOD_ASSIGN_T
 
-   27 logical_or_expression: logical_and_expression
-   28                      | logical_or_expression LOGICAL_OR logical_and_expression
+   28 logical_or_expression: logical_and_expression
+   29                      | logical_or_expression LOGICAL_OR logical_and_expression
 
-   29 logical_and_expression: equality_expression
-   30                       | logical_and_expression LOGICAL_AND equality_expression
+   30 logical_and_expression: equality_expression
+   31                       | logical_and_expression LOGICAL_AND equality_expression
 
-   31 equality_expression: relational_expression
-   32                    | equality_expression EQ relational_expression
-   33                    | equality_expression NE relational_expression
+   32 equality_expression: relational_expression
+   33                    | equality_expression EQ relational_expression
+   34                    | equality_expression NE relational_expression
 
-   34 relational_expression: additive_expression
-   35                      | relational_expression GT additive_expression
-   36                      | relational_expression GE additive_expression
-   37                      | relational_expression LT additive_expression
-   38                      | relational_expression LE additive_expression
+   35 relational_expression: additive_expression
+   36                      | relational_expression GT additive_expression
+   37                      | relational_expression GE additive_expression
+   38                      | relational_expression LT additive_expression
+   39                      | relational_expression LE additive_expression
 
-   39 additive_expression: multiplicative_expression
-   40                    | additive_expression ADD multiplicative_expression
-   41                    | additive_expression SUB multiplicative_expression
+   40 additive_expression: multiplicative_expression
+   41                    | additive_expression ADD multiplicative_expression
+   42                    | additive_expression SUB multiplicative_expression
 
-   42 multiplicative_expression: unary_expression
-   43                          | multiplicative_expression MUL unary_expression
-   44                          | multiplicative_expression DIV unary_expression
-   45                          | multiplicative_expression MOD unary_expression
+   43 multiplicative_expression: unary_expression
+   44                          | multiplicative_expression MUL unary_expression
+   45                          | multiplicative_expression DIV unary_expression
+   46                          | multiplicative_expression MOD unary_expression
 
-   46 unary_expression: postfix_expression
-   47                 | SUB unary_expression
-   48                 | EXCLAMATION unary_expression
+   47 unary_expression: postfix_expression
+   48                 | SUB unary_expression
+   49                 | EXCLAMATION unary_expression
 
-   49 postfix_expression: primary_expression
-   50                   | postfix_expression LP RP
-   51                   | postfix_expression LP expression RP
-   52                   | postfix_expression INCREMENT
-   53                   | postfix_expression DECREMENT
+   50 postfix_expression: primary_expression
+   51                   | postfix_expression LP RP
+   52                   | postfix_expression LP expression RP
+   53                   | postfix_expression INCREMENT
+   54                   | postfix_expression DECREMENT
 
-   54 primary_expression: LP expression RP
-   55                   | IDENTIFIER
-   56                   | INT_LITERAL
-   57                   | DOUBLE_LITERAL
-   58                   | TRUE_T
-   59                   | FALSE_T
+   55 primary_expression: LP expression RP
+   56                   | IDENTIFIER
+   57                   | INT_LITERAL
+   58                   | DOUBLE_LITERAL
+   59                   | TRUE_T
+   60                   | FALSE_T
 
 
 Terminals, with rules where they appear
 
     $end (0) 0
     error (256)
-    LP (258) 5 50 51 54
-    RP (259) 5 50 51 54
-    LC (260) 9 10
-    RC (261) 9 10
+    LP (258) 5 9 51 52 55
+    RP (259) 5 9 51 52 55
+    LC (260) 10 11
+    RC (261) 10 11
     COMMA (262)
-    LOGICAL_AND (263) 30
-    LOGICAL_OR (264) 28
+    LOGICAL_AND (263) 31
+    LOGICAL_OR (264) 29
     BIT_AND (265)
     BIT_OR (266)
-    EQ (267) 32
-    ASSIGN_T (268) 14 21
-    NE (269) 33
-    GT (270) 35
-    GE (271) 36
-    LE (272) 38
-    LT (273) 37
-    SEMICOLON (274) 5 6 13 14
+    EQ (267) 33
+    ASSIGN_T (268) 15 22
+    NE (269) 34
+    GT (270) 36
+    GE (271) 37
+    LE (272) 39
+    LT (273) 38
+    SEMICOLON (274) 5 6 14 15
     COLON (275)
-    ADD (276) 40
-    SUB (277) 41 47
-    MUL (278) 43
-    DIV (279) 44
-    MOD (280) 45
-    ADD_ASSIGN_T (281) 22
-    SUB_ASSIGN_T (282) 23
-    MUL_ASSIGN_T (283) 24
-    DIV_ASSIGN_T (284) 25
-    MOD_ASSIGN_T (285) 26
-    INCREMENT (286) 52
-    DECREMENT (287) 53
-    EXCLAMATION (288) 48
+    ADD (276) 41
+    SUB (277) 42 48
+    MUL (278) 44
+    DIV (279) 45
+    MOD (280) 46
+    ADD_ASSIGN_T (281) 23
+    SUB_ASSIGN_T (282) 24
+    MUL_ASSIGN_T (283) 25
+    DIV_ASSIGN_T (284) 26
+    MOD_ASSIGN_T (285) 27
+    INCREMENT (286) 53
+    DECREMENT (287) 54
+    EXCLAMATION (288) 49
     DOT (289)
-    INT_LITERAL <ival> (290) 56
-    DOUBLE_LITERAL <dval> (291) 57
-    IDENTIFIER <sval> (292) 5 13 14 55
+    INT_LITERAL <ival> (290) 57
+    DOUBLE_LITERAL <dval> (291) 58
+    IDENTIFIER <sval> (292) 5 14 15 56
     IF (293)
     ELSE (294)
     ELSIF (295)
-    WHILE (296)
+    WHILE (296) 9
     FOR (297)
     RETURN (298)
     BREAK (299)
     CONTINUE (300)
-    TRUE_T (301) 58
-    FALSE_T (302) 59
-    BOOLEAN_T (303) 15
-    INT_T (304) 16
-    DOUBLE_T (305) 17
+    TRUE_T (301) 59
+    FALSE_T (302) 60
+    BOOLEAN_T (303) 16
+    INT_T (304) 17
+    DOUBLE_T (305) 18
     STRING_T (306)
 
 
@@ -169,56 +169,56 @@ Nonterminals, with rules where they appear
         on left: 5
         on right: 3
     statement <statement> (56)
-        on left: 6 7 8
-        on right: 4 11 12
+        on left: 6 7 8 9
+        on right: 4 9 12 13
     block_statement <statement> (57)
-        on left: 9 10
+        on left: 10 11
         on right: 8
     statement_list <statement_list> (58)
-        on left: 11 12
-        on right: 9 12
+        on left: 12 13
+        on right: 10 13
     declaration_statement <statement> (59)
-        on left: 13 14
+        on left: 14 15
         on right: 7
     type_specifier <type_specifier> (60)
-        on left: 15 16 17
-        on right: 5 13 14
+        on left: 16 17 18
+        on right: 5 14 15
     expression <expression> (61)
-        on left: 18
-        on right: 6 14 51 54
+        on left: 19
+        on right: 6 9 15 52 55
     assignment_expression <expression> (62)
-        on left: 19 20
-        on right: 18 20
+        on left: 20 21
+        on right: 19 21
     assignment_operator <assignment_operator> (63)
-        on left: 21 22 23 24 25 26
-        on right: 20
+        on left: 22 23 24 25 26 27
+        on right: 21
     logical_or_expression <expression> (64)
-        on left: 27 28
-        on right: 19 28
+        on left: 28 29
+        on right: 20 29
     logical_and_expression <expression> (65)
-        on left: 29 30
-        on right: 27 28 30
+        on left: 30 31
+        on right: 28 29 31
     equality_expression <expression> (66)
-        on left: 31 32 33
-        on right: 29 30 32 33
+        on left: 32 33 34
+        on right: 30 31 33 34
     relational_expression <expression> (67)
-        on left: 34 35 36 37 38
-        on right: 31 32 33 35 36 37 38
+        on left: 35 36 37 38 39
+        on right: 32 33 34 36 37 38 39
     additive_expression <expression> (68)
-        on left: 39 40 41
-        on right: 34 35 36 37 38 40 41
+        on left: 40 41 42
+        on right: 35 36 37 38 39 41 42
     multiplicative_expression <expression> (69)
-        on left: 42 43 44 45
-        on right: 39 40 41 43 44 45
+        on left: 43 44 45 46
+        on right: 40 41 42 44 45 46
     unary_expression <expression> (70)
-        on left: 46 47 48
-        on right: 42 43 44 45 47 48
+        on left: 47 48 49
+        on right: 43 44 45 46 48 49
     postfix_expression <expression> (71)
-        on left: 49 50 51 52 53
-        on right: 20 46 50 51 52 53
+        on left: 50 51 52 53 54
+        on right: 21 47 51 52 53 54
     primary_expression <expression> (72)
-        on left: 54 55 56 57 58 59
-        on right: 49
+        on left: 55 56 57 58 59 60
+        on right: 50
 
 
 State 0
@@ -232,35 +232,36 @@ State 0
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-    BOOLEAN_T       shift, and go to state 10
-    INT_T           shift, and go to state 11
-    DOUBLE_T        shift, and go to state 12
+    WHILE           shift, and go to state 8
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+    BOOLEAN_T       shift, and go to state 11
+    INT_T           shift, and go to state 12
+    DOUBLE_T        shift, and go to state 13
 
-    translation_unit           go to state 13
-    definition_or_statement    go to state 14
-    function_definition        go to state 15
-    statement                  go to state 16
-    block_statement            go to state 17
-    declaration_statement      go to state 18
-    type_specifier             go to state 19
-    expression                 go to state 20
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    translation_unit           go to state 14
+    definition_or_statement    go to state 15
+    function_definition        go to state 16
+    statement                  go to state 17
+    block_statement            go to state 18
+    declaration_statement      go to state 19
+    type_specifier             go to state 20
+    expression                 go to state 21
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 1
 
-   54 primary_expression: LP • expression RP
+   55 primary_expression: LP • expression RP
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -268,62 +269,63 @@ State 1
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    expression                 go to state 31
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    expression                 go to state 32
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 2
 
-    9 block_statement: LC • statement_list RC
-   10                | LC • RC
+   10 block_statement: LC • statement_list RC
+   11                | LC • RC
 
     LP              shift, and go to state 1
     LC              shift, and go to state 2
-    RC              shift, and go to state 32
+    RC              shift, and go to state 33
     SUB             shift, and go to state 3
     EXCLAMATION     shift, and go to state 4
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-    BOOLEAN_T       shift, and go to state 10
-    INT_T           shift, and go to state 11
-    DOUBLE_T        shift, and go to state 12
+    WHILE           shift, and go to state 8
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+    BOOLEAN_T       shift, and go to state 11
+    INT_T           shift, and go to state 12
+    DOUBLE_T        shift, and go to state 13
 
-    statement                  go to state 33
-    block_statement            go to state 17
-    statement_list             go to state 34
-    declaration_statement      go to state 18
-    type_specifier             go to state 35
-    expression                 go to state 20
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    statement                  go to state 34
+    block_statement            go to state 18
+    statement_list             go to state 35
+    declaration_statement      go to state 19
+    type_specifier             go to state 36
+    expression                 go to state 21
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 3
 
-   47 unary_expression: SUB • unary_expression
+   48 unary_expression: SUB • unary_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -331,17 +333,17 @@ State 3
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    unary_expression    go to state 36
-    postfix_expression  go to state 37
-    primary_expression  go to state 30
+    unary_expression    go to state 37
+    postfix_expression  go to state 38
+    primary_expression  go to state 31
 
 
 State 4
 
-   48 unary_expression: EXCLAMATION • unary_expression
+   49 unary_expression: EXCLAMATION • unary_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -349,76 +351,83 @@ State 4
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    unary_expression    go to state 38
-    postfix_expression  go to state 37
-    primary_expression  go to state 30
+    unary_expression    go to state 39
+    postfix_expression  go to state 38
+    primary_expression  go to state 31
 
 
 State 5
 
-   56 primary_expression: INT_LITERAL •
-
-    $default  reduce using rule 56 (primary_expression)
-
-
-State 6
-
-   57 primary_expression: DOUBLE_LITERAL •
+   57 primary_expression: INT_LITERAL •
 
     $default  reduce using rule 57 (primary_expression)
 
 
-State 7
+State 6
 
-   55 primary_expression: IDENTIFIER •
-
-    $default  reduce using rule 55 (primary_expression)
-
-
-State 8
-
-   58 primary_expression: TRUE_T •
+   58 primary_expression: DOUBLE_LITERAL •
 
     $default  reduce using rule 58 (primary_expression)
 
 
+State 7
+
+   56 primary_expression: IDENTIFIER •
+
+    $default  reduce using rule 56 (primary_expression)
+
+
+State 8
+
+    9 statement: WHILE • LP expression RP statement
+
+    LP  shift, and go to state 40
+
+
 State 9
 
-   59 primary_expression: FALSE_T •
+   59 primary_expression: TRUE_T •
 
     $default  reduce using rule 59 (primary_expression)
 
 
 State 10
 
-   15 type_specifier: BOOLEAN_T •
+   60 primary_expression: FALSE_T •
 
-    $default  reduce using rule 15 (type_specifier)
+    $default  reduce using rule 60 (primary_expression)
 
 
 State 11
 
-   16 type_specifier: INT_T •
+   16 type_specifier: BOOLEAN_T •
 
     $default  reduce using rule 16 (type_specifier)
 
 
 State 12
 
-   17 type_specifier: DOUBLE_T •
+   17 type_specifier: INT_T •
 
     $default  reduce using rule 17 (type_specifier)
 
 
 State 13
 
+   18 type_specifier: DOUBLE_T •
+
+    $default  reduce using rule 18 (type_specifier)
+
+
+State 14
+
     0 $accept: translation_unit • $end
     2 translation_unit: translation_unit • definition_or_statement
 
-    $end            shift, and go to state 39
+    $end            shift, and go to state 41
     LP              shift, and go to state 1
     LC              shift, and go to state 2
     SUB             shift, and go to state 3
@@ -426,375 +435,358 @@ State 13
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-    BOOLEAN_T       shift, and go to state 10
-    INT_T           shift, and go to state 11
-    DOUBLE_T        shift, and go to state 12
+    WHILE           shift, and go to state 8
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+    BOOLEAN_T       shift, and go to state 11
+    INT_T           shift, and go to state 12
+    DOUBLE_T        shift, and go to state 13
 
-    definition_or_statement    go to state 40
-    function_definition        go to state 15
-    statement                  go to state 16
-    block_statement            go to state 17
-    declaration_statement      go to state 18
-    type_specifier             go to state 19
-    expression                 go to state 20
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    definition_or_statement    go to state 42
+    function_definition        go to state 16
+    statement                  go to state 17
+    block_statement            go to state 18
+    declaration_statement      go to state 19
+    type_specifier             go to state 20
+    expression                 go to state 21
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
-State 14
+State 15
 
     1 translation_unit: definition_or_statement •
 
     $default  reduce using rule 1 (translation_unit)
 
 
-State 15
+State 16
 
     3 definition_or_statement: function_definition •
 
     $default  reduce using rule 3 (definition_or_statement)
 
 
-State 16
+State 17
 
     4 definition_or_statement: statement •
 
     $default  reduce using rule 4 (definition_or_statement)
 
 
-State 17
+State 18
 
     8 statement: block_statement •
 
     $default  reduce using rule 8 (statement)
 
 
-State 18
+State 19
 
     7 statement: declaration_statement •
 
     $default  reduce using rule 7 (statement)
 
 
-State 19
-
-    5 function_definition: type_specifier • IDENTIFIER LP RP SEMICOLON
-   13 declaration_statement: type_specifier • IDENTIFIER SEMICOLON
-   14                      | type_specifier • IDENTIFIER ASSIGN_T expression SEMICOLON
-
-    IDENTIFIER  shift, and go to state 41
-
-
 State 20
 
-    6 statement: expression • SEMICOLON
+    5 function_definition: type_specifier • IDENTIFIER LP RP SEMICOLON
+   14 declaration_statement: type_specifier • IDENTIFIER SEMICOLON
+   15                      | type_specifier • IDENTIFIER ASSIGN_T expression SEMICOLON
 
-    SEMICOLON  shift, and go to state 42
+    IDENTIFIER  shift, and go to state 43
 
 
 State 21
 
-   18 expression: assignment_expression •
+    6 statement: expression • SEMICOLON
 
-    $default  reduce using rule 18 (expression)
+    SEMICOLON  shift, and go to state 44
 
 
 State 22
 
-   19 assignment_expression: logical_or_expression •
-   28 logical_or_expression: logical_or_expression • LOGICAL_OR logical_and_expression
+   19 expression: assignment_expression •
 
-    LOGICAL_OR  shift, and go to state 43
-
-    $default  reduce using rule 19 (assignment_expression)
+    $default  reduce using rule 19 (expression)
 
 
 State 23
 
-   27 logical_or_expression: logical_and_expression •
-   30 logical_and_expression: logical_and_expression • LOGICAL_AND equality_expression
+   20 assignment_expression: logical_or_expression •
+   29 logical_or_expression: logical_or_expression • LOGICAL_OR logical_and_expression
 
-    LOGICAL_AND  shift, and go to state 44
+    LOGICAL_OR  shift, and go to state 45
 
-    $default  reduce using rule 27 (logical_or_expression)
+    $default  reduce using rule 20 (assignment_expression)
 
 
 State 24
 
-   29 logical_and_expression: equality_expression •
-   32 equality_expression: equality_expression • EQ relational_expression
-   33                    | equality_expression • NE relational_expression
+   28 logical_or_expression: logical_and_expression •
+   31 logical_and_expression: logical_and_expression • LOGICAL_AND equality_expression
 
-    EQ  shift, and go to state 45
-    NE  shift, and go to state 46
+    LOGICAL_AND  shift, and go to state 46
 
-    $default  reduce using rule 29 (logical_and_expression)
+    $default  reduce using rule 28 (logical_or_expression)
 
 
 State 25
 
-   31 equality_expression: relational_expression •
-   35 relational_expression: relational_expression • GT additive_expression
-   36                      | relational_expression • GE additive_expression
-   37                      | relational_expression • LT additive_expression
-   38                      | relational_expression • LE additive_expression
+   30 logical_and_expression: equality_expression •
+   33 equality_expression: equality_expression • EQ relational_expression
+   34                    | equality_expression • NE relational_expression
 
-    GT  shift, and go to state 47
-    GE  shift, and go to state 48
-    LE  shift, and go to state 49
-    LT  shift, and go to state 50
+    EQ  shift, and go to state 47
+    NE  shift, and go to state 48
 
-    $default  reduce using rule 31 (equality_expression)
+    $default  reduce using rule 30 (logical_and_expression)
 
 
 State 26
 
-   34 relational_expression: additive_expression •
-   40 additive_expression: additive_expression • ADD multiplicative_expression
-   41                    | additive_expression • SUB multiplicative_expression
+   32 equality_expression: relational_expression •
+   36 relational_expression: relational_expression • GT additive_expression
+   37                      | relational_expression • GE additive_expression
+   38                      | relational_expression • LT additive_expression
+   39                      | relational_expression • LE additive_expression
 
-    ADD  shift, and go to state 51
-    SUB  shift, and go to state 52
+    GT  shift, and go to state 49
+    GE  shift, and go to state 50
+    LE  shift, and go to state 51
+    LT  shift, and go to state 52
 
-    $default  reduce using rule 34 (relational_expression)
+    $default  reduce using rule 32 (equality_expression)
 
 
 State 27
 
-   39 additive_expression: multiplicative_expression •
-   43 multiplicative_expression: multiplicative_expression • MUL unary_expression
-   44                          | multiplicative_expression • DIV unary_expression
-   45                          | multiplicative_expression • MOD unary_expression
+   35 relational_expression: additive_expression •
+   41 additive_expression: additive_expression • ADD multiplicative_expression
+   42                    | additive_expression • SUB multiplicative_expression
 
-    MUL  shift, and go to state 53
-    DIV  shift, and go to state 54
-    MOD  shift, and go to state 55
+    ADD  shift, and go to state 53
+    SUB  shift, and go to state 54
 
-    $default  reduce using rule 39 (additive_expression)
+    $default  reduce using rule 35 (relational_expression)
 
 
 State 28
 
-   42 multiplicative_expression: unary_expression •
+   40 additive_expression: multiplicative_expression •
+   44 multiplicative_expression: multiplicative_expression • MUL unary_expression
+   45                          | multiplicative_expression • DIV unary_expression
+   46                          | multiplicative_expression • MOD unary_expression
 
-    $default  reduce using rule 42 (multiplicative_expression)
+    MUL  shift, and go to state 55
+    DIV  shift, and go to state 56
+    MOD  shift, and go to state 57
+
+    $default  reduce using rule 40 (additive_expression)
 
 
 State 29
 
-   20 assignment_expression: postfix_expression • assignment_operator assignment_expression
-   46 unary_expression: postfix_expression •
-   50 postfix_expression: postfix_expression • LP RP
-   51                   | postfix_expression • LP expression RP
-   52                   | postfix_expression • INCREMENT
-   53                   | postfix_expression • DECREMENT
+   43 multiplicative_expression: unary_expression •
 
-    LP            shift, and go to state 56
-    ASSIGN_T      shift, and go to state 57
-    ADD_ASSIGN_T  shift, and go to state 58
-    SUB_ASSIGN_T  shift, and go to state 59
-    MUL_ASSIGN_T  shift, and go to state 60
-    DIV_ASSIGN_T  shift, and go to state 61
-    MOD_ASSIGN_T  shift, and go to state 62
-    INCREMENT     shift, and go to state 63
-    DECREMENT     shift, and go to state 64
-
-    $default  reduce using rule 46 (unary_expression)
-
-    assignment_operator  go to state 65
+    $default  reduce using rule 43 (multiplicative_expression)
 
 
 State 30
 
-   49 postfix_expression: primary_expression •
+   21 assignment_expression: postfix_expression • assignment_operator assignment_expression
+   47 unary_expression: postfix_expression •
+   51 postfix_expression: postfix_expression • LP RP
+   52                   | postfix_expression • LP expression RP
+   53                   | postfix_expression • INCREMENT
+   54                   | postfix_expression • DECREMENT
 
-    $default  reduce using rule 49 (postfix_expression)
+    LP            shift, and go to state 58
+    ASSIGN_T      shift, and go to state 59
+    ADD_ASSIGN_T  shift, and go to state 60
+    SUB_ASSIGN_T  shift, and go to state 61
+    MUL_ASSIGN_T  shift, and go to state 62
+    DIV_ASSIGN_T  shift, and go to state 63
+    MOD_ASSIGN_T  shift, and go to state 64
+    INCREMENT     shift, and go to state 65
+    DECREMENT     shift, and go to state 66
+
+    $default  reduce using rule 47 (unary_expression)
+
+    assignment_operator  go to state 67
 
 
 State 31
 
-   54 primary_expression: LP expression • RP
+   50 postfix_expression: primary_expression •
 
-    RP  shift, and go to state 66
+    $default  reduce using rule 50 (postfix_expression)
 
 
 State 32
 
-   10 block_statement: LC RC •
+   55 primary_expression: LP expression • RP
 
-    $default  reduce using rule 10 (block_statement)
+    RP  shift, and go to state 68
 
 
 State 33
 
-   11 statement_list: statement •
+   11 block_statement: LC RC •
 
-    $default  reduce using rule 11 (statement_list)
+    $default  reduce using rule 11 (block_statement)
 
 
 State 34
 
-    9 block_statement: LC statement_list • RC
-   12 statement_list: statement_list • statement
+   12 statement_list: statement •
+
+    $default  reduce using rule 12 (statement_list)
+
+
+State 35
+
+   10 block_statement: LC statement_list • RC
+   13 statement_list: statement_list • statement
 
     LP              shift, and go to state 1
     LC              shift, and go to state 2
-    RC              shift, and go to state 67
+    RC              shift, and go to state 69
     SUB             shift, and go to state 3
     EXCLAMATION     shift, and go to state 4
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-    BOOLEAN_T       shift, and go to state 10
-    INT_T           shift, and go to state 11
-    DOUBLE_T        shift, and go to state 12
+    WHILE           shift, and go to state 8
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+    BOOLEAN_T       shift, and go to state 11
+    INT_T           shift, and go to state 12
+    DOUBLE_T        shift, and go to state 13
 
-    statement                  go to state 68
-    block_statement            go to state 17
-    declaration_statement      go to state 18
-    type_specifier             go to state 35
-    expression                 go to state 20
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
-
-
-State 35
-
-   13 declaration_statement: type_specifier • IDENTIFIER SEMICOLON
-   14                      | type_specifier • IDENTIFIER ASSIGN_T expression SEMICOLON
-
-    IDENTIFIER  shift, and go to state 69
+    statement                  go to state 70
+    block_statement            go to state 18
+    declaration_statement      go to state 19
+    type_specifier             go to state 36
+    expression                 go to state 21
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 36
 
-   47 unary_expression: SUB unary_expression •
+   14 declaration_statement: type_specifier • IDENTIFIER SEMICOLON
+   15                      | type_specifier • IDENTIFIER ASSIGN_T expression SEMICOLON
 
-    $default  reduce using rule 47 (unary_expression)
+    IDENTIFIER  shift, and go to state 71
 
 
 State 37
 
-   46 unary_expression: postfix_expression •
-   50 postfix_expression: postfix_expression • LP RP
-   51                   | postfix_expression • LP expression RP
-   52                   | postfix_expression • INCREMENT
-   53                   | postfix_expression • DECREMENT
-
-    LP         shift, and go to state 56
-    INCREMENT  shift, and go to state 63
-    DECREMENT  shift, and go to state 64
-
-    $default  reduce using rule 46 (unary_expression)
-
-
-State 38
-
-   48 unary_expression: EXCLAMATION unary_expression •
+   48 unary_expression: SUB unary_expression •
 
     $default  reduce using rule 48 (unary_expression)
 
 
+State 38
+
+   47 unary_expression: postfix_expression •
+   51 postfix_expression: postfix_expression • LP RP
+   52                   | postfix_expression • LP expression RP
+   53                   | postfix_expression • INCREMENT
+   54                   | postfix_expression • DECREMENT
+
+    LP         shift, and go to state 58
+    INCREMENT  shift, and go to state 65
+    DECREMENT  shift, and go to state 66
+
+    $default  reduce using rule 47 (unary_expression)
+
+
 State 39
+
+   49 unary_expression: EXCLAMATION unary_expression •
+
+    $default  reduce using rule 49 (unary_expression)
+
+
+State 40
+
+    9 statement: WHILE LP • expression RP statement
+
+    LP              shift, and go to state 1
+    SUB             shift, and go to state 3
+    EXCLAMATION     shift, and go to state 4
+    INT_LITERAL     shift, and go to state 5
+    DOUBLE_LITERAL  shift, and go to state 6
+    IDENTIFIER      shift, and go to state 7
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+
+    expression                 go to state 72
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
+
+
+State 41
 
     0 $accept: translation_unit $end •
 
     $default  accept
 
 
-State 40
+State 42
 
     2 translation_unit: translation_unit definition_or_statement •
 
     $default  reduce using rule 2 (translation_unit)
 
 
-State 41
+State 43
 
     5 function_definition: type_specifier IDENTIFIER • LP RP SEMICOLON
-   13 declaration_statement: type_specifier IDENTIFIER • SEMICOLON
-   14                      | type_specifier IDENTIFIER • ASSIGN_T expression SEMICOLON
+   14 declaration_statement: type_specifier IDENTIFIER • SEMICOLON
+   15                      | type_specifier IDENTIFIER • ASSIGN_T expression SEMICOLON
 
-    LP         shift, and go to state 70
-    ASSIGN_T   shift, and go to state 71
-    SEMICOLON  shift, and go to state 72
+    LP         shift, and go to state 73
+    ASSIGN_T   shift, and go to state 74
+    SEMICOLON  shift, and go to state 75
 
 
-State 42
+State 44
 
     6 statement: expression SEMICOLON •
 
     $default  reduce using rule 6 (statement)
 
 
-State 43
-
-   28 logical_or_expression: logical_or_expression LOGICAL_OR • logical_and_expression
-
-    LP              shift, and go to state 1
-    SUB             shift, and go to state 3
-    EXCLAMATION     shift, and go to state 4
-    INT_LITERAL     shift, and go to state 5
-    DOUBLE_LITERAL  shift, and go to state 6
-    IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-
-    logical_and_expression     go to state 73
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
-
-
-State 44
-
-   30 logical_and_expression: logical_and_expression LOGICAL_AND • equality_expression
-
-    LP              shift, and go to state 1
-    SUB             shift, and go to state 3
-    EXCLAMATION     shift, and go to state 4
-    INT_LITERAL     shift, and go to state 5
-    DOUBLE_LITERAL  shift, and go to state 6
-    IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-
-    equality_expression        go to state 74
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
-
-
 State 45
 
-   32 equality_expression: equality_expression EQ • relational_expression
+   29 logical_or_expression: logical_or_expression LOGICAL_OR • logical_and_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -802,20 +794,22 @@ State 45
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    relational_expression      go to state 75
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    logical_and_expression     go to state 76
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 46
 
-   33 equality_expression: equality_expression NE • relational_expression
+   31 logical_and_expression: logical_and_expression LOGICAL_AND • equality_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -823,20 +817,21 @@ State 46
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    relational_expression      go to state 76
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    equality_expression        go to state 77
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 47
 
-   35 relational_expression: relational_expression GT • additive_expression
+   33 equality_expression: equality_expression EQ • relational_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -844,19 +839,20 @@ State 47
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    additive_expression        go to state 77
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    relational_expression      go to state 78
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 48
 
-   36 relational_expression: relational_expression GE • additive_expression
+   34 equality_expression: equality_expression NE • relational_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -864,19 +860,20 @@ State 48
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    additive_expression        go to state 78
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    relational_expression      go to state 79
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 49
 
-   38 relational_expression: relational_expression LE • additive_expression
+   36 relational_expression: relational_expression GT • additive_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -884,19 +881,19 @@ State 49
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    additive_expression        go to state 79
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    additive_expression        go to state 80
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 50
 
-   37 relational_expression: relational_expression LT • additive_expression
+   37 relational_expression: relational_expression GE • additive_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -904,19 +901,19 @@ State 50
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    additive_expression        go to state 80
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    additive_expression        go to state 81
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 51
 
-   40 additive_expression: additive_expression ADD • multiplicative_expression
+   39 relational_expression: relational_expression LE • additive_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -924,18 +921,19 @@ State 51
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    multiplicative_expression  go to state 81
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    additive_expression        go to state 82
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 52
 
-   41 additive_expression: additive_expression SUB • multiplicative_expression
+   38 relational_expression: relational_expression LT • additive_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -943,18 +941,19 @@ State 52
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    multiplicative_expression  go to state 82
-    unary_expression           go to state 28
-    postfix_expression         go to state 37
-    primary_expression         go to state 30
+    additive_expression        go to state 83
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 53
 
-   43 multiplicative_expression: multiplicative_expression MUL • unary_expression
+   41 additive_expression: additive_expression ADD • multiplicative_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -962,17 +961,18 @@ State 53
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    unary_expression    go to state 83
-    postfix_expression  go to state 37
-    primary_expression  go to state 30
+    multiplicative_expression  go to state 84
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 54
 
-   44 multiplicative_expression: multiplicative_expression DIV • unary_expression
+   42 additive_expression: additive_expression SUB • multiplicative_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -980,17 +980,18 @@ State 54
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    unary_expression    go to state 84
-    postfix_expression  go to state 37
-    primary_expression  go to state 30
+    multiplicative_expression  go to state 85
+    unary_expression           go to state 29
+    postfix_expression         go to state 38
+    primary_expression         go to state 31
 
 
 State 55
 
-   45 multiplicative_expression: multiplicative_expression MOD • unary_expression
+   44 multiplicative_expression: multiplicative_expression MUL • unary_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -998,163 +999,137 @@ State 55
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    unary_expression    go to state 85
-    postfix_expression  go to state 37
-    primary_expression  go to state 30
+    unary_expression    go to state 86
+    postfix_expression  go to state 38
+    primary_expression  go to state 31
 
 
 State 56
 
-   50 postfix_expression: postfix_expression LP • RP
-   51                   | postfix_expression LP • expression RP
+   45 multiplicative_expression: multiplicative_expression DIV • unary_expression
 
     LP              shift, and go to state 1
-    RP              shift, and go to state 86
     SUB             shift, and go to state 3
     EXCLAMATION     shift, and go to state 4
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    expression                 go to state 87
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    unary_expression    go to state 87
+    postfix_expression  go to state 38
+    primary_expression  go to state 31
 
 
 State 57
 
-   21 assignment_operator: ASSIGN_T •
+   46 multiplicative_expression: multiplicative_expression MOD • unary_expression
 
-    $default  reduce using rule 21 (assignment_operator)
+    LP              shift, and go to state 1
+    SUB             shift, and go to state 3
+    EXCLAMATION     shift, and go to state 4
+    INT_LITERAL     shift, and go to state 5
+    DOUBLE_LITERAL  shift, and go to state 6
+    IDENTIFIER      shift, and go to state 7
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+
+    unary_expression    go to state 88
+    postfix_expression  go to state 38
+    primary_expression  go to state 31
 
 
 State 58
 
-   22 assignment_operator: ADD_ASSIGN_T •
+   51 postfix_expression: postfix_expression LP • RP
+   52                   | postfix_expression LP • expression RP
 
-    $default  reduce using rule 22 (assignment_operator)
+    LP              shift, and go to state 1
+    RP              shift, and go to state 89
+    SUB             shift, and go to state 3
+    EXCLAMATION     shift, and go to state 4
+    INT_LITERAL     shift, and go to state 5
+    DOUBLE_LITERAL  shift, and go to state 6
+    IDENTIFIER      shift, and go to state 7
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+
+    expression                 go to state 90
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 59
 
-   23 assignment_operator: SUB_ASSIGN_T •
+   22 assignment_operator: ASSIGN_T •
 
-    $default  reduce using rule 23 (assignment_operator)
+    $default  reduce using rule 22 (assignment_operator)
 
 
 State 60
 
-   24 assignment_operator: MUL_ASSIGN_T •
+   23 assignment_operator: ADD_ASSIGN_T •
 
-    $default  reduce using rule 24 (assignment_operator)
+    $default  reduce using rule 23 (assignment_operator)
 
 
 State 61
 
-   25 assignment_operator: DIV_ASSIGN_T •
+   24 assignment_operator: SUB_ASSIGN_T •
 
-    $default  reduce using rule 25 (assignment_operator)
+    $default  reduce using rule 24 (assignment_operator)
 
 
 State 62
 
-   26 assignment_operator: MOD_ASSIGN_T •
+   25 assignment_operator: MUL_ASSIGN_T •
 
-    $default  reduce using rule 26 (assignment_operator)
+    $default  reduce using rule 25 (assignment_operator)
 
 
 State 63
 
-   52 postfix_expression: postfix_expression INCREMENT •
+   26 assignment_operator: DIV_ASSIGN_T •
 
-    $default  reduce using rule 52 (postfix_expression)
+    $default  reduce using rule 26 (assignment_operator)
 
 
 State 64
 
-   53 postfix_expression: postfix_expression DECREMENT •
+   27 assignment_operator: MOD_ASSIGN_T •
 
-    $default  reduce using rule 53 (postfix_expression)
+    $default  reduce using rule 27 (assignment_operator)
 
 
 State 65
 
-   20 assignment_expression: postfix_expression assignment_operator • assignment_expression
+   53 postfix_expression: postfix_expression INCREMENT •
 
-    LP              shift, and go to state 1
-    SUB             shift, and go to state 3
-    EXCLAMATION     shift, and go to state 4
-    INT_LITERAL     shift, and go to state 5
-    DOUBLE_LITERAL  shift, and go to state 6
-    IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
-
-    assignment_expression      go to state 88
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    $default  reduce using rule 53 (postfix_expression)
 
 
 State 66
 
-   54 primary_expression: LP expression RP •
+   54 postfix_expression: postfix_expression DECREMENT •
 
-    $default  reduce using rule 54 (primary_expression)
+    $default  reduce using rule 54 (postfix_expression)
 
 
 State 67
 
-    9 block_statement: LC statement_list RC •
-
-    $default  reduce using rule 9 (block_statement)
-
-
-State 68
-
-   12 statement_list: statement_list statement •
-
-    $default  reduce using rule 12 (statement_list)
-
-
-State 69
-
-   13 declaration_statement: type_specifier IDENTIFIER • SEMICOLON
-   14                      | type_specifier IDENTIFIER • ASSIGN_T expression SEMICOLON
-
-    ASSIGN_T   shift, and go to state 71
-    SEMICOLON  shift, and go to state 72
-
-
-State 70
-
-    5 function_definition: type_specifier IDENTIFIER LP • RP SEMICOLON
-
-    RP  shift, and go to state 89
-
-
-State 71
-
-   14 declaration_statement: type_specifier IDENTIFIER ASSIGN_T • expression SEMICOLON
+   21 assignment_expression: postfix_expression assignment_operator • assignment_expression
 
     LP              shift, and go to state 1
     SUB             shift, and go to state 3
@@ -1162,231 +1137,342 @@ State 71
     INT_LITERAL     shift, and go to state 5
     DOUBLE_LITERAL  shift, and go to state 6
     IDENTIFIER      shift, and go to state 7
-    TRUE_T          shift, and go to state 8
-    FALSE_T         shift, and go to state 9
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    expression                 go to state 90
-    assignment_expression      go to state 21
-    logical_or_expression      go to state 22
-    logical_and_expression     go to state 23
-    equality_expression        go to state 24
-    relational_expression      go to state 25
-    additive_expression        go to state 26
-    multiplicative_expression  go to state 27
-    unary_expression           go to state 28
-    postfix_expression         go to state 29
-    primary_expression         go to state 30
+    assignment_expression      go to state 91
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
+
+
+State 68
+
+   55 primary_expression: LP expression RP •
+
+    $default  reduce using rule 55 (primary_expression)
+
+
+State 69
+
+   10 block_statement: LC statement_list RC •
+
+    $default  reduce using rule 10 (block_statement)
+
+
+State 70
+
+   13 statement_list: statement_list statement •
+
+    $default  reduce using rule 13 (statement_list)
+
+
+State 71
+
+   14 declaration_statement: type_specifier IDENTIFIER • SEMICOLON
+   15                      | type_specifier IDENTIFIER • ASSIGN_T expression SEMICOLON
+
+    ASSIGN_T   shift, and go to state 74
+    SEMICOLON  shift, and go to state 75
 
 
 State 72
 
-   13 declaration_statement: type_specifier IDENTIFIER SEMICOLON •
+    9 statement: WHILE LP expression • RP statement
 
-    $default  reduce using rule 13 (declaration_statement)
+    RP  shift, and go to state 92
 
 
 State 73
 
-   28 logical_or_expression: logical_or_expression LOGICAL_OR logical_and_expression •
-   30 logical_and_expression: logical_and_expression • LOGICAL_AND equality_expression
+    5 function_definition: type_specifier IDENTIFIER LP • RP SEMICOLON
 
-    LOGICAL_AND  shift, and go to state 44
-
-    $default  reduce using rule 28 (logical_or_expression)
+    RP  shift, and go to state 93
 
 
 State 74
 
-   30 logical_and_expression: logical_and_expression LOGICAL_AND equality_expression •
-   32 equality_expression: equality_expression • EQ relational_expression
-   33                    | equality_expression • NE relational_expression
+   15 declaration_statement: type_specifier IDENTIFIER ASSIGN_T • expression SEMICOLON
 
-    EQ  shift, and go to state 45
-    NE  shift, and go to state 46
+    LP              shift, and go to state 1
+    SUB             shift, and go to state 3
+    EXCLAMATION     shift, and go to state 4
+    INT_LITERAL     shift, and go to state 5
+    DOUBLE_LITERAL  shift, and go to state 6
+    IDENTIFIER      shift, and go to state 7
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
 
-    $default  reduce using rule 30 (logical_and_expression)
+    expression                 go to state 94
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
 
 
 State 75
 
-   32 equality_expression: equality_expression EQ relational_expression •
-   35 relational_expression: relational_expression • GT additive_expression
-   36                      | relational_expression • GE additive_expression
-   37                      | relational_expression • LT additive_expression
-   38                      | relational_expression • LE additive_expression
+   14 declaration_statement: type_specifier IDENTIFIER SEMICOLON •
 
-    GT  shift, and go to state 47
-    GE  shift, and go to state 48
-    LE  shift, and go to state 49
-    LT  shift, and go to state 50
-
-    $default  reduce using rule 32 (equality_expression)
+    $default  reduce using rule 14 (declaration_statement)
 
 
 State 76
 
-   33 equality_expression: equality_expression NE relational_expression •
-   35 relational_expression: relational_expression • GT additive_expression
-   36                      | relational_expression • GE additive_expression
-   37                      | relational_expression • LT additive_expression
-   38                      | relational_expression • LE additive_expression
+   29 logical_or_expression: logical_or_expression LOGICAL_OR logical_and_expression •
+   31 logical_and_expression: logical_and_expression • LOGICAL_AND equality_expression
 
-    GT  shift, and go to state 47
-    GE  shift, and go to state 48
-    LE  shift, and go to state 49
-    LT  shift, and go to state 50
+    LOGICAL_AND  shift, and go to state 46
 
-    $default  reduce using rule 33 (equality_expression)
+    $default  reduce using rule 29 (logical_or_expression)
 
 
 State 77
 
-   35 relational_expression: relational_expression GT additive_expression •
-   40 additive_expression: additive_expression • ADD multiplicative_expression
-   41                    | additive_expression • SUB multiplicative_expression
+   31 logical_and_expression: logical_and_expression LOGICAL_AND equality_expression •
+   33 equality_expression: equality_expression • EQ relational_expression
+   34                    | equality_expression • NE relational_expression
 
-    ADD  shift, and go to state 51
-    SUB  shift, and go to state 52
+    EQ  shift, and go to state 47
+    NE  shift, and go to state 48
 
-    $default  reduce using rule 35 (relational_expression)
+    $default  reduce using rule 31 (logical_and_expression)
 
 
 State 78
 
-   36 relational_expression: relational_expression GE additive_expression •
-   40 additive_expression: additive_expression • ADD multiplicative_expression
-   41                    | additive_expression • SUB multiplicative_expression
+   33 equality_expression: equality_expression EQ relational_expression •
+   36 relational_expression: relational_expression • GT additive_expression
+   37                      | relational_expression • GE additive_expression
+   38                      | relational_expression • LT additive_expression
+   39                      | relational_expression • LE additive_expression
 
-    ADD  shift, and go to state 51
-    SUB  shift, and go to state 52
+    GT  shift, and go to state 49
+    GE  shift, and go to state 50
+    LE  shift, and go to state 51
+    LT  shift, and go to state 52
 
-    $default  reduce using rule 36 (relational_expression)
+    $default  reduce using rule 33 (equality_expression)
 
 
 State 79
 
-   38 relational_expression: relational_expression LE additive_expression •
-   40 additive_expression: additive_expression • ADD multiplicative_expression
-   41                    | additive_expression • SUB multiplicative_expression
+   34 equality_expression: equality_expression NE relational_expression •
+   36 relational_expression: relational_expression • GT additive_expression
+   37                      | relational_expression • GE additive_expression
+   38                      | relational_expression • LT additive_expression
+   39                      | relational_expression • LE additive_expression
 
-    ADD  shift, and go to state 51
-    SUB  shift, and go to state 52
+    GT  shift, and go to state 49
+    GE  shift, and go to state 50
+    LE  shift, and go to state 51
+    LT  shift, and go to state 52
 
-    $default  reduce using rule 38 (relational_expression)
+    $default  reduce using rule 34 (equality_expression)
 
 
 State 80
 
-   37 relational_expression: relational_expression LT additive_expression •
-   40 additive_expression: additive_expression • ADD multiplicative_expression
-   41                    | additive_expression • SUB multiplicative_expression
+   36 relational_expression: relational_expression GT additive_expression •
+   41 additive_expression: additive_expression • ADD multiplicative_expression
+   42                    | additive_expression • SUB multiplicative_expression
 
-    ADD  shift, and go to state 51
-    SUB  shift, and go to state 52
+    ADD  shift, and go to state 53
+    SUB  shift, and go to state 54
 
-    $default  reduce using rule 37 (relational_expression)
+    $default  reduce using rule 36 (relational_expression)
 
 
 State 81
 
-   40 additive_expression: additive_expression ADD multiplicative_expression •
-   43 multiplicative_expression: multiplicative_expression • MUL unary_expression
-   44                          | multiplicative_expression • DIV unary_expression
-   45                          | multiplicative_expression • MOD unary_expression
+   37 relational_expression: relational_expression GE additive_expression •
+   41 additive_expression: additive_expression • ADD multiplicative_expression
+   42                    | additive_expression • SUB multiplicative_expression
 
-    MUL  shift, and go to state 53
-    DIV  shift, and go to state 54
-    MOD  shift, and go to state 55
+    ADD  shift, and go to state 53
+    SUB  shift, and go to state 54
 
-    $default  reduce using rule 40 (additive_expression)
+    $default  reduce using rule 37 (relational_expression)
 
 
 State 82
 
-   41 additive_expression: additive_expression SUB multiplicative_expression •
-   43 multiplicative_expression: multiplicative_expression • MUL unary_expression
-   44                          | multiplicative_expression • DIV unary_expression
-   45                          | multiplicative_expression • MOD unary_expression
+   39 relational_expression: relational_expression LE additive_expression •
+   41 additive_expression: additive_expression • ADD multiplicative_expression
+   42                    | additive_expression • SUB multiplicative_expression
 
-    MUL  shift, and go to state 53
-    DIV  shift, and go to state 54
-    MOD  shift, and go to state 55
+    ADD  shift, and go to state 53
+    SUB  shift, and go to state 54
 
-    $default  reduce using rule 41 (additive_expression)
+    $default  reduce using rule 39 (relational_expression)
 
 
 State 83
 
-   43 multiplicative_expression: multiplicative_expression MUL unary_expression •
+   38 relational_expression: relational_expression LT additive_expression •
+   41 additive_expression: additive_expression • ADD multiplicative_expression
+   42                    | additive_expression • SUB multiplicative_expression
 
-    $default  reduce using rule 43 (multiplicative_expression)
+    ADD  shift, and go to state 53
+    SUB  shift, and go to state 54
+
+    $default  reduce using rule 38 (relational_expression)
 
 
 State 84
 
-   44 multiplicative_expression: multiplicative_expression DIV unary_expression •
+   41 additive_expression: additive_expression ADD multiplicative_expression •
+   44 multiplicative_expression: multiplicative_expression • MUL unary_expression
+   45                          | multiplicative_expression • DIV unary_expression
+   46                          | multiplicative_expression • MOD unary_expression
 
-    $default  reduce using rule 44 (multiplicative_expression)
+    MUL  shift, and go to state 55
+    DIV  shift, and go to state 56
+    MOD  shift, and go to state 57
+
+    $default  reduce using rule 41 (additive_expression)
 
 
 State 85
 
-   45 multiplicative_expression: multiplicative_expression MOD unary_expression •
+   42 additive_expression: additive_expression SUB multiplicative_expression •
+   44 multiplicative_expression: multiplicative_expression • MUL unary_expression
+   45                          | multiplicative_expression • DIV unary_expression
+   46                          | multiplicative_expression • MOD unary_expression
 
-    $default  reduce using rule 45 (multiplicative_expression)
+    MUL  shift, and go to state 55
+    DIV  shift, and go to state 56
+    MOD  shift, and go to state 57
+
+    $default  reduce using rule 42 (additive_expression)
 
 
 State 86
 
-   50 postfix_expression: postfix_expression LP RP •
+   44 multiplicative_expression: multiplicative_expression MUL unary_expression •
 
-    $default  reduce using rule 50 (postfix_expression)
+    $default  reduce using rule 44 (multiplicative_expression)
 
 
 State 87
 
-   51 postfix_expression: postfix_expression LP expression • RP
+   45 multiplicative_expression: multiplicative_expression DIV unary_expression •
 
-    RP  shift, and go to state 91
+    $default  reduce using rule 45 (multiplicative_expression)
 
 
 State 88
 
-   20 assignment_expression: postfix_expression assignment_operator assignment_expression •
+   46 multiplicative_expression: multiplicative_expression MOD unary_expression •
 
-    $default  reduce using rule 20 (assignment_expression)
+    $default  reduce using rule 46 (multiplicative_expression)
 
 
 State 89
 
-    5 function_definition: type_specifier IDENTIFIER LP RP • SEMICOLON
-
-    SEMICOLON  shift, and go to state 92
-
-
-State 90
-
-   14 declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression • SEMICOLON
-
-    SEMICOLON  shift, and go to state 93
-
-
-State 91
-
-   51 postfix_expression: postfix_expression LP expression RP •
+   51 postfix_expression: postfix_expression LP RP •
 
     $default  reduce using rule 51 (postfix_expression)
 
 
+State 90
+
+   52 postfix_expression: postfix_expression LP expression • RP
+
+    RP  shift, and go to state 95
+
+
+State 91
+
+   21 assignment_expression: postfix_expression assignment_operator assignment_expression •
+
+    $default  reduce using rule 21 (assignment_expression)
+
+
 State 92
+
+    9 statement: WHILE LP expression RP • statement
+
+    LP              shift, and go to state 1
+    LC              shift, and go to state 2
+    SUB             shift, and go to state 3
+    EXCLAMATION     shift, and go to state 4
+    INT_LITERAL     shift, and go to state 5
+    DOUBLE_LITERAL  shift, and go to state 6
+    IDENTIFIER      shift, and go to state 7
+    WHILE           shift, and go to state 8
+    TRUE_T          shift, and go to state 9
+    FALSE_T         shift, and go to state 10
+    BOOLEAN_T       shift, and go to state 11
+    INT_T           shift, and go to state 12
+    DOUBLE_T        shift, and go to state 13
+
+    statement                  go to state 96
+    block_statement            go to state 18
+    declaration_statement      go to state 19
+    type_specifier             go to state 36
+    expression                 go to state 21
+    assignment_expression      go to state 22
+    logical_or_expression      go to state 23
+    logical_and_expression     go to state 24
+    equality_expression        go to state 25
+    relational_expression      go to state 26
+    additive_expression        go to state 27
+    multiplicative_expression  go to state 28
+    unary_expression           go to state 29
+    postfix_expression         go to state 30
+    primary_expression         go to state 31
+
+
+State 93
+
+    5 function_definition: type_specifier IDENTIFIER LP RP • SEMICOLON
+
+    SEMICOLON  shift, and go to state 97
+
+
+State 94
+
+   15 declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression • SEMICOLON
+
+    SEMICOLON  shift, and go to state 98
+
+
+State 95
+
+   52 postfix_expression: postfix_expression LP expression RP •
+
+    $default  reduce using rule 52 (postfix_expression)
+
+
+State 96
+
+    9 statement: WHILE LP expression RP statement •
+
+    $default  reduce using rule 9 (statement)
+
+
+State 97
 
     5 function_definition: type_specifier IDENTIFIER LP RP SEMICOLON •
 
     $default  reduce using rule 5 (function_definition)
 
 
-State 93
+State 98
 
-   14 declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON •
+   15 declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON •
 
-    $default  reduce using rule 14 (declaration_statement)
+    $default  reduce using rule 15 (declaration_statement)

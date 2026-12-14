@@ -339,6 +339,18 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     fprintf(stderr, "leave declstmt\n");
 }
 
+static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter whilestmt :\n");
+    increment();
+}
+
+static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave whilestmt\n");
+}
+
 static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter blockstmt :\n");
@@ -394,6 +406,7 @@ Visitor* create_treeview_visitor() {
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
+    enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -425,6 +438,7 @@ Visitor* create_treeview_visitor() {
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
+    leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
 
 
     visitor->enter_expr_list = enter_expr_list;
@@ -432,6 +446,7 @@ Visitor* create_treeview_visitor() {
     visitor->enter_stmt_list = enter_stmt_list;
     visitor->leave_stmt_list = leave_stmt_list;
     visitor->notify_expr_list = NULL;
+    visitor->after_while_condition = NULL;
 
 
 

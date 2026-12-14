@@ -44,6 +44,14 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
             traverse_expr(stmt->u.declaration_s->initializer, visitor);
             break;
         }
+        case WHILE_STATEMENT: {
+            traverse_expr(stmt->u.while_s.condition, visitor);
+            if (visitor->after_while_condition) {
+                visitor->after_while_condition(stmt, visitor);
+            }
+            traverse_stmt(stmt->u.while_s.body, visitor);
+            break;
+        }
         case BLOCK_STATEMENT: {
             StatementList* p;
             for (p = stmt->u.block_s; p; p = p->next) {
@@ -115,6 +123,9 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
         case ADD_EXPRESSION: {
             if (expr->u.binary_expression.left) {
                 traverse_expr(expr->u.binary_expression.left, visitor);
+            }
+            if (visitor->notify_expr_list && visitor->notify_expr_list[expr->kind]) {
+                visitor->notify_expr_list[expr->kind](expr, visitor);
             }
             if (expr->u.binary_expression.right) {
                 traverse_expr(expr->u.binary_expression.right, visitor);

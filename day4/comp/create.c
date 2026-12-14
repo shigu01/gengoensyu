@@ -185,6 +185,14 @@ Statement* cs_create_block_statement(StatementList* stmt_list) {
     return stmt;
 }
 
+Statement* cs_create_while_statement(Expression* condition, Statement* body) {
+    Statement* stmt = cs_create_statement(WHILE_STATEMENT);
+    stmt->line_number = condition->line_number;
+    stmt->u.while_s.condition = condition;
+    stmt->u.while_s.body = body;
+    return stmt;
+}
+
 StatementList* cs_create_statement_list(Statement* stmt) {
     StatementList* stmt_list = (StatementList*)cs_malloc(sizeof(StatementList));
     stmt_list->stmt = stmt;
