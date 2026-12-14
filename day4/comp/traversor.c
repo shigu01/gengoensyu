@@ -44,18 +44,33 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
             traverse_expr(stmt->u.declaration_s->initializer, visitor);
             break;
         }
-        case WHILE_STATEMENT: {
-            traverse_expr(stmt->u.while_s.condition, visitor);
-            if (visitor->after_while_condition) {
-                visitor->after_while_condition(stmt, visitor);
-            }
-            traverse_stmt(stmt->u.while_s.body, visitor);
-            break;
-        }
         case BLOCK_STATEMENT: {
             StatementList* p;
             for (p = stmt->u.block_s; p; p = p->next) {
                 traverse_stmt(p->stmt, visitor);
+            }
+            break;
+        }
+        case WHILE_STATEMENT: {
+            traverse_expr(stmt->u.while_s.condition, visitor);
+            if (visitor->notify_stmt_list && visitor->notify_stmt_list[WHILE_STATEMENT]) {
+                visitor->notify_stmt_list[WHILE_STATEMENT](stmt, visitor);
+            }
+            traverse_stmt(stmt->u.while_s.body, visitor);
+            break;
+        }
+        case IF_STATEMENT: {
+            IfStatement* ifs = stmt->u.if_s;
+            traverse_expr(ifs->condition, visitor);
+            if (visitor->notify_stmt_list && visitor->notify_stmt_list[IF_STATEMENT]) {
+                visitor->notify_stmt_list[IF_STATEMENT](stmt, visitor);
+            }
+            traverse_stmt(ifs->then_s, visitor);
+            if (ifs->else_s) {
+                if (visitor->notify_else_stmt_list && visitor->notify_else_stmt_list[IF_STATEMENT]) {
+                    visitor->notify_else_stmt_list[IF_STATEMENT](stmt, visitor);
+                }
+                traverse_stmt(ifs->else_s, visitor);
             }
             break;
         }
@@ -109,7 +124,26 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
             break;
         }
         case LOGICAL_AND_EXPRESSION:
-        case LOGICAL_OR_EXPRESSION:
+        case LOGICAL_OR_EXPRESSION: {
+            //左辺
+            if (expr->u.binary_expression.left) {
+                traverse_expr(expr->u.binary_expression.left, visitor);
+            }
+
+            //通知処理
+            if (visitor->notify_expr_list &&
+                visitor->notify_expr_list[expr->kind]) {
+
+                visitor->notify_expr_list[expr->kind](expr, visitor);
+            }
+
+            //右辺
+            if (expr->u.binary_expression.right) {
+                traverse_expr(expr->u.binary_expression.right, visitor);
+            }
+
+            break;
+        }
         case LT_EXPRESSION:
         case LE_EXPRESSION:
         case GT_EXPRESSION:
@@ -123,9 +157,6 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
         case ADD_EXPRESSION: {
             if (expr->u.binary_expression.left) {
                 traverse_expr(expr->u.binary_expression.left, visitor);
-            }
-            if (visitor->notify_expr_list && visitor->notify_expr_list[expr->kind]) {
-                visitor->notify_expr_list[expr->kind](expr, visitor);
             }
             if (expr->u.binary_expression.right) {
                 traverse_expr(expr->u.binary_expression.right, visitor);

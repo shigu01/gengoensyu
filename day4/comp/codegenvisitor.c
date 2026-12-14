@@ -52,17 +52,6 @@ static void gen_byte_code(CodegenVisitor* visitor, SVM_Opcode op, ...) {
     printf("\n");
     */
     va_end(ap);
-
-
-
-
-
-
-
-
-
-
-
 }
 
 static uint32_t gen_jump(CodegenVisitor* visitor, SVM_Opcode op) {
@@ -84,6 +73,88 @@ static int add_constant(CS_Executable* exec, CS_ConstantPool* cpp) {
             sizeof(CS_ConstantPool) * (exec->constant_pool_count+1));
     exec->constant_pool[exec->constant_pool_count] = *cpp;
     return exec->constant_pool_count++;
+}
+
+
+static void gen_boolean_constant(CodegenVisitor* visitor, int value) {
+    CS_ConstantPool cp;
+
+    cp.type = CS_CONSTANT_BOOLEAN;
+    cp.u.c_int = value ? 1 : 0;
+
+    int idx = add_constant(visitor->exec, &cp);
+
+    gen_byte_code(visitor, SVM_PUSH_INT, idx);
+}
+
+static void enter_logical_expr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth >= 128) {
+        fprintf(stderr, "Logical expression nesting is too deep\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth++] = 0;
+}
+
+static void notify_landexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical AND state\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth - 1] =
+        gen_jump(cg, SVM_JUMP_IF_FALSE);
+}
+
+static void notify_lorexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical OR state\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth - 1] =
+        gen_jump(cg, SVM_JUMP_IF_TRUE);
+}
+
+static void leave_logical_expr(
+        Expression* expr,
+        Visitor* visitor,
+        int short_value) {
+
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical expression state\n");
+        exit(1);
+    }
+
+    uint32_t conditional_jump =
+        cg->logical_jump_stack[cg->logical_depth - 1];
+
+    if (conditional_jump == 0) {
+        fprintf(stderr, "Logical jump was not generated\n");
+        exit(1);
+    }
+
+    // 最後まで飛ばすジャンプ
+    uint32_t end_jump = gen_jump(cg, SVM_JUMP);
+
+    // 条件が成立しなかった場合のジャンプ先
+    set_jump_address(cg, conditional_jump, cg->pos);
+
+    // 短絡評価時の結果（false または true）を積む
+    gen_boolean_constant(cg, short_value);
+
+    // 最終的なジャンプ先
+    set_jump_address(cg, end_jump, cg->pos);
+
+    cg->logical_depth--;
 }
 
 
@@ -202,6 +273,9 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
 
             break;
         }
+        case VISIT_INCDEC: {
+            break;
+        }
         default: {
             fprintf(stderr, "no such v_state error\n");
             exit(1);
@@ -247,10 +321,10 @@ static void leave_subexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_subexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_subexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -269,10 +343,10 @@ static void leave_mulexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -291,10 +365,10 @@ static void leave_divexpr(Expression* expr, Visitor* visitor) {
             break;
         }*/
         default: {
-            fprintf(stderr, "%d: unknown type in leave_divexpr codegenvisitor\n", expr->line_number); 
+            fprintf(stderr, "%d: unknown type in leave_divexpr codegenvisitor\n", expr->line_number);
             exit(1);
         }
-        
+
     }
 }
 
@@ -303,6 +377,18 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
+    switch (expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MOD_INT);
+            break;
+        }
+        default: {
+            fprintf(stderr,
+                    "%d: unknown type in leave_modexpr codegenvisitor\n",
+                    expr->line_number);
+            exit(1);
+        }
+    }
 }
 
 
@@ -382,57 +468,56 @@ static void leave_neexpr(Expression* expr, Visitor* visitor) {
     }
 }
 
-// Each nested loop or short-circuit expression has its own pending jump.
-struct JumpContext {
-    uint32_t start;
-    uint32_t operand;
-    struct JumpContext *outer;
-};
-
-static void push_jump_context(CodegenVisitor* cg) {
-    struct JumpContext* jump = cs_malloc(sizeof(*jump));
-    jump->start = cg->pos;
-    jump->outer = cg->jump;
-    cg->jump = jump;
+static void enter_landexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "enter landexpr : && \n");
+    enter_logical_expr(expr, visitor);
+}
+static void leave_landexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "leave landexpr\n");
+    leave_logical_expr(expr, visitor, 0);
 }
 
-static void resolve_jump(CodegenVisitor* cg) {
-    set_jump_address(cg, cg->jump->operand, cg->pos);
-    cg->jump = cg->jump->outer;
+static void enter_lorexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "enter lorexpr : || \n");
+    enter_logical_expr(expr, visitor);
+}
+static void leave_lorexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "leave lorexpr\n");
+    leave_logical_expr(expr, visitor, 1);
 }
 
-static void enter_logical(Expression* expr, Visitor* visitor) {
-    push_jump_context((CodegenVisitor*)visitor);
+static void enter_incexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "enter incexpr : ++ \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
+}
+static void leave_incexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "leave incexpr\n");
+    Expression* operand = expr->u.inc_dec;
+
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_INCREMENT,
+        operand->u.identifier.u.declaration->index
+    );
+
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
-static void notify_logical(Expression* expr, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    SVM_Opcode op = expr->kind == LOGICAL_AND_EXPRESSION ? SVM_JUMP_IF_FALSE : SVM_JUMP_IF_TRUE;
-    cg->jump->operand = gen_jump(cg, op);
+static void enter_decexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "enter decexpr : -- \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
 }
+static void leave_decexpr(Expression* expr, Visitor* visitor) {
+//    fprintf(stderr, "leave decexpr\n");
+    Expression* operand = expr->u.inc_dec;
 
-static void leave_logical(Expression* expr, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    // The right operand produced the result. Only the short-circuit path needs a constant.
-    uint32_t end = gen_jump(cg, SVM_JUMP);
-    resolve_jump(cg);
-    CS_ConstantPool value = { .type = CS_CONSTANT_BOOLEAN, .u.c_int = expr->kind == LOGICAL_OR_EXPRESSION };
-    gen_byte_code(cg, SVM_PUSH_INT, add_constant(cg->exec, &value));
-    set_jump_address(cg, end, cg->pos);
-}
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_DECREMENT,
+        operand->u.identifier.u.declaration->index
+    );
 
-static void enter_incdec(Expression* expr, Visitor* visitor) {
-}
-
-static void leave_incdec(Expression* expr, Visitor* visitor) {
-    // The operand on the stack is the result of the postfix expression.
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    int index = expr->u.inc_dec->u.identifier.u.declaration->index;
-    CS_ConstantPool one = { .type = CS_CONSTANT_INT, .u.c_int = 1 };
-    gen_byte_code(cg, SVM_PUSH_STATIC_INT, index);
-    gen_byte_code(cg, SVM_PUSH_INT, add_constant(cg->exec, &one));
-    gen_byte_code(cg, expr->kind == INCREMENT_EXPRESSION ? SVM_ADD_INT : SVM_SUB_INT);
-    gen_byte_code(cg, SVM_POP_STATIC_INT, index);
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
@@ -440,39 +525,38 @@ static void enter_minusexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_minusexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave minusexpr\n");
+    switch(expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MINUS_INT);
+            break;
+        }
+        default: {
+            fprintf(stderr, "%d: unsupported type in leave_minusexpr codegenvisitor\n", expr->line_number);
+            exit(1);
+        }
+    }
 }
 
 static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter lognotexpr : ! \n");
 }
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    CS_ConstantPool zero = { .type = CS_CONSTANT_BOOLEAN, .u.c_int = 0 };
-    gen_byte_code(cg, SVM_PUSH_INT, add_constant(cg->exec, &zero));
-    gen_byte_code(cg, SVM_EQ_INT);
+//    fprintf(stderr, "leave lognotexpr\n");
+    if (expr->type->basic_type == CS_BOOLEAN_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LOGICAL_NOT);
+    } else {
+        fprintf(stderr, "%d: unsupported type in logical not expression\n",
+                expr->line_number);
+        exit(1);
+    }
 }
 
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
-    if (expr->u.assignment_expression.aope != ASSIGN) {
-        traverse_expr(expr->u.assignment_expression.left, visitor);
-    }
 }
 
 static void notify_assignexpr(Expression* expr, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    AssignmentOperator op = expr->u.assignment_expression.aope;
-    if (op != ASSIGN) {
-        if (expr->type->basic_type != CS_INT_TYPE || op == MOD_ASSIGN) {
-            fprintf(stderr, "%d: unsupported compound assignment\n", expr->line_number);
-            exit(1);
-        }
-        static const SVM_Opcode ops[] = {
-            [ADD_ASSIGN] = SVM_ADD_INT, [SUB_ASSIGN] = SVM_SUB_INT,
-            [MUL_ASSIGN] = SVM_MUL_INT, [DIV_ASSIGN] = SVM_DIV_INT
-        };
-        gen_byte_code(cg, ops[op]);
-    }
-    cg->v_state = VISIT_NOMAL_ASSIGN;
+    // mycalc.y already expands compound assignments into binary expressions.
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NOMAL_ASSIGN;
 }
 
 static void leave_assignexpr(Expression* expr, Visitor* visitor) {
@@ -504,22 +588,6 @@ static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
     cg->discard_assignment = NULL;
 }
 
-static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
-    push_jump_context((CodegenVisitor*)visitor);
-}
-
-static void notify_whilestmt(Statement* stmt, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    cg->jump->operand = gen_jump(cg, SVM_JUMP_IF_FALSE);
-}
-
-static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
-    CodegenVisitor* cg = (CodegenVisitor*)visitor;
-    gen_byte_code(cg, SVM_JUMP, (int)cg->jump->start);
-    // A false condition skips the body and the jump back to the condition.
-    resolve_jump(cg);
-}
-
 static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
 }
 
@@ -543,6 +611,48 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
 }
 
 
+static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
+    stmt->u.while_s.condition_pos = ((CodegenVisitor*)visitor)->pos;
+}
+
+static void notify_whilestmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    stmt->u.while_s.false_jump_pos = gen_jump(cg, SVM_JUMP_IF_FALSE);
+}
+
+static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    // Re-evaluate the condition after the body. A false condition skips both.
+    gen_byte_code(cg, SVM_JUMP, (int)stmt->u.while_s.condition_pos);
+    set_jump_address(cg, stmt->u.while_s.false_jump_pos, cg->pos);
+}
+
+static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void notify_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    stmt->u.if_s->false_jump_pos = gen_jump(c_visitor, SVM_JUMP_IF_FALSE);
+}
+
+static void notify_else_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    IfStatement* ifs = stmt->u.if_s;
+    ifs->end_jump_pos = gen_jump(c_visitor, SVM_JUMP);
+    set_jump_address(c_visitor, ifs->false_jump_pos, c_visitor->pos);
+}
+
+static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
+    IfStatement* ifs = stmt->u.if_s;
+    if (ifs->else_s) {
+        set_jump_address(c_visitor, ifs->end_jump_pos, c_visitor->pos);
+    } else {
+        set_jump_address(c_visitor, ifs->false_jump_pos, c_visitor->pos);
+    }
+}
+
+
 CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exec) {
     visit_expr* enter_expr_list;
     visit_expr* leave_expr_list;
@@ -550,6 +660,8 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     visit_stmt* leave_stmt_list;
 
     visit_expr* notify_expr_list;
+    visit_stmt* notify_stmt_list;
+    visit_stmt* notify_else_stmt_list;
 
     if (compiler == NULL || exec == NULL) {
         fprintf(stderr, "Compiler or Executable is NULL\n");
@@ -565,7 +677,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     visitor->code = NULL;
     visitor->v_state = VISIT_NORMAL;
     visitor->discard_assignment = NULL;
-    visitor->jump = NULL;
+    visitor->logical_depth = 0;
 
 
     enter_expr_list = (visit_expr*)MEM_malloc(sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
@@ -574,6 +686,11 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     enter_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
     leave_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+
+    notify_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    notify_else_stmt_list = (visit_stmt*)MEM_malloc(sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    memset(notify_stmt_list, 0, sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
+    memset(notify_else_stmt_list, 0, sizeof(visit_stmt) * STATEMENT_TYPE_COUNT_PLUS_ONE);
 
     memset(enter_expr_list, 0, sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
     memset(leave_expr_list, 0, sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
@@ -597,10 +714,10 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_expr_list[LE_EXPRESSION]            = enter_leexpr;
     enter_expr_list[EQ_EXPRESSION]            = enter_eqexpr;
     enter_expr_list[NE_EXPRESSION]            = enter_neexpr;
-    enter_expr_list[LOGICAL_AND_EXPRESSION]   = enter_logical;
-    enter_expr_list[LOGICAL_OR_EXPRESSION]    = enter_logical;
-    enter_expr_list[INCREMENT_EXPRESSION]     = enter_incdec;
-    enter_expr_list[DECREMENT_EXPRESSION]     = enter_incdec;
+    enter_expr_list[LOGICAL_AND_EXPRESSION]   = enter_landexpr;
+    enter_expr_list[LOGICAL_OR_EXPRESSION]    = enter_lorexpr;
+    enter_expr_list[INCREMENT_EXPRESSION]     = enter_incexpr;
+    enter_expr_list[DECREMENT_EXPRESSION]     = enter_decexpr;
     enter_expr_list[MINUS_EXPRESSION]         = enter_minusexpr;
     enter_expr_list[LOGICAL_NOT_EXPRESSION]   = enter_lognotexpr;
     enter_expr_list[ASSIGN_EXPRESSION]        = enter_assignexpr;
@@ -610,12 +727,19 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
-    enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
 
     notify_expr_list[ASSIGN_EXPRESSION]       = notify_assignexpr;
-    notify_expr_list[LOGICAL_AND_EXPRESSION]  = notify_logical;
-    notify_expr_list[LOGICAL_OR_EXPRESSION]   = notify_logical;
 
+    enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
+    enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
+    leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
+    leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
+    notify_stmt_list[IF_STATEMENT]            = notify_ifstmt;
+    notify_stmt_list[WHILE_STATEMENT]         = notify_whilestmt;
+    notify_else_stmt_list[IF_STATEMENT]       = notify_else_ifstmt;
+
+    notify_expr_list[LOGICAL_AND_EXPRESSION]  = notify_landexpr;
+    notify_expr_list[LOGICAL_OR_EXPRESSION]   = notify_lorexpr;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -633,10 +757,11 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     leave_expr_list[LE_EXPRESSION]            = leave_leexpr;
     leave_expr_list[EQ_EXPRESSION]            = leave_eqexpr;
     leave_expr_list[NE_EXPRESSION]            = leave_neexpr;
-    leave_expr_list[LOGICAL_AND_EXPRESSION]   = leave_logical;
-    leave_expr_list[LOGICAL_OR_EXPRESSION]    = leave_logical;
-    leave_expr_list[INCREMENT_EXPRESSION]     = leave_incdec;
-    leave_expr_list[DECREMENT_EXPRESSION]     = leave_incdec;
+    leave_expr_list[LOGICAL_AND_EXPRESSION]   = leave_landexpr;
+    leave_expr_list[LOGICAL_OR_EXPRESSION]    = leave_lorexpr;
+    leave_expr_list[INCREMENT_EXPRESSION]     = leave_incexpr;
+    leave_expr_list[DECREMENT_EXPRESSION]     = leave_decexpr;
+    leave_expr_list[DECREMENT_EXPRESSION]     = leave_decexpr;
     leave_expr_list[MINUS_EXPRESSION]         = leave_minusexpr;
     leave_expr_list[LOGICAL_NOT_EXPRESSION]   = leave_lognotexpr;
     leave_expr_list[ASSIGN_EXPRESSION]        = leave_assignexpr;
@@ -646,7 +771,6 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
-    leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
 
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
@@ -655,7 +779,9 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
 
     ((Visitor*)visitor)->notify_expr_list = notify_expr_list;
-    visitor->visitor.after_while_condition = notify_whilestmt;
+
+    ((Visitor*)visitor)->notify_stmt_list = notify_stmt_list;
+    ((Visitor*)visitor)->notify_else_stmt_list = notify_else_stmt_list;
 
 
 

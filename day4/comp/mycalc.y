@@ -79,7 +79,7 @@ int yylex();
 
 %type <assignment_operator> assignment_operator
 %type <type_specifier> type_specifier
-%type <statement> statement declaration_statement block_statement
+%type <statement> statement declaration_statement block_statement if_statement
 %type <statement_list> statement_list
 %type <function_declaration> function_definition
 
@@ -124,12 +124,28 @@ statement
         }
         | declaration_statement { /*printf("declaration_statement\n"); */}
         | block_statement
+        | if_statement
         | WHILE LP expression RP statement { $$ = cs_create_while_statement($3, $5); }
 	;
 
 block_statement
         : LC statement_list RC { $$ = cs_create_block_statement($2); }
         | LC RC                { $$ = cs_create_block_statement(NULL); }
+        ;
+
+if_statement
+        : IF LP expression RP block_statement
+        {
+            $$ = cs_create_if_statement($3, $5, NULL);
+        }
+        | IF LP expression RP block_statement ELSE block_statement
+        {
+            $$ = cs_create_if_statement($3, $5, $7);
+        }
+        | IF LP expression RP block_statement ELSE if_statement
+        {
+            $$ = cs_create_if_statement($3, $5, $7);
+        }
         ;
 
 statement_list
@@ -169,7 +185,48 @@ assignment_expression
         : logical_or_expression
         | postfix_expression assignment_operator assignment_expression
         {
-          $$ = cs_create_assignment_expression($1, $2, $3);
+            switch ($2) {
+                case ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2, $3
+                    );
+                    break;
+
+                case ADD_ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2,
+                        cs_create_binary_expression(ADD_EXPRESSION, $1, $3)
+                    );
+                    break;
+
+                case SUB_ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2,
+                        cs_create_binary_expression(SUB_EXPRESSION, $1, $3)
+                    );
+                    break;
+
+                case MUL_ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2,
+                        cs_create_binary_expression(MUL_EXPRESSION, $1, $3)
+                    );
+                    break;
+
+                case DIV_ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2,
+                        cs_create_binary_expression(DIV_EXPRESSION, $1, $3)
+                    );
+                    break;
+
+                case MOD_ASSIGN:
+                    $$ = cs_create_assignment_expression(
+                        $1, $2,
+                        cs_create_binary_expression(MOD_EXPRESSION, $1, $3)
+                    );
+                    break;
+            }
         }
         ;
 assignment_operator

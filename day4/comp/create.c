@@ -185,6 +185,18 @@ Statement* cs_create_block_statement(StatementList* stmt_list) {
     return stmt;
 }
 
+Statement* cs_create_if_statement(Expression* condition, Statement* then_s, Statement* else_s) {
+    Statement* stmt = cs_create_statement(IF_STATEMENT);
+    IfStatement* ifs = (IfStatement*)cs_malloc(sizeof(IfStatement));
+    ifs->condition = condition;
+    ifs->then_s = then_s;
+    ifs->else_s = else_s;
+    ifs->false_jump_pos = 0;
+    ifs->end_jump_pos = 0;
+    stmt->u.if_s = ifs;
+    return stmt;
+}
+
 Statement* cs_create_while_statement(Expression* condition, Statement* body) {
     Statement* stmt = cs_create_statement(WHILE_STATEMENT);
     stmt->line_number = condition->line_number;

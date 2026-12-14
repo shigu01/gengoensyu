@@ -1,11 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "visitor.h"
 #include "../memory/MEM.h"
-
 
 
 #define cs_is_type(type, cs_type) \
@@ -221,7 +219,27 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
-    cast_arithmetic_binary_expr(expr, visitor);
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+
+    if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+        char message[120];
+
+        sprintf(message,
+                "%d: modulo operator requires int operands (left:%s, right:%s)",
+                expr->line_number,
+                get_type_name(left->type->basic_type),
+                get_type_name(right->type->basic_type));
+
+        add_check_log(message, visitor);
+        return;
+    }
+
+    expr->type = cs_create_type_specifier(CS_INT_TYPE);
 }
 
 static void compare_type_check(Expression* expr, Visitor* visitor) {
@@ -245,7 +263,7 @@ static void compare_type_check(Expression* expr, Visitor* visitor) {
             return;
         }
     }
-    
+
     if(cs_same_type(left->type, right->type)) {
         expr->type = cs_create_type_specifier(CS_BOOLEAN_TYPE);
         return;
@@ -392,10 +410,11 @@ static void incdec_typecheck(Expression* expr, Visitor* visitor) {
     }
 
     if (idexpr->kind != IDENTIFIER_EXPRESSION || idexpr->u.identifier.is_function) {
-        snprintf(message, sizeof(message), "%d: ++ or -- requires a variable", expr->line_number);
+        snprintf(message, sizeof(message), "%d: Operand of ++ or -- must be a variable", expr->line_number);
         add_check_log(message, visitor);
         return;
     }
+
     if (idexpr->type->basic_type != CS_INT_TYPE) {
         sprintf(message, "%d: Operand is not INT type (%s)",
                 expr->line_number,
@@ -521,16 +540,63 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave assignexpr\n");
     Expression* left  = expr->u.assignment_expression.left;
     Expression* right = expr->u.assignment_expression.right;
+
+    AssignmentOperator op = expr->u.assignment_expression.aope;
+
+    /* 複合代入の場合 */
+    if (op != ASSIGN) {
+
+        /* 左辺が変数であることを確認 */
+        if (left->kind != IDENTIFIER_EXPRESSION) {
+            char message[160];
+            sprintf(message,
+                    "%d: left side of compound assignment must be a variable",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        if (left->type == NULL || right->type == NULL) {
+            return;
+        }
+
+        /* 関数への代入を禁止 */
+        if (left->u.identifier.is_function) {
+            char message[160];
+            sprintf(message,
+                    "%d: cannot use compound assignment on a function",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        /* int型同士の演算に限定 */
+        if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+            char message[160];
+            sprintf(message,
+                    "%d: compound assignment requires int operands (left:%s, right:%s)",
+                    expr->line_number,
+                    get_type_name(left->type->basic_type),
+                    get_type_name(right->type->basic_type));
+            add_check_log(message, visitor);
+            return;
+        }
+
+        expr->type = left->type;
+        return;
+    }
+
+    /* 通常の代入 */
     if (left->kind != IDENTIFIER_EXPRESSION || (left->type && left->u.identifier.is_function)) {
         char message[100];
         snprintf(message, sizeof(message), "%d: assignment requires a variable", expr->line_number);
         add_check_log(message, visitor);
         return;
     }
-    expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
+    expr->u.assignment_expression.right =
+        assignment_type_check(left->type, right, visitor);
+
     expr->type = left->type;
-
-
 }
 
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
@@ -580,6 +646,18 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     Declaration* decl = stmt->u.declaration_s;
     if (decl->initializer != NULL) {
         decl->initializer = assignment_type_check(decl->type, decl->initializer, visitor);
+    }
+}
+
+static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
+    char message[50];
+    Expression* cond = stmt->u.if_s->condition;
+    if (cond->type == NULL || !cs_is_boolean(cond->type)) {
+        sprintf(message, "%d: if condition must be boolean", cond->line_number);
+        add_check_log(message, visitor);
     }
 }
 
@@ -635,6 +713,7 @@ MeanVisitor* create_mean_visitor() {
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
+    enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
     enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
 
 
@@ -667,6 +746,7 @@ MeanVisitor* create_mean_visitor() {
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
+    leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
     leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
@@ -674,7 +754,8 @@ MeanVisitor* create_mean_visitor() {
     ((Visitor*)visitor)->enter_stmt_list = enter_stmt_list;
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
     ((Visitor*)visitor)->notify_expr_list = NULL;
-    visitor->visitor.after_while_condition = NULL;
+    ((Visitor*)visitor)->notify_stmt_list = NULL;
+    ((Visitor*)visitor)->notify_else_stmt_list = NULL;
 
 
 

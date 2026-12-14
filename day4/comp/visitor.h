@@ -21,12 +21,14 @@ typedef struct MeanCheckLog_tag {
 struct Visitor_tag {
     visit_expr* enter_expr_list;
     visit_expr* leave_expr_list;
-    
+
     visit_expr* notify_expr_list;
-    
+
     visit_stmt* enter_stmt_list;
     visit_stmt* leave_stmt_list;
-    visit_stmt after_while_condition;
+
+    visit_stmt* notify_stmt_list;
+    visit_stmt* notify_else_stmt_list;
 };
 
 struct MeanVisitor_tag {
@@ -40,16 +42,19 @@ struct MeanVisitor_tag {
 typedef enum {
     VISIT_NORMAL,
     VISIT_NOMAL_ASSIGN,
+    VISIT_INCDEC
 } VisitState;
 
 struct CodegenVisitor_tag {
     Visitor        visitor;
     CS_Compiler   *compiler;
     CS_Executable *exec;
-    
+
     VisitState     v_state;
     Expression    *discard_assignment;
-    struct JumpContext *jump;
+
+    uint32_t       logical_jump_stack[128];
+    uint32_t       logical_depth;
     
     uint32_t       CODE_ALLOC_SIZE;
     uint32_t       current_code_size;

@@ -69,6 +69,34 @@ class WhileTest(unittest.TestCase):
             print(i);
         """, ["10000"])
 
+    def test_if_in_while(self):
+        self.check_output("""
+            int print();
+            int i = 0;
+            while (i < 5) {
+                if (i % 2 == 0) { print(i); }
+                else if (i == 1) { print(-1); }
+                else { print(99); }
+                i++;
+            }
+            print(i);
+        """, ["0", "-1", "2", "99", "4", "5"])
+
+    def test_while_in_if_and_compound_assignment(self):
+        self.check_output("""
+            int print();
+            int i = 1;
+            if (i == 1) {
+                while (i < 8) { i *= 2; }
+            } else { print(99); }
+            print(i);
+            i += 7;
+            i -= 1;
+            i /= 2;
+            i %= 5;
+            print(i);
+        """, ["8", "2"])
+
     def test_invalid_condition(self):
         for value in ["1", "2.5"]:
             with self.subTest(value=value):
