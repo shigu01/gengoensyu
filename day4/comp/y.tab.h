@@ -1,14 +1,14 @@
-/* A Bison parser, made by GNU Bison 3.8.2.  */
+/* A Bison parser, made by GNU Bison 2.3.  */
 
-/* Bison interface for Yacc-like parsers in C
+/* Skeleton interface for Bison's Yacc-like parsers in C
 
-   Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2021 Free Software Foundation,
-   Inc.
+   Copyright (C) 1984, 1989, 1990, 2000, 2001, 2002, 2003, 2004, 2005, 2006
+   Free Software Foundation, Inc.
 
-   This program is free software: you can redistribute it and/or modify
+   This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
-   the Free Software Foundation, either version 3 of the License, or
-   (at your option) any later version.
+   the Free Software Foundation; either version 2, or (at your option)
+   any later version.
 
    This program is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -16,7 +16,9 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program.  If not, see <https://www.gnu.org/licenses/>.  */
+   along with this program; if not, write to the Free Software
+   Foundation, Inc., 51 Franklin Street, Fifth Floor,
+   Boston, MA 02110-1301, USA.  */
 
 /* As a special exception, you may create a larger work that contains
    part or all of the Bison parser skeleton and distribute that work
@@ -31,144 +33,127 @@
    This special exception was added by the Free Software Foundation in
    version 2.2 of Bison.  */
 
-/* DO NOT RELY ON FEATURES THAT ARE NOT DOCUMENTED in the manual,
-   especially those whose name start with YY_ or yy_.  They are
-   private implementation details that can be changed or removed.  */
-
-#ifndef YY_YY_Y_TAB_H_INCLUDED
-# define YY_YY_Y_TAB_H_INCLUDED
-/* Debug traces.  */
-#ifndef YYDEBUG
-# define YYDEBUG 0
-#endif
-#if YYDEBUG
-extern int yydebug;
-#endif
-
-/* Token kinds.  */
+/* Tokens.  */
 #ifndef YYTOKENTYPE
 # define YYTOKENTYPE
-  enum yytokentype
-  {
-    YYEMPTY = -2,
-    YYEOF = 0,                     /* "end of file"  */
-    YYerror = 256,                 /* error  */
-    YYUNDEF = 257,                 /* "invalid token"  */
-    LP = 258,                      /* LP  */
-    RP = 259,                      /* RP  */
-    LC = 260,                      /* LC  */
-    RC = 261,                      /* RC  */
-    COMMA = 262,                   /* COMMA  */
-    LOGICAL_AND = 263,             /* LOGICAL_AND  */
-    LOGICAL_OR = 264,              /* LOGICAL_OR  */
-    BIT_AND = 265,                 /* BIT_AND  */
-    BIT_OR = 266,                  /* BIT_OR  */
-    EQ = 267,                      /* EQ  */
-    ASSIGN_T = 268,                /* ASSIGN_T  */
-    NE = 269,                      /* NE  */
-    GT = 270,                      /* GT  */
-    GE = 271,                      /* GE  */
-    LE = 272,                      /* LE  */
-    LT = 273,                      /* LT  */
-    SEMICOLON = 274,               /* SEMICOLON  */
-    COLON = 275,                   /* COLON  */
-    ADD = 276,                     /* ADD  */
-    SUB = 277,                     /* SUB  */
-    MUL = 278,                     /* MUL  */
-    DIV = 279,                     /* DIV  */
-    MOD = 280,                     /* MOD  */
-    ADD_ASSIGN_T = 281,            /* ADD_ASSIGN_T  */
-    SUB_ASSIGN_T = 282,            /* SUB_ASSIGN_T  */
-    MUL_ASSIGN_T = 283,            /* MUL_ASSIGN_T  */
-    DIV_ASSIGN_T = 284,            /* DIV_ASSIGN_T  */
-    MOD_ASSIGN_T = 285,            /* MOD_ASSIGN_T  */
-    INCREMENT = 286,               /* INCREMENT  */
-    DECREMENT = 287,               /* DECREMENT  */
-    EXCLAMATION = 288,             /* EXCLAMATION  */
-    DOT = 289,                     /* DOT  */
-    INT_LITERAL = 290,             /* INT_LITERAL  */
-    DOUBLE_LITERAL = 291,          /* DOUBLE_LITERAL  */
-    IDENTIFIER = 292,              /* IDENTIFIER  */
-    IF = 293,                      /* IF  */
-    ELSE = 294,                    /* ELSE  */
-    ELSIF = 295,                   /* ELSIF  */
-    WHILE = 296,                   /* WHILE  */
-    FOR = 297,                     /* FOR  */
-    RETURN = 298,                  /* RETURN  */
-    BREAK = 299,                   /* BREAK  */
-    CONTINUE = 300,                /* CONTINUE  */
-    TRUE_T = 301,                  /* TRUE_T  */
-    FALSE_T = 302,                 /* FALSE_T  */
-    BOOLEAN_T = 303,               /* BOOLEAN_T  */
-    INT_T = 304,                   /* INT_T  */
-    DOUBLE_T = 305,                /* DOUBLE_T  */
-    STRING_T = 306,                /* STRING_T  */
-    LOWER_THAN_ELSE = 307          /* LOWER_THAN_ELSE  */
-  };
-  typedef enum yytokentype yytoken_kind_t;
+   /* Put the tokens into the symbol table, so that GDB and other debuggers
+      know about them.  */
+   enum yytokentype {
+     LP = 258,
+     RP = 259,
+     LC = 260,
+     RC = 261,
+     LB = 262,
+     RB = 263,
+     COMMA = 264,
+     LOGICAL_AND = 265,
+     LOGICAL_OR = 266,
+     BIT_AND = 267,
+     BIT_OR = 268,
+     EQ = 269,
+     ASSIGN_T = 270,
+     NE = 271,
+     GT = 272,
+     GE = 273,
+     LE = 274,
+     LT = 275,
+     SEMICOLON = 276,
+     COLON = 277,
+     ADD = 278,
+     SUB = 279,
+     MUL = 280,
+     DIV = 281,
+     MOD = 282,
+     ADD_ASSIGN_T = 283,
+     SUB_ASSIGN_T = 284,
+     MUL_ASSIGN_T = 285,
+     DIV_ASSIGN_T = 286,
+     MOD_ASSIGN_T = 287,
+     INCREMENT = 288,
+     DECREMENT = 289,
+     EXCLAMATION = 290,
+     DOT = 291,
+     INT_LITERAL = 292,
+     DOUBLE_LITERAL = 293,
+     IDENTIFIER = 294,
+     IF = 295,
+     ELSE = 296,
+     ELSIF = 297,
+     WHILE = 298,
+     FOR = 299,
+     RETURN = 300,
+     BREAK = 301,
+     CONTINUE = 302,
+     TRUE_T = 303,
+     FALSE_T = 304,
+     BOOLEAN_T = 305,
+     INT_T = 306,
+     DOUBLE_T = 307,
+     STRING_T = 308,
+     LOWER_THAN_ELSE = 309
+   };
 #endif
-/* Token kinds.  */
-#define YYEMPTY -2
-#define YYEOF 0
-#define YYerror 256
-#define YYUNDEF 257
+/* Tokens.  */
 #define LP 258
 #define RP 259
 #define LC 260
 #define RC 261
-#define COMMA 262
-#define LOGICAL_AND 263
-#define LOGICAL_OR 264
-#define BIT_AND 265
-#define BIT_OR 266
-#define EQ 267
-#define ASSIGN_T 268
-#define NE 269
-#define GT 270
-#define GE 271
-#define LE 272
-#define LT 273
-#define SEMICOLON 274
-#define COLON 275
-#define ADD 276
-#define SUB 277
-#define MUL 278
-#define DIV 279
-#define MOD 280
-#define ADD_ASSIGN_T 281
-#define SUB_ASSIGN_T 282
-#define MUL_ASSIGN_T 283
-#define DIV_ASSIGN_T 284
-#define MOD_ASSIGN_T 285
-#define INCREMENT 286
-#define DECREMENT 287
-#define EXCLAMATION 288
-#define DOT 289
-#define INT_LITERAL 290
-#define DOUBLE_LITERAL 291
-#define IDENTIFIER 292
-#define IF 293
-#define ELSE 294
-#define ELSIF 295
-#define WHILE 296
-#define FOR 297
-#define RETURN 298
-#define BREAK 299
-#define CONTINUE 300
-#define TRUE_T 301
-#define FALSE_T 302
-#define BOOLEAN_T 303
-#define INT_T 304
-#define DOUBLE_T 305
-#define STRING_T 306
-#define LOWER_THAN_ELSE 307
+#define LB 262
+#define RB 263
+#define COMMA 264
+#define LOGICAL_AND 265
+#define LOGICAL_OR 266
+#define BIT_AND 267
+#define BIT_OR 268
+#define EQ 269
+#define ASSIGN_T 270
+#define NE 271
+#define GT 272
+#define GE 273
+#define LE 274
+#define LT 275
+#define SEMICOLON 276
+#define COLON 277
+#define ADD 278
+#define SUB 279
+#define MUL 280
+#define DIV 281
+#define MOD 282
+#define ADD_ASSIGN_T 283
+#define SUB_ASSIGN_T 284
+#define MUL_ASSIGN_T 285
+#define DIV_ASSIGN_T 286
+#define MOD_ASSIGN_T 287
+#define INCREMENT 288
+#define DECREMENT 289
+#define EXCLAMATION 290
+#define DOT 291
+#define INT_LITERAL 292
+#define DOUBLE_LITERAL 293
+#define IDENTIFIER 294
+#define IF 295
+#define ELSE 296
+#define ELSIF 297
+#define WHILE 298
+#define FOR 299
+#define RETURN 300
+#define BREAK 301
+#define CONTINUE 302
+#define TRUE_T 303
+#define FALSE_T 304
+#define BOOLEAN_T 305
+#define INT_T 306
+#define DOUBLE_T 307
+#define STRING_T 308
+#define LOWER_THAN_ELSE 309
 
-/* Value type.  */
+
+
+
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
-union YYSTYPE
-{
+typedef union YYSTYPE
 #line 10 "mycalc.y"
-
+{
     int                ival;
     double             dval;
     char               *sval;
@@ -178,20 +163,14 @@ union YYSTYPE
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
-
-#line 183 "y.tab.h"
-
-};
-typedef union YYSTYPE YYSTYPE;
-# define YYSTYPE_IS_TRIVIAL 1
+}
+/* Line 1529 of yacc.c.  */
+#line 169 "y.tab.h"
+	YYSTYPE;
+# define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1
+# define YYSTYPE_IS_TRIVIAL 1
 #endif
-
 
 extern YYSTYPE yylval;
 
-
-int yyparse (void);
-
-
-#endif /* !YY_YY_Y_TAB_H_INCLUDED  */

@@ -127,6 +127,8 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_PUSH_ARRAY_INT:
+            case SVM_POP_ARRAY_INT:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
@@ -438,6 +440,30 @@ static void svm_run(SVM_VirtualMachine* svm) {
     uint8_t op = 0;
     while(running) {
         switch (op = fetch(svm)) {
+            case SVM_PUSH_ARRAY_INT: {
+                uint16_t base = fetch2(svm);
+                uint16_t size = fetch2(svm);
+                int idx = pop_i(svm);
+                if (idx < 0 || idx >= size) {
+                    fprintf(stderr, "array index out of range: %d (size %d)\n", idx, size);
+                    exit(1);
+                }
+                push_i(svm, read_global_i(svm, base + idx));
+                svm->stack_value_type[svm->sp - 1] = svm->global_variable_types[base + idx];
+                break;
+            }
+            case SVM_POP_ARRAY_INT: {
+                uint16_t base = fetch2(svm);
+                uint16_t size = fetch2(svm);
+                int idx = pop_i(svm);
+                int iv = pop_i(svm);
+                if (idx < 0 || idx >= size) {
+                    fprintf(stderr, "array index out of range: %d (size %d)\n", idx, size);
+                    exit(1);
+                }
+                write_global_i(svm, base + idx, iv);
+                break;
+            }
             case SVM_PUSH_INT: { // push from constant pool
                 uint16_t s_idx = fetch2(svm);
                 int v = read_static_int(svm, s_idx);

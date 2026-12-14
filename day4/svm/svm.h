@@ -53,7 +53,9 @@ typedef enum {
     SVM_RETURN,
     SVM_JUMP,
     SVM_JUMP_IF_TRUE,
-    SVM_JUMP_IF_FALSE
+    SVM_JUMP_IF_FALSE,
+    SVM_PUSH_ARRAY_INT,
+    SVM_POP_ARRAY_INT
 } SVM_Opcode;
 
 typedef enum {

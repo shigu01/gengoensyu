@@ -652,6 +652,23 @@ static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
     }
 }
 
+static void enter_indexexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    expr->u.index_expression.saved_state = cg->v_state;
+    cg->v_state = VISIT_NORMAL;
+}
+
+static void leave_indexexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    Declaration* decl = expr->u.index_expression.array->u.identifier.u.declaration;
+    cg->v_state = expr->u.index_expression.saved_state;
+    if (cg->v_state == VISIT_NOMAL_ASSIGN) {
+        gen_byte_code(cg, SVM_POP_ARRAY_INT, decl->index, decl->type->array_size);
+    } else {
+        gen_byte_code(cg, SVM_PUSH_ARRAY_INT, decl->index, decl->type->array_size);
+    }
+}
+
 
 CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exec) {
     visit_expr* enter_expr_list;
@@ -723,6 +740,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_expr_list[ASSIGN_EXPRESSION]        = enter_assignexpr;
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
+    enter_expr_list[INDEX_EXPRESSION]         = enter_indexexpr;
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
@@ -767,6 +785,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     leave_expr_list[ASSIGN_EXPRESSION]        = leave_assignexpr;
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
+    leave_expr_list[INDEX_EXPRESSION]         = leave_indexexpr;
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;

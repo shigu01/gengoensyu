@@ -23,6 +23,8 @@ int yylex();
 %token RP
 %token LC
 %token RC
+%token LB
+%token RB
 %token COMMA
 %token LOGICAL_AND
 %token LOGICAL_OR
@@ -161,6 +163,10 @@ declaration_statement
         {
             $$ = cs_create_declaration_statement($1, $2, $4);
         }
+        | type_specifier LB INT_LITERAL RB IDENTIFIER SEMICOLON
+        {
+            $$ = cs_create_array_declaration_statement($1, $3, $5);
+        }
         ;
 
 
@@ -285,6 +291,7 @@ postfix_expression
         | postfix_expression LP expression RP { $$ = cs_create_function_call_expression($1, $3); }
         | postfix_expression INCREMENT { $$ = cs_create_inc_dec_expression($1, INCREMENT_EXPRESSION);}
         | postfix_expression DECREMENT { $$ = cs_create_inc_dec_expression($1, DECREMENT_EXPRESSION);}
+        | postfix_expression LB expression RB { $$ = cs_create_index_expression($1, $3); }
         ;
 
 primary_expression

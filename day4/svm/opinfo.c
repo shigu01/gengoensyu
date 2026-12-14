@@ -57,4 +57,6 @@ OpcodeInfo svm_opcode_info[] = {
     {"jump", "i", 0},
     {"jump_if_true", "i", -1},
     {"jump_if_false", "i", -1},
+    {"push_array_int", "ii", 0},
+    {"pop_array_int", "ii", -2},
 };

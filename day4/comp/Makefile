@@ -36,7 +36,9 @@ idr.c: reserved_word.key
 y.tab.c: $(YACC)
 	bison --yacc -dv $^
 
-%.o: %.c
+y.tab.h: y.tab.c
+
+%.o: %.c csua.h visitor.h ../svm/svm.h ../memory/MEM.h y.tab.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:

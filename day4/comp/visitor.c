@@ -375,6 +375,18 @@ static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
     fprintf(stderr, "leave ifstmt\n");
 }
 
+static void enter_indexexpr(Expression* expr, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter indexexpr : %s[]\n", expr->u.index_expression.array->u.identifier.name);
+    increment();
+}
+
+static void leave_indexexpr(Expression* expr, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave indexexpr(type:%s)\n", get_type_name(get_type(expr)));
+}
+
 
 Visitor* create_treeview_visitor() {
     visit_expr* enter_expr_list;
@@ -414,6 +426,7 @@ Visitor* create_treeview_visitor() {
     enter_expr_list[ASSIGN_EXPRESSION]        = enter_assignexpr;
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
+    enter_expr_list[INDEX_EXPRESSION]         = enter_indexexpr;
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
@@ -447,6 +460,7 @@ Visitor* create_treeview_visitor() {
     leave_expr_list[ASSIGN_EXPRESSION]        = leave_assignexpr;
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
+    leave_expr_list[INDEX_EXPRESSION]         = leave_indexexpr;
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;

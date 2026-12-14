@@ -179,9 +179,9 @@ int yylex()
     memset(yytext_buffer, 0, sizeof(yytext_buffer));
     yytext_len = 0;
     State s = STATE_INITIAL;
-    
+
     while(i <= input_len)
-    {    
+    {
         if(s == STATE_INITIAL)
         {
             if(input[i] == '0')
@@ -194,7 +194,7 @@ int yylex()
                 s = STATE_NUM;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(strchr("+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            else if(strchr("+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
             {
                 s = STATE_OPERATION;
 
@@ -386,6 +386,16 @@ int yylex()
                     yytext_buffer[yytext_len++] = input[i];
                     kd = RC;
                 }
+                else if(input[i] == '[')
+                {
+                    yytext_buffer[yytext_len++] = input[i];
+                    kd = LB;
+                }
+                else if(input[i] == ']')
+                {
+                    yytext_buffer[yytext_len++] = input[i];
+                    kd = RB;
+                }
                 else if(input[i] == ',')
                 {
                     yytext_buffer[yytext_len++] = input[i];
@@ -449,7 +459,7 @@ int yylex()
         }
         else if(s == STATE_ZERO)
         {
-            if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
             {
                 s = STATE_END_INTNUM;
             }
@@ -474,7 +484,7 @@ int yylex()
                 s = STATE_DECIMAL;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
             {
                 s = STATE_END_INTNUM;
             }
@@ -489,7 +499,7 @@ int yylex()
             {
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
             {
                 s = STATE_END_DECIMAL;
             }
@@ -533,7 +543,7 @@ int yylex()
             {
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){},;:", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
             {
                 s = STATE_END_IDENTIFIER;
             }
@@ -542,7 +552,7 @@ int yylex()
                 s = STATE_ERROR;
             }
         }
-        
+
         if(s == STATE_END_INTNUM)
         {
             yytext_buffer[yytext_len] = '\0';

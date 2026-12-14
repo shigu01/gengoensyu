@@ -11,19 +11,28 @@
 
 static void copy_declaration(CS_Compiler* compiler, CS_Executable* exec) {
     DeclarationList* decl_list = compiler->decl_list;
-    int size;
-    for (size = 0; decl_list; decl_list = decl_list->next, ++size);
+    int size = 0;
+    for (; decl_list; decl_list = decl_list->next) {
+        int n = decl_list->decl->type->array_size;
+        size += (n > 0) ? n : 1;
+    }
     CS_Variable* variables = (CS_Variable*)MEM_malloc(sizeof(CS_Variable) * size);
-    decl_list = compiler->decl_list;
-    for (int i = 0; i < size; decl_list = decl_list->next, ++i) {
-        variables[i].name = MEM_strdup(decl_list->decl->name);
-        TypeSpecifier* type = MEM_malloc(sizeof(TypeSpecifier));
-        type->basic_type = decl_list->decl->type->basic_type;
-        variables[i].type = type;
+    int i = 0;
+    for (decl_list = compiler->decl_list; decl_list; decl_list = decl_list->next) {
+        int n = decl_list->decl->type->array_size;
+        if (n <= 0) n = 1;
+        for (int k = 0; k < n; ++k, ++i) {
+            variables[i].name = MEM_strdup(decl_list->decl->name);
+            TypeSpecifier* type = MEM_malloc(sizeof(TypeSpecifier));
+            type->basic_type = decl_list->decl->type->basic_type;
+            type->array_size = 0;
+            variables[i].type = type;
+        }
     }
     exec->global_variable = variables;
     exec->global_variable_count = size;
 }
+
 
 static CS_Executable* code_generate(CS_Compiler* compiler) {
     CS_Executable* exec = (CS_Executable*)MEM_malloc(sizeof(CS_Executable));
@@ -303,6 +312,8 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_PUSH_ARRAY_INT:
+            case SVM_POP_ARRAY_INT:
             case SVM_INVOKE: {
                 add_string(&dinfo, oinfo->opname);
                 break;

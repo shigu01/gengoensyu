@@ -40,6 +40,7 @@ typedef enum {
 
 struct TypeSpecifier_tag {
     CS_BasicType basic_type;
+    int          array_size;
 };
 
 typedef struct {
@@ -80,6 +81,7 @@ typedef enum {
     LOGICAL_OR_EXPRESSION,
     ASSIGN_EXPRESSION,
     CAST_EXPRESSION,
+    INDEX_EXPRESSION,
     EXPRESSION_KIND_PLUS_ONE
 } ExpressionKind;
 
@@ -120,6 +122,12 @@ typedef struct {
 } CastExpression;
 
 typedef struct {
+    Expression *array;
+    Expression *index;
+    int         saved_state;
+} IndexExpression;
+
+typedef struct {
     AssignmentOperator aope;
     Expression         *left;
     Expression         *right;
@@ -141,6 +149,7 @@ struct Expression_tag {
         BinaryExpression       binary_expression;
         AssignmentExpression   assignment_expression;
         CastExpression         cast_expression;
+        IndexExpression        index_expression;
     } u;
 };
 
@@ -261,6 +270,7 @@ Expression* cs_create_logical_not_expression(Expression* operand);
 Expression* cs_create_binary_expression(ExpressionKind kind, Expression* left, Expression* right);
 Expression* cs_create_assignment_expression(Expression* left, AssignmentOperator aope, Expression* operand);
 Expression* cs_create_cast_expression(CS_CastType ctype, Expression* operand);
+Expression* cs_create_index_expression(Expression* array, Expression* index);
 void delete_storage();
 ExpressionList* cs_chain_expression_list(ExpressionList* list, Expression* expr);
 char* cs_create_identifier(const char* str);
@@ -270,6 +280,7 @@ Statement* cs_create_declaration_statement(CS_BasicType type, char* name, Expres
 Statement* cs_create_block_statement(StatementList* stmt_list);
 Statement* cs_create_if_statement(Expression* condition, Statement* then_s, Statement* else_s);
 Statement* cs_create_while_statement(Expression* condition, Statement* body);
+Statement* cs_create_array_declaration_statement(CS_BasicType type, int size, char* name);
 StatementList* cs_create_statement_list(Statement* stmt);
 
 

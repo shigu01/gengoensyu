@@ -118,6 +118,10 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
             traverse_expr(expr->u.cast_expression.expr, visitor);
             break;
         }
+        case INDEX_EXPRESSION: {
+            traverse_expr(expr->u.index_expression.index, visitor);
+            break;
+        }
         case FUNCTION_CALL_EXPRESSION: {
             traverse_expr(expr->u.function_call_expression.argument, visitor);
             traverse_expr(expr->u.function_call_expression.function, visitor);

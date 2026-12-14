@@ -160,6 +160,7 @@ Statement* cs_create_expression_statement(Expression* expr) {
 TypeSpecifier* cs_create_type_specifier(CS_BasicType type) {
     TypeSpecifier* ts = (TypeSpecifier*)cs_malloc(sizeof(TypeSpecifier));
     ts->basic_type = type;
+    ts->array_size = 0;
 
     return ts;
 }
@@ -233,5 +234,20 @@ FunctionDeclarationList* cs_create_function_declaration_list(FunctionDeclaration
     list->next = NULL;
     list->func = func;
     return list;
+}
+
+Expression* cs_create_index_expression(Expression* array, Expression* index) {
+    Expression* expr = cs_create_expression(INDEX_EXPRESSION);
+    expr->u.index_expression.array = array;
+    expr->u.index_expression.index = index;
+    expr->u.index_expression.saved_state = 0;
+    return expr;
+}
+
+Statement* cs_create_array_declaration_statement(CS_BasicType type, int size, char* name) {
+    Statement* stmt = cs_create_statement(DECLARATION_STATEMENT);
+    stmt->u.declaration_s = cs_create_declaration(type, name, NULL);
+    stmt->u.declaration_s->type->array_size = size;
+    return stmt;
 }
 
