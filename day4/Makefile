@@ -2,9 +2,9 @@
 MAKE = /usr/bin/make
 
 all:
-	$(MAKE) -C comp/
 	$(MAKE) -C memory/
 	$(MAKE) -C svm/
+	$(MAKE) -C comp/
 
 clean:
 	$(MAKE) clean -C comp/

@@ -51,7 +51,7 @@ struct CodegenVisitor_tag {
     CS_Executable *exec;
 
     VisitState     v_state;
-    uint16_t       assign_depth;
+    Expression    *discard_assignment;
 
     uint32_t       logical_jump_stack[128];
     uint32_t       logical_depth;

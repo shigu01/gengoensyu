@@ -60,6 +60,10 @@ static uint32_t gen_jump(CodegenVisitor* visitor, SVM_Opcode op) {
 }
 
 static void set_jump_address(CodegenVisitor* visitor, uint32_t operand_pos, uint32_t address) {
+    if (address > UINT16_MAX) {
+        fprintf(stderr, "Jump address exceeds 16 bits\n");
+        exit(1);
+    }
     visitor->code[operand_pos]     = (address >> 8) & 0xff;
     visitor->code[operand_pos + 1] = address        & 0xff;
 }
@@ -265,26 +269,6 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
             } else {
                 fprintf(stderr, "%d: cannot assign value to function\n", expr->line_number);
                 exit(1);
-            }
-
-            if (c_visitor->assign_depth > 1) { // nested assign
-                switch(expr->type->basic_type) {
-                    case CS_BOOLEAN_TYPE:
-                    case CS_INT_TYPE: {
-                        gen_byte_code(c_visitor, SVM_PUSH_STATIC_INT,
-                                expr->u.identifier.u.declaration->index);
-                        break;
-                    }
-                    case CS_DOUBLE_TYPE: {
-                        gen_byte_code(c_visitor, SVM_PUSH_STATIC_DOUBLE,
-                                expr->u.identifier.u.declaration->index);
-                        break;
-                    }
-                    default: {
-                        fprintf(stderr, "%d: unknown type in leave_identexpr codegenvisitor\n", expr->line_number);
-                        exit(1);
-                    }
-                }
             }
 
             break;
@@ -568,18 +552,19 @@ static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
 }
 
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "enter assignexpr : %d \n", expr->u.assignment_expression.aope);
-    ((CodegenVisitor*)visitor)->assign_depth++;
-}
-static void leave_assignexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave assignexpr\n");
-    --((CodegenVisitor*)visitor)->assign_depth;
-//    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void notify_assignexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "NOTIFY assignexpr : %d \n", expr->u.assignment_expression.aope);
+    // mycalc.y already expands compound assignments into binary expressions.
     ((CodegenVisitor*)visitor)->v_state = VISIT_NOMAL_ASSIGN;
+}
+
+static void leave_assignexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    cg->v_state = VISIT_NORMAL;
+    if (expr != cg->discard_assignment) {
+        traverse_expr(expr->u.assignment_expression.left, visitor);
+    }
 }
 
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {
@@ -592,32 +577,15 @@ static void leave_funccallexpr(Expression* expr, Visitor* visitor) {
 
 /* For statement */
 static void enter_exprstmt(Statement* stmt, Visitor* visitor) {
-//    fprintf(stderr, "enter exprstmt :\n");
-
+    ((CodegenVisitor*)visitor)->discard_assignment = stmt->u.expression_s;
 }
+
 static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
-//    fprintf(stderr, "leave exprstmt\n");
-
-    CodegenVisitor* c_visitor = (CodegenVisitor*)visitor;
-    switch (c_visitor->v_state) {
-        case VISIT_NORMAL: {
-            gen_byte_code(c_visitor, SVM_POP);
-            break;
-        }
-        case VISIT_NOMAL_ASSIGN: {
-            c_visitor->v_state = VISIT_NORMAL;
-            c_visitor->assign_depth = 0;
-            break;
-        }
-        default: {
-            fprintf(stderr, "no such visit state in leave_exprstmt\n");
-            break;
-        }
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    if (stmt->u.expression_s->kind != ASSIGN_EXPRESSION) {
+        gen_byte_code(cg, SVM_POP);
     }
-
-//    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
-
-
+    cg->discard_assignment = NULL;
 }
 
 static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
@@ -634,7 +602,29 @@ static void enter_declstmt(Statement* stmt, Visitor* visitor) {
 }
 
 static void leave_declstmt(Statement* stmt, Visitor* visitor) {
-//    fprintf(stderr, "leave declstmt\n");
+    Declaration* decl = stmt->u.declaration_s;
+    if (decl->initializer) {
+        SVM_Opcode store = decl->type->basic_type == CS_DOUBLE_TYPE
+            ? SVM_POP_STATIC_DOUBLE : SVM_POP_STATIC_INT;
+        gen_byte_code((CodegenVisitor*)visitor, store, decl->index);
+    }
+}
+
+
+static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
+    stmt->u.while_s.condition_pos = ((CodegenVisitor*)visitor)->pos;
+}
+
+static void notify_whilestmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    stmt->u.while_s.false_jump_pos = gen_jump(cg, SVM_JUMP_IF_FALSE);
+}
+
+static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    // Re-evaluate the condition after the body. A false condition skips both.
+    gen_byte_code(cg, SVM_JUMP, (int)stmt->u.while_s.condition_pos);
+    set_jump_address(cg, stmt->u.while_s.false_jump_pos, cg->pos);
 }
 
 static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
@@ -686,7 +676,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     visitor->pos = 0;
     visitor->code = NULL;
     visitor->v_state = VISIT_NORMAL;
-    visitor->assign_depth = 0;
+    visitor->discard_assignment = NULL;
     visitor->logical_depth = 0;
 
 
@@ -741,8 +731,11 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     notify_expr_list[ASSIGN_EXPRESSION]       = notify_assignexpr;
 
     enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
+    enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
     leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
+    leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
     notify_stmt_list[IF_STATEMENT]            = notify_ifstmt;
+    notify_stmt_list[WHILE_STATEMENT]         = notify_whilestmt;
     notify_else_stmt_list[IF_STATEMENT]       = notify_else_ifstmt;
 
     notify_expr_list[LOGICAL_AND_EXPRESSION]  = notify_landexpr;

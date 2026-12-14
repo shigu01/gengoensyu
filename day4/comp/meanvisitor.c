@@ -410,7 +410,7 @@ static void incdec_typecheck(Expression* expr, Visitor* visitor) {
     }
 
     if (idexpr->kind != IDENTIFIER_EXPRESSION || idexpr->u.identifier.is_function) {
-        sprintf(message, "%d: Operand of ++ or -- must be a variable", expr->line_number);
+        snprintf(message, sizeof(message), "%d: Operand of ++ or -- must be a variable", expr->line_number);
         add_check_log(message, visitor);
         return;
     }
@@ -587,6 +587,12 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
     }
 
     /* 通常の代入 */
+    if (left->kind != IDENTIFIER_EXPRESSION || (left->type && left->u.identifier.is_function)) {
+        char message[100];
+        snprintf(message, sizeof(message), "%d: assignment requires a variable", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
     expr->u.assignment_expression.right =
         assignment_type_check(left->type, right, visitor);
 
@@ -607,6 +613,19 @@ static void enter_exprstmt(Statement* stmt, Visitor* visitor) {
 }
 static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
 //    fprintf(stderr, "leave exprstmt\n");
+}
+
+static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
+}
+
+static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
+    Expression* condition = stmt->u.while_s.condition;
+    if (condition->type && !cs_is_boolean(condition->type)) {
+        char message[100];
+        snprintf(message, sizeof(message), "%d: while condition must be boolean (got %s)",
+                 condition->line_number, get_type_name(condition->type->basic_type));
+        add_check_log(message, visitor);
+    }
 }
 
 static void enter_blockstmt(Statement* stmt, Visitor* visitor) {
@@ -695,6 +714,7 @@ MeanVisitor* create_mean_visitor() {
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
     enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
+    enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -727,6 +747,7 @@ MeanVisitor* create_mean_visitor() {
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
     leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
+    leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
     ((Visitor*)visitor)->leave_expr_list = leave_expr_list;

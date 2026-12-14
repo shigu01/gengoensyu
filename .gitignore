@@ -1,4 +1,5 @@
-/day4/comp/tests
+/day4/comp/tests/*
+!/day4/comp/tests/while.cs
 # オブジェクトファイル
 *.o
 

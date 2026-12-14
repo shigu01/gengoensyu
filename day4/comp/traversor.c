@@ -51,6 +51,14 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
             }
             break;
         }
+        case WHILE_STATEMENT: {
+            traverse_expr(stmt->u.while_s.condition, visitor);
+            if (visitor->notify_stmt_list && visitor->notify_stmt_list[WHILE_STATEMENT]) {
+                visitor->notify_stmt_list[WHILE_STATEMENT](stmt, visitor);
+            }
+            traverse_stmt(stmt->u.while_s.body, visitor);
+            break;
+        }
         case IF_STATEMENT: {
             IfStatement* ifs = stmt->u.if_s;
             traverse_expr(ifs->condition, visitor);
