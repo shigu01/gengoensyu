@@ -101,7 +101,26 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
             break;
         }
         case LOGICAL_AND_EXPRESSION:
-        case LOGICAL_OR_EXPRESSION:
+        case LOGICAL_OR_EXPRESSION: {
+            //左辺
+            if (expr->u.binary_expression.left) {
+                traverse_expr(expr->u.binary_expression.left, visitor);
+            }
+
+            //通知処理
+            if (visitor->notify_expr_list &&
+                visitor->notify_expr_list[expr->kind]) {
+
+                visitor->notify_expr_list[expr->kind](expr, visitor);
+            }
+
+            //右辺
+            if (expr->u.binary_expression.right) {
+                traverse_expr(expr->u.binary_expression.right, visitor);
+            }
+
+            break;
+        }
         case LT_EXPRESSION:
         case LE_EXPRESSION:
         case GT_EXPRESSION:

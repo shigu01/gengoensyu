@@ -52,17 +52,6 @@ static void gen_byte_code(CodegenVisitor* visitor, SVM_Opcode op, ...) {
     printf("\n");
     */
     va_end(ap);
-
-
-
-
-
-
-
-
-
-
-
 }
 
 static uint32_t gen_jump(CodegenVisitor* visitor, SVM_Opcode op) {
@@ -80,6 +69,88 @@ static int add_constant(CS_Executable* exec, CS_ConstantPool* cpp) {
             sizeof(CS_ConstantPool) * (exec->constant_pool_count+1));
     exec->constant_pool[exec->constant_pool_count] = *cpp;
     return exec->constant_pool_count++;
+}
+
+
+static void gen_boolean_constant(CodegenVisitor* visitor, int value) {
+    CS_ConstantPool cp;
+
+    cp.type = CS_CONSTANT_BOOLEAN;
+    cp.u.c_int = value ? 1 : 0;
+
+    int idx = add_constant(visitor->exec, &cp);
+
+    gen_byte_code(visitor, SVM_PUSH_INT, idx);
+}
+
+static void enter_logical_expr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth >= 128) {
+        fprintf(stderr, "Logical expression nesting is too deep\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth++] = 0;
+}
+
+static void notify_landexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical AND state\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth - 1] =
+        gen_jump(cg, SVM_JUMP_IF_FALSE);
+}
+
+static void notify_lorexpr(Expression* expr, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical OR state\n");
+        exit(1);
+    }
+
+    cg->logical_jump_stack[cg->logical_depth - 1] =
+        gen_jump(cg, SVM_JUMP_IF_TRUE);
+}
+
+static void leave_logical_expr(
+        Expression* expr,
+        Visitor* visitor,
+        int short_value) {
+
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    if (cg->logical_depth == 0) {
+        fprintf(stderr, "Invalid logical expression state\n");
+        exit(1);
+    }
+
+    uint32_t conditional_jump =
+        cg->logical_jump_stack[cg->logical_depth - 1];
+
+    if (conditional_jump == 0) {
+        fprintf(stderr, "Logical jump was not generated\n");
+        exit(1);
+    }
+
+    // 最後まで飛ばすジャンプ
+    uint32_t end_jump = gen_jump(cg, SVM_JUMP);
+
+    // 条件が成立しなかった場合のジャンプ先
+    set_jump_address(cg, conditional_jump, cg->pos);
+
+    // 短絡評価時の結果（false または true）を積む
+    gen_boolean_constant(cg, short_value);
+
+    // 最終的なジャンプ先
+    set_jump_address(cg, end_jump, cg->pos);
+
+    cg->logical_depth--;
 }
 
 
@@ -218,6 +289,9 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
 
             break;
         }
+        case VISIT_INCDEC: {
+            break;
+        }
         default: {
             fprintf(stderr, "no such v_state error\n");
             exit(1);
@@ -319,6 +393,18 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
+    switch (expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MOD_INT);
+            break;
+        }
+        default: {
+            fprintf(stderr,
+                    "%d: unknown type in leave_modexpr codegenvisitor\n",
+                    expr->line_number);
+            exit(1);
+        }
+    }
 }
 
 
@@ -400,30 +486,54 @@ static void leave_neexpr(Expression* expr, Visitor* visitor) {
 
 static void enter_landexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter landexpr : && \n");
+    enter_logical_expr(expr, visitor);
 }
 static void leave_landexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave landexpr\n");
+    leave_logical_expr(expr, visitor, 0);
 }
 
 static void enter_lorexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter lorexpr : || \n");
+    enter_logical_expr(expr, visitor);
 }
 static void leave_lorexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave lorexpr\n");
+    leave_logical_expr(expr, visitor, 1);
 }
 
 static void enter_incexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter incexpr : ++ \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
 }
 static void leave_incexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave incexpr\n");
+    Expression* operand = expr->u.inc_dec;
+
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_INCREMENT,
+        operand->u.identifier.u.declaration->index
+    );
+
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void enter_decexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter decexpr : -- \n");
+    ((CodegenVisitor*)visitor)->v_state = VISIT_INCDEC;
 }
 static void leave_decexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave decexpr\n");
+    Expression* operand = expr->u.inc_dec;
+
+    gen_byte_code(
+        (CodegenVisitor*)visitor,
+        SVM_DECREMENT,
+        operand->u.identifier.u.declaration->index
+    );
+
+    ((CodegenVisitor*)visitor)->v_state = VISIT_NORMAL;
 }
 
 static void enter_minusexpr(Expression* expr, Visitor* visitor) {
@@ -431,6 +541,16 @@ static void enter_minusexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_minusexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave minusexpr\n");
+    switch(expr->type->basic_type) {
+        case CS_INT_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MINUS_INT);
+            break;
+        }
+        default: {
+            fprintf(stderr, "%d: unsupported type in leave_minusexpr codegenvisitor\n", expr->line_number);
+            exit(1);
+        }
+    }
 }
 
 static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
@@ -438,6 +558,13 @@ static void enter_lognotexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_lognotexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave lognotexpr\n");
+    if (expr->type->basic_type == CS_BOOLEAN_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LOGICAL_NOT);
+    } else {
+        fprintf(stderr, "%d: unsupported type in logical not expression\n",
+                expr->line_number);
+        exit(1);
+    }
 }
 
 static void enter_assignexpr(Expression* expr, Visitor* visitor) {
@@ -533,6 +660,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     visitor->code = NULL;
     visitor->v_state = VISIT_NORMAL;
     visitor->assign_depth = 0;
+    visitor->logical_depth = 0;
 
 
     enter_expr_list = (visit_expr*)MEM_malloc(sizeof(visit_expr) * EXPRESSION_KIND_PLUS_ONE);
@@ -579,7 +707,8 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
 
     notify_expr_list[ASSIGN_EXPRESSION]       = notify_assignexpr;
-
+    notify_expr_list[LOGICAL_AND_EXPRESSION]  = notify_landexpr;
+    notify_expr_list[LOGICAL_OR_EXPRESSION]   = notify_lorexpr;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
