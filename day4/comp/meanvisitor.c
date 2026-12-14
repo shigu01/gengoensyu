@@ -1,11 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "visitor.h"
 #include "../memory/MEM.h"
-
 
 
 #define cs_is_type(type, cs_type) \
@@ -221,7 +219,27 @@ static void enter_modexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_modexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave modexpr\n");
-    cast_arithmetic_binary_expr(expr, visitor);
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+
+    if (check_nulltype_binary_expr(expr, visitor)) {
+        return;
+    }
+
+    if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+        char message[120];
+
+        sprintf(message,
+                "%d: modulo operator requires int operands (left:%s, right:%s)",
+                expr->line_number,
+                get_type_name(left->type->basic_type),
+                get_type_name(right->type->basic_type));
+
+        add_check_log(message, visitor);
+        return;
+    }
+
+    expr->type = cs_create_type_specifier(CS_INT_TYPE);
 }
 
 static void compare_type_check(Expression* expr, Visitor* visitor) {
@@ -391,6 +409,12 @@ static void incdec_typecheck(Expression* expr, Visitor* visitor) {
         return;
     }
 
+    if (idexpr->kind != IDENTIFIER_EXPRESSION || idexpr->u.identifier.is_function) {
+        sprintf(message, "%d: Operand of ++ or -- must be a variable", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
+
     if (idexpr->type->basic_type != CS_INT_TYPE) {
         sprintf(message, "%d: Operand is not INT type (%s)",
                 expr->line_number,
@@ -516,10 +540,57 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave assignexpr\n");
     Expression* left  = expr->u.assignment_expression.left;
     Expression* right = expr->u.assignment_expression.right;
-    expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
+
+    AssignmentOperator op = expr->u.assignment_expression.aope;
+
+    /* 複合代入の場合 */
+    if (op != ASSIGN) {
+
+        /* 左辺が変数であることを確認 */
+        if (left->kind != IDENTIFIER_EXPRESSION) {
+            char message[160];
+            sprintf(message,
+                    "%d: left side of compound assignment must be a variable",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        if (left->type == NULL || right->type == NULL) {
+            return;
+        }
+
+        /* 関数への代入を禁止 */
+        if (left->u.identifier.is_function) {
+            char message[160];
+            sprintf(message,
+                    "%d: cannot use compound assignment on a function",
+                    expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+
+        /* int型同士の演算に限定 */
+        if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+            char message[160];
+            sprintf(message,
+                    "%d: compound assignment requires int operands (left:%s, right:%s)",
+                    expr->line_number,
+                    get_type_name(left->type->basic_type),
+                    get_type_name(right->type->basic_type));
+            add_check_log(message, visitor);
+            return;
+        }
+
+        expr->type = left->type;
+        return;
+    }
+
+    /* 通常の代入 */
+    expr->u.assignment_expression.right =
+        assignment_type_check(left->type, right, visitor);
+
     expr->type = left->type;
-
-
 }
 
 static void enter_funccallexpr(Expression* expr, Visitor* visitor) {

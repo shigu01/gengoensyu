@@ -42,6 +42,7 @@ struct MeanVisitor_tag {
 typedef enum {
     VISIT_NORMAL,
     VISIT_NOMAL_ASSIGN,
+    VISIT_INCDEC
 } VisitState;
 
 struct CodegenVisitor_tag {
@@ -52,6 +53,9 @@ struct CodegenVisitor_tag {
     VisitState     v_state;
     uint16_t       assign_depth;
 
+    uint32_t       logical_jump_stack[128];
+    uint32_t       logical_depth;
+    
     uint32_t       CODE_ALLOC_SIZE;
     uint32_t       current_code_size;
     uint32_t       pos;
