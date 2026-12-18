@@ -575,21 +575,55 @@ static void svm_run(SVM_VirtualMachine* svm) {
             case SVM_INCREMENT: {
                 uint16_t index = fetch2(svm);
 
-                int old_value = read_global_i(svm, index);
+                switch (svm->global_variable_types[index]) {
+                    case SVM_INT: {
+                        int old_value = read_global_i(svm, index);
 
-                write_global_i(svm, index, old_value + 1);
+                        write_global_i(svm, index, old_value + 1);
 
-                push_i(svm, old_value);
+                        push_i(svm, old_value);
+                        break;
+                    }
+                    case SVM_DOUBLE: {
+                        double old_value = read_global_d(svm, index);
+
+                        write_global_d(svm, index, old_value + 1.0);
+
+                        push_d(svm, old_value);
+                        break;
+                    }
+                    default: {
+                        fprintf(stderr, "Invalid type in increment\n");
+                        exit(1);
+                    }
+                }
                 break;
             }
             case SVM_DECREMENT: {
                 uint16_t index = fetch2(svm);
 
-                int old_value = read_global_i(svm, index);
+                switch (svm->global_variable_types[index]) {
+                    case SVM_INT: {
+                        int old_value = read_global_i(svm, index);
 
-                write_global_i(svm, index, old_value - 1);
+                        write_global_i(svm, index, old_value - 1);
 
-                push_i(svm, old_value);
+                        push_i(svm, old_value);
+                        break;
+                    }
+                    case SVM_DOUBLE: {
+                        double old_value = read_global_d(svm, index);
+
+                        write_global_d(svm, index, old_value - 1.0);
+
+                        push_d(svm, old_value);
+                        break;
+                    }
+                    default: {
+                        fprintf(stderr, "Invalid type in decrement\n");
+                        exit(1);
+                    }
+                }
                 break;
             }
             case SVM_GT_INT: {
