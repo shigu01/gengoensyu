@@ -308,6 +308,12 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_GT_DOUBLE:
+            case SVM_GE_DOUBLE:
+            case SVM_LT_DOUBLE:
+            case SVM_LE_DOUBLE:
+            case SVM_EQ_DOUBLE:
+            case SVM_NE_DOUBLE:
             case SVM_CAST_INT_TO_DOUBLE:
             case SVM_CAST_DOUBLE_TO_INT:
             case SVM_INVOKE: {

@@ -132,6 +132,12 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_GT_DOUBLE:
+            case SVM_GE_DOUBLE:
+            case SVM_LT_DOUBLE:
+            case SVM_LE_DOUBLE:
+            case SVM_EQ_DOUBLE:
+            case SVM_NE_DOUBLE:
             case SVM_CAST_INT_TO_DOUBLE:
             case SVM_CAST_DOUBLE_TO_INT:
             case SVM_INVOKE: {
@@ -664,6 +670,54 @@ static void svm_run(SVM_VirtualMachine* svm) {
             case SVM_NE_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
+                push_i(svm, left != right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_GT_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left > right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_GE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left >= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_LT_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left < right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_LE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left <= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_EQ_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left == right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_NE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
                 push_i(svm, left != right);
                 svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
