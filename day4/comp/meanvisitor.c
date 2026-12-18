@@ -568,17 +568,21 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
             return;
         }
 
-        /* int型同士の演算に限定 */
-        if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+        if ((!cs_is_int(left->type) && !cs_is_double(left->type)) ||
+            (!cs_is_int(right->type) && !cs_is_double(right->type))) {
+
             char message[160];
             sprintf(message,
-                    "%d: compound assignment requires int operands (left:%s, right:%s)",
+                    "%d: compound assignment requires numeric operands (left:%s, right:%s)",
                     expr->line_number,
                     get_type_name(left->type->basic_type),
                     get_type_name(right->type->basic_type));
+
             add_check_log(message, visitor);
             return;
         }
+
+        expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
 
         expr->type = left->type;
         return;
