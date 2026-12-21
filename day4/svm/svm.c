@@ -735,7 +735,7 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 double left = pop_d(svm);
                 push_d(svm, left * right);
                 break;
-            }           
+            }
             case SVM_DIV_DOUBLE: {
                 double right = pop_d(svm);
                 double left = pop_d(svm);
@@ -958,16 +958,6 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 if (!pop_i(svm)) {
                     svm->pc = address;
                 }
-                break;
-            }
-            case SVM_CAST_INT_TO_DOUBLE: {
-                int value = pop_i(svm);
-                push_d(svm, (double)value);
-                break;
-            }
-            case SVM_CAST_DOUBLE_TO_INT: {
-                double value = pop_d(svm);
-                push_i(svm, (int)value);
                 break;
             }
             default: {

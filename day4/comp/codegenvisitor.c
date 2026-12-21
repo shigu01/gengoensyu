@@ -162,8 +162,8 @@ static void enter_castexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter castexpr : %d\n", expr->u.cast_expression.ctype);
 }
 static void leave_castexpr(Expression* expr, Visitor* visitor) {
-  
-  
+
+
     CodegenVisitor* cg = (CodegenVisitor*)visitor;
 
     switch (expr->u.cast_expression.ctype) {
@@ -180,14 +180,14 @@ static void leave_castexpr(Expression* expr, Visitor* visitor) {
             break;
         }
         case CS_DOUBLE_TO_STRING: {
-            gen_byte_code((cg, SVM_CAST_DOUBLE_TO_STRING);
+            gen_byte_code(cg, SVM_CAST_DOUBLE_TO_STRING);
             break;
         }
         case CS_BOOLEAN_TO_STRING: {
             gen_byte_code(cg, SVM_CAST_BOOLEAN_TO_STRING);
             break;
         }
-        default {
+        default: {
             fprintf(stderr, "Unknown cast type\n");
             exit(1);
         }
