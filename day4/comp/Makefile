@@ -36,6 +36,8 @@ idr.c: reserved_word.key
 y.tab.c: $(YACC)
 	bison --yacc -dv $^
 
+$(OBJS) codegenvisitor.o codegentest.o: csua.h visitor.h
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 

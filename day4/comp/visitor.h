@@ -29,6 +29,7 @@ struct Visitor_tag {
 
     visit_stmt* notify_stmt_list;
     visit_stmt* notify_else_stmt_list;
+    Statement* current_loop;
 };
 
 struct MeanVisitor_tag {
