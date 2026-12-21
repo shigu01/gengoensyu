@@ -1,3 +1,7 @@
+# 拡張候補
+
+進捗管理表: https://docs.google.com/spreadsheets/d/16TuzMP_i7_rrByWhgsDEdr-o1CVqhYUJdzUgVNm5Ea8/edit?gid=0#gid=0
+
 1. 制御の書き方
    - 無限ループ loop { } ★1
    - do-while ★2
