@@ -702,8 +702,25 @@ static void leave_declstmt(Statement* stmt, Visitor* visitor) {
 }
 
 
+static void enter_loop_control(Statement* stmt, Visitor* visitor) {
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+    Statement* loop = visitor->current_loop;
+    if (stmt->type == CONTINUE_STATEMENT) {
+        gen_byte_code(cg, SVM_JUMP, (int)loop->u.while_s.condition_pos);
+    } else {
+        // ループの終了位置はまだ未確定なので、break の位置を記録する。
+        stmt->u.break_s.jump_pos = gen_jump(cg, SVM_JUMP);
+        stmt->u.break_s.next = loop->u.while_s.breaks;
+        loop->u.while_s.breaks = stmt;
+    }
+}
+
+static void leave_loop_control(Statement* stmt, Visitor* visitor) {
+}
+
 static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
     stmt->u.while_s.condition_pos = ((CodegenVisitor*)visitor)->pos;
+    stmt->u.while_s.breaks = NULL;
 }
 
 static void notify_whilestmt(Statement* stmt, Visitor* visitor) {
@@ -716,6 +733,9 @@ static void leave_whilestmt(Statement* stmt, Visitor* visitor) {
     // Re-evaluate the condition after the body. A false condition skips both.
     gen_byte_code(cg, SVM_JUMP, (int)stmt->u.while_s.condition_pos);
     set_jump_address(cg, stmt->u.while_s.false_jump_pos, cg->pos);
+    for (Statement* p = stmt->u.while_s.breaks; p; p = p->u.break_s.next) {
+        set_jump_address(cg, p->u.break_s.jump_pos, cg->pos);
+    }
 }
 
 static void enter_ifstmt(Statement* stmt, Visitor* visitor) {
@@ -868,8 +888,12 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
     enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
+    enter_stmt_list[BREAK_STATEMENT]          = enter_loop_control;
+    enter_stmt_list[CONTINUE_STATEMENT]       = enter_loop_control;
     leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
     leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
+    leave_stmt_list[BREAK_STATEMENT]          = leave_loop_control;
+    leave_stmt_list[CONTINUE_STATEMENT]       = leave_loop_control;
     notify_stmt_list[IF_STATEMENT]            = notify_ifstmt;
     notify_stmt_list[WHILE_STATEMENT]         = notify_whilestmt;
     notify_else_stmt_list[IF_STATEMENT]       = notify_else_ifstmt;
@@ -914,6 +938,7 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
     ((Visitor*)visitor)->leave_expr_list = leave_expr_list;
+    ((Visitor*)visitor)->current_loop = NULL;
     ((Visitor*)visitor)->enter_stmt_list = enter_stmt_list;
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
 

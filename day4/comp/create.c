@@ -200,6 +200,12 @@ Statement* cs_create_if_statement(Expression* condition, Statement* then_s, Stat
     return stmt;
 }
 
+Statement* cs_create_loop_control_statement(StatementType type) {
+    Statement* stmt = cs_create_statement(type);
+    stmt->line_number = *linenum;
+    return stmt;
+}
+
 Statement* cs_create_while_statement(Expression* condition, Statement* body) {
     Statement* stmt = cs_create_statement(WHILE_STATEMENT);
     stmt->line_number = condition->line_number;

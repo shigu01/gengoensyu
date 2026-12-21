@@ -134,6 +134,8 @@ statement
         | block_statement
         | if_statement
         | WHILE LP expression RP statement { $$ = cs_create_while_statement($3, $5); }
+        | BREAK SEMICOLON    { $$ = cs_create_loop_control_statement(BREAK_STATEMENT); }
+        | CONTINUE SEMICOLON { $$ = cs_create_loop_control_statement(CONTINUE_STATEMENT); }
 	;
 
 block_statement

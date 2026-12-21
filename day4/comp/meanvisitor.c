@@ -692,6 +692,18 @@ static void leave_exprstmt(Statement* stmt, Visitor* visitor) {
 //    fprintf(stderr, "leave exprstmt\n");
 }
 
+static void enter_loop_control(Statement* stmt, Visitor* visitor) {
+    if (!visitor->current_loop) {
+        const char* keyword = stmt->type == BREAK_STATEMENT ? "break" : "continue";
+        char message[100];
+        snprintf(message, sizeof(message), "%d: %s outside loop", stmt->line_number, keyword);
+        add_check_log(message, visitor);
+    }
+}
+
+static void leave_loop_control(Statement* stmt, Visitor* visitor) {
+}
+
 static void enter_whilestmt(Statement* stmt, Visitor* visitor) {
 }
 
@@ -890,6 +902,8 @@ MeanVisitor* create_mean_visitor() {
     enter_stmt_list[BLOCK_STATEMENT]          = enter_blockstmt;
     enter_stmt_list[IF_STATEMENT]             = enter_ifstmt;
     enter_stmt_list[WHILE_STATEMENT]          = enter_whilestmt;
+    enter_stmt_list[BREAK_STATEMENT]          = enter_loop_control;
+    enter_stmt_list[CONTINUE_STATEMENT]       = enter_loop_control;
 
 
     leave_expr_list[BOOLEAN_EXPRESSION]       = leave_boolexpr;
@@ -926,9 +940,12 @@ MeanVisitor* create_mean_visitor() {
     leave_stmt_list[BLOCK_STATEMENT]          = leave_blockstmt;
     leave_stmt_list[IF_STATEMENT]             = leave_ifstmt;
     leave_stmt_list[WHILE_STATEMENT]          = leave_whilestmt;
+    leave_stmt_list[BREAK_STATEMENT]          = leave_loop_control;
+    leave_stmt_list[CONTINUE_STATEMENT]       = leave_loop_control;
 
     ((Visitor*)visitor)->enter_expr_list = enter_expr_list;
     ((Visitor*)visitor)->leave_expr_list = leave_expr_list;
+    ((Visitor*)visitor)->current_loop = NULL;
     ((Visitor*)visitor)->enter_stmt_list = enter_stmt_list;
     ((Visitor*)visitor)->leave_stmt_list = leave_stmt_list;
     ((Visitor*)visitor)->notify_expr_list = NULL;

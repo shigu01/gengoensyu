@@ -1,5 +1,6 @@
 /day4/comp/tests/*
 !/day4/comp/tests/while.cs
+!/day4/comp/tests/break_continue.cs
 # オブジェクトファイル
 *.o
 

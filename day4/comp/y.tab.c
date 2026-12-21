@@ -677,18 +677,18 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  46
+#define YYFINAL  50
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   238
+#define YYLAST   260
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  56
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  23
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  73
+#define YYNRULES  75
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  134
+#define YYNSTATES  138
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   310
@@ -744,13 +744,13 @@ static const yytype_int8 yytranslate[] =
 static const yytype_int16 yyrline[] =
 {
        0,    96,    96,    97,   100,   107,   117,   123,   133,   134,
-     135,   136,   140,   141,   145,   149,   156,   157,   161,   165,
-     169,   173,   177,   184,   185,   191,   192,   193,   194,   198,
-     208,   209,   256,   257,   258,   259,   260,   261,   265,   266,
-     269,   270,   274,   275,   276,   280,   281,   282,   283,   284,
-     288,   289,   290,   294,   295,   296,   297,   301,   302,   303,
-     307,   308,   309,   310,   311,   312,   313,   317,   318,   319,
-     320,   321,   322,   323
+     135,   136,   137,   138,   142,   143,   147,   151,   158,   159,
+     163,   167,   171,   175,   179,   186,   187,   193,   194,   195,
+     196,   200,   210,   211,   258,   259,   260,   261,   262,   263,
+     267,   268,   271,   272,   276,   277,   278,   282,   283,   284,
+     285,   286,   290,   291,   292,   296,   297,   298,   299,   303,
+     304,   305,   309,   310,   311,   312,   313,   314,   315,   319,
+     320,   321,   322,   323,   324,   325
 };
 #endif
 
@@ -792,7 +792,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-18)
+#define YYPACT_NINF (-40)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -806,20 +806,20 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-     184,   114,   131,   114,   114,   -18,   -18,   -18,   -18,    13,
-      18,   -18,   -18,   -18,   -18,   -18,   -18,    91,   -18,   -18,
-     -18,   -18,   -18,   -18,    30,   -17,   -18,    59,    14,    11,
-      -6,    62,    72,   -18,     2,   -18,    25,   -18,   -18,   153,
-      32,   -18,    12,   -18,   114,   114,   -18,   -18,    10,     7,
-     -18,   114,   114,   114,   114,   114,   114,   114,   114,   114,
-     114,   114,   114,   114,    38,   114,   -18,   -18,   -18,   -18,
-     -18,   -18,   -18,   -18,    33,   114,   -18,   -18,   -18,     5,
-      79,   100,    56,    97,   104,   114,   -18,    14,    11,    -6,
-      -6,    62,    62,    62,    62,    72,    72,   -18,   -18,   -18,
-     -18,   105,   102,   -18,   -18,   184,   184,    96,    73,    92,
-      93,   -18,   -18,    74,   -18,   111,    53,   -18,   -18,   184,
-     114,   115,   -18,   -18,    81,   -18,   114,   103,   114,    84,
-     -18,   -18,   112,   -18
+     188,   210,   135,   210,   210,   -40,   -40,   -40,   -40,    13,
+      34,   -17,    18,   -40,   -40,   -40,   -40,   -40,   -40,    95,
+     -40,   -40,   -40,   -40,   -40,   -40,     5,    31,   -40,    61,
+      81,    -3,     9,    51,    24,   -40,     2,   -40,    83,   -40,
+     -40,   157,     8,   -40,     7,   -40,   210,   210,   -40,   -40,
+     -40,   -40,    11,    63,   -40,   210,   210,   210,   210,   210,
+     210,   210,   210,   210,   210,   210,   210,   210,    77,   210,
+     -40,   -40,   -40,   -40,   -40,   -40,   -40,   -40,    53,   210,
+     -40,   -40,   -40,     3,    89,    90,    57,    91,    93,   210,
+     -40,    81,    -3,     9,     9,    51,    51,    51,    51,    24,
+      24,   -40,   -40,   -40,   -40,    98,    96,   -40,   -40,   188,
+     188,    88,    66,    85,    86,   -40,   -40,    67,   -40,   101,
+      58,   -40,   -40,   188,   210,   106,   -40,   -40,    68,   -40,
+     210,    97,   210,    74,   -40,   -40,    99,   -40
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -827,36 +827,36 @@ static const yytype_int16 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,     0,     0,     0,     0,    69,    70,    68,    71,     0,
-       0,    72,    73,    25,    26,    27,    28,     0,     2,     4,
-       5,     9,    10,     8,     0,     0,    29,    30,    38,    40,
-      42,    45,    50,    53,    57,    60,     0,    13,    16,     0,
-       0,    58,    57,    59,     0,     0,     1,     3,     0,     0,
-       7,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    32,    33,    34,    35,
-      36,    37,    63,    64,     0,     0,    67,    12,    17,     0,
-       0,     0,     0,     0,     0,     0,    18,    39,    41,    43,
-      44,    46,    47,    49,    48,    51,    52,    54,    55,    56,
-      61,     0,     0,    66,    31,     0,     0,     0,     0,     0,
-       0,    62,    65,    14,    11,     0,     0,     6,    19,     0,
-       0,     0,    20,    15,     0,    23,     0,     0,     0,     0,
-      22,    24,     0,    21
+       0,     0,     0,     0,     0,    71,    72,    70,    73,     0,
+       0,     0,     0,    74,    75,    27,    28,    29,    30,     0,
+       2,     4,     5,     9,    10,     8,     0,     0,    31,    32,
+      40,    42,    44,    47,    52,    55,    59,    62,     0,    15,
+      18,     0,     0,    60,    59,    61,     0,     0,    12,    13,
+       1,     3,     0,     0,     7,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      34,    35,    36,    37,    38,    39,    65,    66,     0,     0,
+      69,    14,    19,     0,     0,     0,     0,     0,     0,     0,
+      20,    41,    43,    45,    46,    48,    49,    51,    50,    53,
+      54,    56,    57,    58,    63,     0,     0,    68,    33,     0,
+       0,     0,     0,     0,     0,    64,    67,    16,    11,     0,
+       0,     6,    21,     0,     0,     0,    22,    17,     0,    25,
+       0,     0,     0,     0,    24,    26,     0,    23
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -18,   -18,   106,   -18,     1,   -18,   -18,   -18,   -18,    -5,
-       6,    -1,    64,   -18,   -18,    95,    98,    47,    24,    43,
-       4,    -2,   -18
+     -40,   -40,   102,   -40,     1,   -40,   -40,   -40,   -40,    -8,
+       6,    -1,    46,   -40,   -40,    73,    94,    28,   -39,    26,
+       4,    -2,   -40
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
-static const yytype_int8 yydefgoto[] =
+static const yytype_uint8 yydefgoto[] =
 {
-       0,    17,    18,    19,    20,    21,    22,    39,    23,   124,
-      40,    25,    26,    75,    27,    28,    29,    30,    31,    32,
-      33,    34,    35
+       0,    19,    20,    21,    22,    23,    24,    41,    25,   128,
+      42,    27,    28,    79,    29,    30,    31,    32,    33,    34,
+      35,    36,    37
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -864,58 +864,64 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_uint8 yytable[] =
 {
-      36,    42,    42,    38,    50,    64,    24,    41,    43,    65,
-      84,    55,    56,    57,    58,    64,    44,    66,    82,    65,
-      85,    45,    85,    24,    52,    53,    86,    54,    86,    76,
-      67,    68,    69,    70,    71,    72,    73,    48,    74,    48,
-      78,     1,   100,    80,    81,    72,    73,    83,    74,    42,
-      42,    42,    42,    42,    42,    42,    42,    42,    42,    42,
-      42,    42,     3,   101,   102,    97,    98,    99,   121,    49,
-      51,    79,   103,     4,   122,     5,     6,     7,     8,    91,
-      92,    93,    94,   105,   110,    59,    60,    11,    12,   127,
-     128,    46,   132,   128,     1,   107,     2,    61,    62,    63,
-      89,    90,    95,    96,   106,   108,   113,   114,   109,   111,
-     112,   115,   116,   117,   118,     3,   119,     1,   120,   125,
-     123,   129,   126,    47,   130,   125,     4,   131,     5,     6,
-       7,     8,     9,   133,     1,    10,     2,    37,     3,   104,
-      11,    12,    13,    14,    15,    16,    87,     0,     0,     4,
-      88,     5,     6,     7,     8,     3,     1,     0,     2,    77,
-       0,     0,     0,    11,    12,     0,     4,     0,     5,     6,
-       7,     8,     9,     0,     0,    10,     0,     3,     0,     0,
-      11,    12,    13,    14,    15,    16,     0,     1,     4,     2,
-       5,     6,     7,     8,     9,     0,     0,    10,     0,     0,
-       0,     0,    11,    12,    13,    14,    15,    16,     3,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     4,
-       0,     5,     6,     7,     8,     9,     0,     0,    10,     0,
-       0,     0,     0,    11,    12,    13,    14,    15,    16
+      38,    44,    44,    40,    48,    68,    26,    43,    45,    69,
+      68,    57,    52,    58,    69,    52,    46,    70,    89,    86,
+      95,    96,    97,    98,    90,    26,    59,    60,    61,    62,
+      71,    72,    73,    74,    75,    76,    77,    47,    78,    49,
+      76,    77,    82,    78,    53,    84,    85,    83,    87,    65,
+      66,    67,    54,    44,    44,    44,    44,    44,    44,    44,
+      44,    44,    44,    44,    44,    44,    88,   105,   106,   101,
+     102,   103,    55,   125,    63,    64,   131,   132,    89,   126,
+       1,   104,   136,   132,    90,    93,    94,    80,   114,    99,
+     100,    56,   107,   109,   110,    50,   111,   113,     1,   112,
+       2,     3,   115,   119,   116,   120,   121,   122,   124,   123,
+     117,   118,     4,   130,     5,     6,     7,     8,   134,     3,
+     137,    51,   133,   129,   127,   108,    13,    14,    91,   129,
+       4,   135,     5,     6,     7,     8,     9,     0,     1,    10,
+       2,    39,    11,    12,    13,    14,    15,    16,    17,    18,
+      92,     0,     0,     0,     0,     0,     0,     0,     0,     3,
+       1,     0,     2,    81,     0,     0,     0,     0,     0,     0,
+       4,     0,     5,     6,     7,     8,     9,     0,     0,    10,
+       0,     3,    11,    12,    13,    14,    15,    16,    17,    18,
+       0,     1,     4,     2,     5,     6,     7,     8,     9,     0,
+       0,    10,     0,     0,    11,    12,    13,    14,    15,    16,
+      17,    18,     3,     1,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     4,     0,     5,     6,     7,     8,     9,
+       0,     0,    10,     0,     3,    11,    12,    13,    14,    15,
+      16,    17,    18,     0,     0,     4,     0,     5,     6,     7,
+       8,     0,     0,     0,     0,     0,     0,     0,     0,    13,
+      14
 };
 
 static const yytype_int16 yycheck[] =
 {
        1,     3,     4,     2,    21,     3,     0,     3,     4,     7,
-       3,    17,    18,    19,    20,     3,     3,    15,     8,     7,
-      15,     3,    15,    17,    10,    14,    21,    16,    21,     4,
-      28,    29,    30,    31,    32,    33,    34,     7,    36,     7,
-      39,     3,     4,    44,    45,    33,    34,    37,    36,    51,
-      52,    53,    54,    55,    56,    57,    58,    59,    60,    61,
-      62,    63,    24,    64,    65,    61,    62,    63,    15,    39,
-      11,    39,    39,    35,    21,    37,    38,    39,    40,    55,
-      56,    57,    58,     4,    85,    23,    24,    49,    50,     8,
-       9,     0,     8,     9,     3,    39,     5,    25,    26,    27,
-      53,    54,    59,    60,     4,     8,   105,   106,     4,     4,
-       8,    15,    39,    21,    21,    24,    42,     3,     7,   120,
-     119,   126,     7,    17,    21,   126,    35,   128,    37,    38,
-      39,    40,    41,    21,     3,    44,     5,     6,    24,    75,
-      49,    50,    51,    52,    53,    54,    51,    -1,    -1,    35,
-      52,    37,    38,    39,    40,    24,     3,    -1,     5,     6,
-      -1,    -1,    -1,    49,    50,    -1,    35,    -1,    37,    38,
-      39,    40,    41,    -1,    -1,    44,    -1,    24,    -1,    -1,
-      49,    50,    51,    52,    53,    54,    -1,     3,    35,     5,
-      37,    38,    39,    40,    41,    -1,    -1,    44,    -1,    -1,
-      -1,    -1,    49,    50,    51,    52,    53,    54,    24,    -1,
-      -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    35,
-      -1,    37,    38,    39,    40,    41,    -1,    -1,    44,    -1,
-      -1,    -1,    -1,    49,    50,    51,    52,    53,    54
+       3,    14,     7,    16,     7,     7,     3,    15,    15,     8,
+      59,    60,    61,    62,    21,    19,    17,    18,    19,    20,
+      28,    29,    30,    31,    32,    33,    34,     3,    36,    21,
+      33,    34,    41,    36,    39,    46,    47,    39,    37,    25,
+      26,    27,    21,    55,    56,    57,    58,    59,    60,    61,
+      62,    63,    64,    65,    66,    67,     3,    68,    69,    65,
+      66,    67,    11,    15,    23,    24,     8,     9,    15,    21,
+       3,     4,     8,     9,    21,    57,    58,     4,    89,    63,
+      64,    10,    39,     4,     4,     0,    39,     4,     3,     8,
+       5,    24,     4,    15,     8,    39,    21,    21,     7,    42,
+     109,   110,    35,     7,    37,    38,    39,    40,    21,    24,
+      21,    19,   130,   124,   123,    79,    49,    50,    55,   130,
+      35,   132,    37,    38,    39,    40,    41,    -1,     3,    44,
+       5,     6,    47,    48,    49,    50,    51,    52,    53,    54,
+      56,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    24,
+       3,    -1,     5,     6,    -1,    -1,    -1,    -1,    -1,    -1,
+      35,    -1,    37,    38,    39,    40,    41,    -1,    -1,    44,
+      -1,    24,    47,    48,    49,    50,    51,    52,    53,    54,
+      -1,     3,    35,     5,    37,    38,    39,    40,    41,    -1,
+      -1,    44,    -1,    -1,    47,    48,    49,    50,    51,    52,
+      53,    54,    24,     3,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    -1,    -1,    35,    -1,    37,    38,    39,    40,    41,
+      -1,    -1,    44,    -1,    24,    47,    48,    49,    50,    51,
+      52,    53,    54,    -1,    -1,    35,    -1,    37,    38,    39,
+      40,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    49,
+      50
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
@@ -923,45 +929,45 @@ static const yytype_int16 yycheck[] =
 static const yytype_int8 yystos[] =
 {
        0,     3,     5,    24,    35,    37,    38,    39,    40,    41,
-      44,    49,    50,    51,    52,    53,    54,    57,    58,    59,
-      60,    61,    62,    64,    66,    67,    68,    70,    71,    72,
-      73,    74,    75,    76,    77,    78,    67,     6,    60,    63,
-      66,    76,    77,    76,     3,     3,     0,    58,     7,    39,
-      21,    11,    10,    14,    16,    17,    18,    19,    20,    23,
-      24,    25,    26,    27,     3,     7,    15,    28,    29,    30,
-      31,    32,    33,    34,    36,    69,     4,     6,    60,    39,
-      67,    67,     8,    37,     3,    15,    21,    71,    72,    73,
-      73,    74,    74,    74,    74,    75,    75,    76,    76,    76,
-       4,    67,    67,    39,    68,     4,     4,    39,     8,     4,
-      67,     4,     8,    60,    60,    15,    39,    21,    21,    42,
-       7,    15,    21,    60,    65,    67,     7,     8,     9,    65,
-      21,    67,     8,    21
+      44,    47,    48,    49,    50,    51,    52,    53,    54,    57,
+      58,    59,    60,    61,    62,    64,    66,    67,    68,    70,
+      71,    72,    73,    74,    75,    76,    77,    78,    67,     6,
+      60,    63,    66,    76,    77,    76,     3,     3,    21,    21,
+       0,    58,     7,    39,    21,    11,    10,    14,    16,    17,
+      18,    19,    20,    23,    24,    25,    26,    27,     3,     7,
+      15,    28,    29,    30,    31,    32,    33,    34,    36,    69,
+       4,     6,    60,    39,    67,    67,     8,    37,     3,    15,
+      21,    71,    72,    73,    73,    74,    74,    74,    74,    75,
+      75,    76,    76,    76,     4,    67,    67,    39,    68,     4,
+       4,    39,     8,     4,    67,     4,     8,    60,    60,    15,
+      39,    21,    21,    42,     7,    15,    21,    60,    65,    67,
+       7,     8,     9,    65,    21,    67,     8,    21
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
        0,    56,    57,    57,    58,    58,    59,    60,    60,    60,
-      60,    60,    61,    61,    62,    62,    63,    63,    64,    64,
-      64,    64,    64,    65,    65,    66,    66,    66,    66,    67,
-      68,    68,    69,    69,    69,    69,    69,    69,    70,    70,
-      71,    71,    72,    72,    72,    73,    73,    73,    73,    73,
-      74,    74,    74,    75,    75,    75,    75,    76,    76,    76,
-      77,    77,    77,    77,    77,    77,    77,    78,    78,    78,
-      78,    78,    78,    78
+      60,    60,    60,    60,    61,    61,    62,    62,    63,    63,
+      64,    64,    64,    64,    64,    65,    65,    66,    66,    66,
+      66,    67,    68,    68,    69,    69,    69,    69,    69,    69,
+      70,    70,    71,    71,    72,    72,    72,    73,    73,    73,
+      73,    73,    74,    74,    74,    75,    75,    75,    75,    76,
+      76,    76,    77,    77,    77,    77,    77,    77,    77,    78,
+      78,    78,    78,    78,    78,    78
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
        0,     2,     1,     2,     1,     1,     5,     2,     1,     1,
-       1,     5,     3,     2,     5,     7,     1,     2,     3,     5,
-       6,    10,     9,     1,     3,     1,     1,     1,     1,     1,
-       1,     3,     1,     1,     1,     1,     1,     1,     1,     3,
-       1,     3,     1,     3,     3,     1,     3,     3,     3,     3,
-       1,     3,     3,     1,     3,     3,     3,     1,     2,     2,
-       1,     3,     4,     2,     2,     4,     3,     3,     1,     1,
-       1,     1,     1,     1
+       1,     5,     2,     2,     3,     2,     5,     7,     1,     2,
+       3,     5,     6,    10,     9,     1,     3,     1,     1,     1,
+       1,     1,     1,     3,     1,     1,     1,     1,     1,     1,
+       1,     3,     1,     3,     1,     3,     3,     1,     3,     3,
+       3,     3,     1,     3,     3,     1,     3,     3,     3,     1,
+       2,     2,     1,     3,     4,     2,     2,     4,     3,     3,
+       1,     1,     1,     1,     1,     1
 };
 
 
@@ -1432,7 +1438,7 @@ yyreduce:
                compiler->func_list = cs_chain_function_declaration_list(compiler->func_list, (yyvsp[0].function_declaration));
            }
         }
-#line 1436 "y.tab.c"
+#line 1442 "y.tab.c"
     break;
 
   case 5: /* definition_or_statement: statement  */
@@ -1443,13 +1449,13 @@ yyreduce:
                compiler->stmt_list = cs_chain_statement_list(compiler->stmt_list, (yyvsp[0].statement));
            }
         }
-#line 1447 "y.tab.c"
+#line 1453 "y.tab.c"
     break;
 
   case 6: /* function_definition: type_specifier IDENTIFIER LP RP SEMICOLON  */
 #line 117 "mycalc.y"
                                                     { (yyval.function_declaration) = cs_create_function_declaration((yyvsp[-4].type_specifier), (yyvsp[-3].sval));}
-#line 1453 "y.tab.c"
+#line 1459 "y.tab.c"
     break;
 
   case 7: /* statement: expression SEMICOLON  */
@@ -1463,149 +1469,161 @@ yyreduce:
      */
             (yyval.statement) = cs_create_expression_statement((yyvsp[-1].expression));
         }
-#line 1467 "y.tab.c"
+#line 1473 "y.tab.c"
     break;
 
   case 8: /* statement: declaration_statement  */
 #line 133 "mycalc.y"
                                 { /*printf("declaration_statement\n"); */}
-#line 1473 "y.tab.c"
+#line 1479 "y.tab.c"
     break;
 
   case 11: /* statement: WHILE LP expression RP statement  */
 #line 136 "mycalc.y"
                                            { (yyval.statement) = cs_create_while_statement((yyvsp[-2].expression), (yyvsp[0].statement)); }
-#line 1479 "y.tab.c"
-    break;
-
-  case 12: /* block_statement: LC statement_list RC  */
-#line 140 "mycalc.y"
-                               { (yyval.statement) = cs_create_block_statement((yyvsp[-1].statement_list)); }
 #line 1485 "y.tab.c"
     break;
 
-  case 13: /* block_statement: LC RC  */
-#line 141 "mycalc.y"
-                               { (yyval.statement) = cs_create_block_statement(NULL); }
+  case 12: /* statement: BREAK SEMICOLON  */
+#line 137 "mycalc.y"
+                             { (yyval.statement) = cs_create_loop_control_statement(BREAK_STATEMENT); }
 #line 1491 "y.tab.c"
     break;
 
-  case 14: /* if_statement: IF LP expression RP statement  */
-#line 146 "mycalc.y"
+  case 13: /* statement: CONTINUE SEMICOLON  */
+#line 138 "mycalc.y"
+                             { (yyval.statement) = cs_create_loop_control_statement(CONTINUE_STATEMENT); }
+#line 1497 "y.tab.c"
+    break;
+
+  case 14: /* block_statement: LC statement_list RC  */
+#line 142 "mycalc.y"
+                               { (yyval.statement) = cs_create_block_statement((yyvsp[-1].statement_list)); }
+#line 1503 "y.tab.c"
+    break;
+
+  case 15: /* block_statement: LC RC  */
+#line 143 "mycalc.y"
+                               { (yyval.statement) = cs_create_block_statement(NULL); }
+#line 1509 "y.tab.c"
+    break;
+
+  case 16: /* if_statement: IF LP expression RP statement  */
+#line 148 "mycalc.y"
         {
             (yyval.statement) = cs_create_if_statement((yyvsp[-2].expression), (yyvsp[0].statement), NULL);
         }
-#line 1499 "y.tab.c"
+#line 1517 "y.tab.c"
     break;
 
-  case 15: /* if_statement: IF LP expression RP statement ELSE statement  */
-#line 150 "mycalc.y"
+  case 17: /* if_statement: IF LP expression RP statement ELSE statement  */
+#line 152 "mycalc.y"
         {
             (yyval.statement) = cs_create_if_statement((yyvsp[-4].expression), (yyvsp[-2].statement), (yyvsp[0].statement));
         }
-#line 1507 "y.tab.c"
+#line 1525 "y.tab.c"
     break;
 
-  case 16: /* statement_list: statement  */
-#line 156 "mycalc.y"
+  case 18: /* statement_list: statement  */
+#line 158 "mycalc.y"
                                    { (yyval.statement_list) = cs_chain_statement_list(NULL, (yyvsp[0].statement)); }
-#line 1513 "y.tab.c"
+#line 1531 "y.tab.c"
     break;
 
-  case 17: /* statement_list: statement_list statement  */
-#line 157 "mycalc.y"
+  case 19: /* statement_list: statement_list statement  */
+#line 159 "mycalc.y"
                                    { (yyval.statement_list) = cs_chain_statement_list((yyvsp[-1].statement_list), (yyvsp[0].statement)); }
-#line 1519 "y.tab.c"
+#line 1537 "y.tab.c"
     break;
 
-  case 18: /* declaration_statement: type_specifier IDENTIFIER SEMICOLON  */
-#line 162 "mycalc.y"
+  case 20: /* declaration_statement: type_specifier IDENTIFIER SEMICOLON  */
+#line 164 "mycalc.y"
         {
             (yyval.statement) = cs_create_declaration_statement((yyvsp[-2].type_specifier), (yyvsp[-1].sval), NULL);
         }
-#line 1527 "y.tab.c"
+#line 1545 "y.tab.c"
     break;
 
-  case 19: /* declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON  */
-#line 166 "mycalc.y"
+  case 21: /* declaration_statement: type_specifier IDENTIFIER ASSIGN_T expression SEMICOLON  */
+#line 168 "mycalc.y"
         {
             (yyval.statement) = cs_create_declaration_statement((yyvsp[-4].type_specifier), (yyvsp[-3].sval), (yyvsp[-1].expression));
         }
-#line 1535 "y.tab.c"
+#line 1553 "y.tab.c"
     break;
 
-  case 20: /* declaration_statement: type_specifier LB INT_LITERAL RB IDENTIFIER SEMICOLON  */
-#line 170 "mycalc.y"
+  case 22: /* declaration_statement: type_specifier LB INT_LITERAL RB IDENTIFIER SEMICOLON  */
+#line 172 "mycalc.y"
         {
             (yyval.statement) = cs_create_array_declaration_statement((yyvsp[-5].type_specifier), (yyvsp[-3].ival), (yyvsp[-1].sval));
         }
-#line 1543 "y.tab.c"
+#line 1561 "y.tab.c"
     break;
 
-  case 21: /* declaration_statement: type_specifier LB INT_LITERAL RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON  */
-#line 174 "mycalc.y"
+  case 23: /* declaration_statement: type_specifier LB INT_LITERAL RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON  */
+#line 176 "mycalc.y"
         {
             (yyval.statement) = cs_create_array_init_declaration_statement((yyvsp[-9].type_specifier), (yyvsp[-7].ival), (yyvsp[-5].sval), (yyvsp[-2].expression_list));
         }
-#line 1551 "y.tab.c"
+#line 1569 "y.tab.c"
     break;
 
-  case 22: /* declaration_statement: type_specifier LB RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON  */
-#line 178 "mycalc.y"
+  case 24: /* declaration_statement: type_specifier LB RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON  */
+#line 180 "mycalc.y"
         {
             (yyval.statement) = cs_create_array_init_declaration_statement((yyvsp[-8].type_specifier), -1, (yyvsp[-5].sval), (yyvsp[-2].expression_list));
         }
-#line 1559 "y.tab.c"
-    break;
-
-  case 23: /* expression_list: expression  */
-#line 184 "mycalc.y"
-                                           { (yyval.expression_list) = cs_chain_expression_list(NULL, (yyvsp[0].expression)); }
-#line 1565 "y.tab.c"
-    break;
-
-  case 24: /* expression_list: expression_list COMMA expression  */
-#line 185 "mycalc.y"
-                                           { (yyval.expression_list) = cs_chain_expression_list((yyvsp[-2].expression_list), (yyvsp[0].expression)); }
-#line 1571 "y.tab.c"
-    break;
-
-  case 25: /* type_specifier: BOOLEAN_T  */
-#line 191 "mycalc.y"
-                    { (yyval.type_specifier) = CS_BOOLEAN_TYPE; }
 #line 1577 "y.tab.c"
     break;
 
-  case 26: /* type_specifier: INT_T  */
-#line 192 "mycalc.y"
-                    { (yyval.type_specifier) = CS_INT_TYPE;     }
+  case 25: /* expression_list: expression  */
+#line 186 "mycalc.y"
+                                           { (yyval.expression_list) = cs_chain_expression_list(NULL, (yyvsp[0].expression)); }
 #line 1583 "y.tab.c"
     break;
 
-  case 27: /* type_specifier: DOUBLE_T  */
-#line 193 "mycalc.y"
-                    { (yyval.type_specifier) = CS_DOUBLE_TYPE;  }
+  case 26: /* expression_list: expression_list COMMA expression  */
+#line 187 "mycalc.y"
+                                           { (yyval.expression_list) = cs_chain_expression_list((yyvsp[-2].expression_list), (yyvsp[0].expression)); }
 #line 1589 "y.tab.c"
     break;
 
-  case 28: /* type_specifier: STRING_T  */
-#line 194 "mycalc.y"
-                    { (yyval.type_specifier) = CS_STRING_TYPE;  }
+  case 27: /* type_specifier: BOOLEAN_T  */
+#line 193 "mycalc.y"
+                    { (yyval.type_specifier) = CS_BOOLEAN_TYPE; }
 #line 1595 "y.tab.c"
     break;
 
-  case 29: /* expression: assignment_expression  */
-#line 199 "mycalc.y"
+  case 28: /* type_specifier: INT_T  */
+#line 194 "mycalc.y"
+                    { (yyval.type_specifier) = CS_INT_TYPE;     }
+#line 1601 "y.tab.c"
+    break;
+
+  case 29: /* type_specifier: DOUBLE_T  */
+#line 195 "mycalc.y"
+                    { (yyval.type_specifier) = CS_DOUBLE_TYPE;  }
+#line 1607 "y.tab.c"
+    break;
+
+  case 30: /* type_specifier: STRING_T  */
+#line 196 "mycalc.y"
+                    { (yyval.type_specifier) = CS_STRING_TYPE;  }
+#line 1613 "y.tab.c"
+    break;
+
+  case 31: /* expression: assignment_expression  */
+#line 201 "mycalc.y"
          {
              Expression* expr = (yyvsp[0].expression);
 //             printf("type = %d\n", expr->kind);
              (yyval.expression) = (yyvsp[0].expression);
          }
-#line 1605 "y.tab.c"
+#line 1623 "y.tab.c"
     break;
 
-  case 31: /* assignment_expression: postfix_expression assignment_operator assignment_expression  */
-#line 210 "mycalc.y"
+  case 33: /* assignment_expression: postfix_expression assignment_operator assignment_expression  */
+#line 212 "mycalc.y"
         {
             switch ((yyvsp[-1].assignment_operator)) {
                 case ASSIGN:
@@ -1650,215 +1668,215 @@ yyreduce:
                     break;
             }
         }
-#line 1654 "y.tab.c"
-    break;
-
-  case 32: /* assignment_operator: ASSIGN_T  */
-#line 256 "mycalc.y"
-                          { (yyval.assignment_operator) = ASSIGN;     }
-#line 1660 "y.tab.c"
-    break;
-
-  case 33: /* assignment_operator: ADD_ASSIGN_T  */
-#line 257 "mycalc.y"
-                          { (yyval.assignment_operator) = ADD_ASSIGN; }
-#line 1666 "y.tab.c"
-    break;
-
-  case 34: /* assignment_operator: SUB_ASSIGN_T  */
-#line 258 "mycalc.y"
-                          { (yyval.assignment_operator) = SUB_ASSIGN; }
 #line 1672 "y.tab.c"
     break;
 
-  case 35: /* assignment_operator: MUL_ASSIGN_T  */
-#line 259 "mycalc.y"
-                          { (yyval.assignment_operator) = MUL_ASSIGN; }
+  case 34: /* assignment_operator: ASSIGN_T  */
+#line 258 "mycalc.y"
+                          { (yyval.assignment_operator) = ASSIGN;     }
 #line 1678 "y.tab.c"
     break;
 
-  case 36: /* assignment_operator: DIV_ASSIGN_T  */
-#line 260 "mycalc.y"
-                          { (yyval.assignment_operator) = DIV_ASSIGN; }
+  case 35: /* assignment_operator: ADD_ASSIGN_T  */
+#line 259 "mycalc.y"
+                          { (yyval.assignment_operator) = ADD_ASSIGN; }
 #line 1684 "y.tab.c"
     break;
 
-  case 37: /* assignment_operator: MOD_ASSIGN_T  */
-#line 261 "mycalc.y"
-                          { (yyval.assignment_operator) = MOD_ASSIGN; }
+  case 36: /* assignment_operator: SUB_ASSIGN_T  */
+#line 260 "mycalc.y"
+                          { (yyval.assignment_operator) = SUB_ASSIGN; }
 #line 1690 "y.tab.c"
     break;
 
-  case 39: /* logical_or_expression: logical_or_expression LOGICAL_OR logical_and_expression  */
-#line 266 "mycalc.y"
-                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_OR_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+  case 37: /* assignment_operator: MUL_ASSIGN_T  */
+#line 261 "mycalc.y"
+                          { (yyval.assignment_operator) = MUL_ASSIGN; }
 #line 1696 "y.tab.c"
     break;
 
-  case 41: /* logical_and_expression: logical_and_expression LOGICAL_AND equality_expression  */
-#line 270 "mycalc.y"
-                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_AND_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+  case 38: /* assignment_operator: DIV_ASSIGN_T  */
+#line 262 "mycalc.y"
+                          { (yyval.assignment_operator) = DIV_ASSIGN; }
 #line 1702 "y.tab.c"
     break;
 
-  case 43: /* equality_expression: equality_expression EQ relational_expression  */
-#line 275 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(EQ_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+  case 39: /* assignment_operator: MOD_ASSIGN_T  */
+#line 263 "mycalc.y"
+                          { (yyval.assignment_operator) = MOD_ASSIGN; }
 #line 1708 "y.tab.c"
     break;
 
-  case 44: /* equality_expression: equality_expression NE relational_expression  */
-#line 276 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(NE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
+  case 41: /* logical_or_expression: logical_or_expression LOGICAL_OR logical_and_expression  */
+#line 268 "mycalc.y"
+                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_OR_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
 #line 1714 "y.tab.c"
     break;
 
-  case 46: /* relational_expression: relational_expression GT additive_expression  */
-#line 281 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(GT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 43: /* logical_and_expression: logical_and_expression LOGICAL_AND equality_expression  */
+#line 272 "mycalc.y"
+                                                                  { (yyval.expression) = cs_create_binary_expression(LOGICAL_AND_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
 #line 1720 "y.tab.c"
     break;
 
-  case 47: /* relational_expression: relational_expression GE additive_expression  */
-#line 282 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(GE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 45: /* equality_expression: equality_expression EQ relational_expression  */
+#line 277 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(EQ_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
 #line 1726 "y.tab.c"
     break;
 
-  case 48: /* relational_expression: relational_expression LT additive_expression  */
-#line 283 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(LT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 46: /* equality_expression: equality_expression NE relational_expression  */
+#line 278 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(NE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression));  }
 #line 1732 "y.tab.c"
     break;
 
-  case 49: /* relational_expression: relational_expression LE additive_expression  */
-#line 284 "mycalc.y"
-                                                       { (yyval.expression) = cs_create_binary_expression(LE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 48: /* relational_expression: relational_expression GT additive_expression  */
+#line 283 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(GT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1738 "y.tab.c"
     break;
 
-  case 51: /* additive_expression: additive_expression ADD multiplicative_expression  */
-#line 289 "mycalc.y"
-                                                             { (yyval.expression) = cs_create_binary_expression(ADD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 49: /* relational_expression: relational_expression GE additive_expression  */
+#line 284 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(GE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1744 "y.tab.c"
     break;
 
-  case 52: /* additive_expression: additive_expression SUB multiplicative_expression  */
-#line 290 "mycalc.y"
-                                                             { (yyval.expression) = cs_create_binary_expression(SUB_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 50: /* relational_expression: relational_expression LT additive_expression  */
+#line 285 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(LT_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1750 "y.tab.c"
     break;
 
-  case 54: /* multiplicative_expression: multiplicative_expression MUL unary_expression  */
-#line 295 "mycalc.y"
-                                                         { (yyval.expression) = cs_create_binary_expression(MUL_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 51: /* relational_expression: relational_expression LE additive_expression  */
+#line 286 "mycalc.y"
+                                                       { (yyval.expression) = cs_create_binary_expression(LE_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1756 "y.tab.c"
     break;
 
-  case 55: /* multiplicative_expression: multiplicative_expression DIV unary_expression  */
-#line 296 "mycalc.y"
-                                                         { (yyval.expression) = cs_create_binary_expression(DIV_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 53: /* additive_expression: additive_expression ADD multiplicative_expression  */
+#line 291 "mycalc.y"
+                                                             { (yyval.expression) = cs_create_binary_expression(ADD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1762 "y.tab.c"
     break;
 
-  case 56: /* multiplicative_expression: multiplicative_expression MOD unary_expression  */
-#line 297 "mycalc.y"
-                                                         { (yyval.expression) = cs_create_binary_expression(MOD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
+  case 54: /* additive_expression: additive_expression SUB multiplicative_expression  */
+#line 292 "mycalc.y"
+                                                             { (yyval.expression) = cs_create_binary_expression(SUB_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1768 "y.tab.c"
     break;
 
-  case 58: /* unary_expression: SUB unary_expression  */
-#line 302 "mycalc.y"
-                                        { (yyval.expression) = cs_create_minus_expression((yyvsp[0].expression)); }
+  case 56: /* multiplicative_expression: multiplicative_expression MUL unary_expression  */
+#line 297 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(MUL_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1774 "y.tab.c"
     break;
 
-  case 59: /* unary_expression: EXCLAMATION unary_expression  */
-#line 303 "mycalc.y"
-                                        { (yyval.expression) = cs_create_logical_not_expression((yyvsp[0].expression)); }
+  case 57: /* multiplicative_expression: multiplicative_expression DIV unary_expression  */
+#line 298 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(DIV_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1780 "y.tab.c"
     break;
 
-  case 61: /* postfix_expression: postfix_expression LP RP  */
-#line 308 "mycalc.y"
-                                       { (yyval.expression) = cs_create_function_call_expression((yyvsp[-2].expression), NULL); }
+  case 58: /* multiplicative_expression: multiplicative_expression MOD unary_expression  */
+#line 299 "mycalc.y"
+                                                         { (yyval.expression) = cs_create_binary_expression(MOD_EXPRESSION, (yyvsp[-2].expression), (yyvsp[0].expression)); }
 #line 1786 "y.tab.c"
     break;
 
-  case 62: /* postfix_expression: postfix_expression LP expression RP  */
-#line 309 "mycalc.y"
-                                              { (yyval.expression) = cs_create_function_call_expression((yyvsp[-3].expression), (yyvsp[-1].expression)); }
+  case 60: /* unary_expression: SUB unary_expression  */
+#line 304 "mycalc.y"
+                                        { (yyval.expression) = cs_create_minus_expression((yyvsp[0].expression)); }
 #line 1792 "y.tab.c"
     break;
 
-  case 63: /* postfix_expression: postfix_expression INCREMENT  */
-#line 310 "mycalc.y"
-                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), INCREMENT_EXPRESSION);}
+  case 61: /* unary_expression: EXCLAMATION unary_expression  */
+#line 305 "mycalc.y"
+                                        { (yyval.expression) = cs_create_logical_not_expression((yyvsp[0].expression)); }
 #line 1798 "y.tab.c"
     break;
 
-  case 64: /* postfix_expression: postfix_expression DECREMENT  */
-#line 311 "mycalc.y"
-                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), DECREMENT_EXPRESSION);}
+  case 63: /* postfix_expression: postfix_expression LP RP  */
+#line 310 "mycalc.y"
+                                       { (yyval.expression) = cs_create_function_call_expression((yyvsp[-2].expression), NULL); }
 #line 1804 "y.tab.c"
     break;
 
-  case 65: /* postfix_expression: postfix_expression LB expression RB  */
-#line 312 "mycalc.y"
-                                              { (yyval.expression) = cs_create_index_expression((yyvsp[-3].expression), (yyvsp[-1].expression)); }
+  case 64: /* postfix_expression: postfix_expression LP expression RP  */
+#line 311 "mycalc.y"
+                                              { (yyval.expression) = cs_create_function_call_expression((yyvsp[-3].expression), (yyvsp[-1].expression)); }
 #line 1810 "y.tab.c"
     break;
 
-  case 66: /* postfix_expression: postfix_expression DOT IDENTIFIER  */
-#line 313 "mycalc.y"
-                                            { (yyval.expression) = cs_create_member_expression((yyvsp[-2].expression), (yyvsp[0].sval)); }
+  case 65: /* postfix_expression: postfix_expression INCREMENT  */
+#line 312 "mycalc.y"
+                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), INCREMENT_EXPRESSION);}
 #line 1816 "y.tab.c"
     break;
 
-  case 67: /* primary_expression: LP expression RP  */
-#line 317 "mycalc.y"
-                           { (yyval.expression) = (yyvsp[-1].expression);}
+  case 66: /* postfix_expression: postfix_expression DECREMENT  */
+#line 313 "mycalc.y"
+                                       { (yyval.expression) = cs_create_inc_dec_expression((yyvsp[-1].expression), DECREMENT_EXPRESSION);}
 #line 1822 "y.tab.c"
     break;
 
-  case 68: /* primary_expression: IDENTIFIER  */
-#line 318 "mycalc.y"
-                           { (yyval.expression) = cs_create_identifier_expression((yyvsp[0].sval)); }
+  case 67: /* postfix_expression: postfix_expression LB expression RB  */
+#line 314 "mycalc.y"
+                                              { (yyval.expression) = cs_create_index_expression((yyvsp[-3].expression), (yyvsp[-1].expression)); }
 #line 1828 "y.tab.c"
     break;
 
-  case 69: /* primary_expression: INT_LITERAL  */
-#line 319 "mycalc.y"
-                           { (yyval.expression) = cs_create_int_expression((yyvsp[0].ival)); }
+  case 68: /* postfix_expression: postfix_expression DOT IDENTIFIER  */
+#line 315 "mycalc.y"
+                                            { (yyval.expression) = cs_create_member_expression((yyvsp[-2].expression), (yyvsp[0].sval)); }
 #line 1834 "y.tab.c"
     break;
 
-  case 70: /* primary_expression: DOUBLE_LITERAL  */
-#line 320 "mycalc.y"
-                           { (yyval.expression) = cs_create_double_expression((yyvsp[0].dval)); }
+  case 69: /* primary_expression: LP expression RP  */
+#line 319 "mycalc.y"
+                           { (yyval.expression) = (yyvsp[-1].expression);}
 #line 1840 "y.tab.c"
     break;
 
-  case 71: /* primary_expression: STRING_LITERAL  */
-#line 321 "mycalc.y"
-                           { (yyval.expression) = cs_create_string_expression((yyvsp[0].sval)); }
+  case 70: /* primary_expression: IDENTIFIER  */
+#line 320 "mycalc.y"
+                           { (yyval.expression) = cs_create_identifier_expression((yyvsp[0].sval)); }
 #line 1846 "y.tab.c"
     break;
 
-  case 72: /* primary_expression: TRUE_T  */
-#line 322 "mycalc.y"
-                           { (yyval.expression) = cs_create_boolean_expression(CS_TRUE); }
+  case 71: /* primary_expression: INT_LITERAL  */
+#line 321 "mycalc.y"
+                           { (yyval.expression) = cs_create_int_expression((yyvsp[0].ival)); }
 #line 1852 "y.tab.c"
     break;
 
-  case 73: /* primary_expression: FALSE_T  */
-#line 323 "mycalc.y"
-                           { (yyval.expression) = cs_create_boolean_expression(CS_FALSE); }
+  case 72: /* primary_expression: DOUBLE_LITERAL  */
+#line 322 "mycalc.y"
+                           { (yyval.expression) = cs_create_double_expression((yyvsp[0].dval)); }
 #line 1858 "y.tab.c"
     break;
 
+  case 73: /* primary_expression: STRING_LITERAL  */
+#line 323 "mycalc.y"
+                           { (yyval.expression) = cs_create_string_expression((yyvsp[0].sval)); }
+#line 1864 "y.tab.c"
+    break;
 
-#line 1862 "y.tab.c"
+  case 74: /* primary_expression: TRUE_T  */
+#line 324 "mycalc.y"
+                           { (yyval.expression) = cs_create_boolean_expression(CS_TRUE); }
+#line 1870 "y.tab.c"
+    break;
+
+  case 75: /* primary_expression: FALSE_T  */
+#line 325 "mycalc.y"
+                           { (yyval.expression) = cs_create_boolean_expression(CS_FALSE); }
+#line 1876 "y.tab.c"
+    break;
+
+
+#line 1880 "y.tab.c"
 
       default: break;
     }
@@ -2051,7 +2069,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 325 "mycalc.y"
+#line 327 "mycalc.y"
 
 int
 yyerror(char const *str)

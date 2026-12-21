@@ -54,12 +54,19 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
             }
             break;
         }
+        case BREAK_STATEMENT:
+        case CONTINUE_STATEMENT:
+            break;
         case WHILE_STATEMENT: {
             traverse_expr(stmt->u.while_s.condition, visitor);
             if (visitor->notify_stmt_list && visitor->notify_stmt_list[WHILE_STATEMENT]) {
                 visitor->notify_stmt_list[WHILE_STATEMENT](stmt, visitor);
             }
+            // 入れ子のループを抜けたら、外側のループに戻す。
+            Statement* outer = visitor->current_loop;
+            visitor->current_loop = stmt;
             traverse_stmt(stmt->u.while_s.body, visitor);
+            visitor->current_loop = outer;
             break;
         }
         case IF_STATEMENT: {

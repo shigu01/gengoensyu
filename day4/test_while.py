@@ -97,6 +97,62 @@ class WhileTest(unittest.TestCase):
             print(i);
         """, ["8", "2"])
 
+    def test_break_continue(self):
+        source = (ROOT / "comp/tests/break_continue.cs").read_text()
+        self.check_output(source, ["1", "2", "4", "5", "6"])
+
+    def test_recheck_condition_on_continue(self):
+        self.check_output("""
+            int print();
+            int i = 0;
+            while (i++ < 4) continue;
+            print(i);
+        """, ["5"])
+
+    def test_multiple_breaks(self):
+        self.check_output("""
+            int print();
+            int i = 0;
+            while (i < 2) {
+                i++;
+                while (true) {
+                    if (i == 1) break;
+                    print(20);
+                    break;
+                }
+                print(i);
+            }
+            while (true) break;
+        """, ["1", "20", "2"])
+
+    def test_nested_loop_targets(self):
+        self.check_output("""
+            int print();
+            int i = 0;
+            while (i < 4) {
+                i++;
+                int j = 0;
+                while (j < 4) {
+                    j++;
+                    if (j == 1) continue;
+                    if (j == 3) break;
+                    print(i * 10 + j);
+                }
+                if (i == 1) continue;
+                if (i == 3) break;
+                print(i);
+            }
+            print(i);
+        """, ["12", "22", "2", "32", "3"])
+
+    def test_loop_control_outside_loop(self):
+        for keyword in ("break", "continue"):
+            with self.subTest(keyword=keyword):
+                result = self.compile_source(f"while (false) {{}}\nif (true) {{ {keyword}; }}")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"2: {keyword} outside loop", result.stderr)
+                self.assertFalse((self.work / "a.csb").exists())
+
     def test_invalid_condition(self):
         for value in ["1", "2.5"]:
             with self.subTest(value=value):
