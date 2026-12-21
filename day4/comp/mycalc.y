@@ -17,12 +17,15 @@ int yylex();
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
+    ExpressionList     *expression_list;
 }
 
 %token LP
 %token RP
 %token LC
 %token RC
+%token LB
+%token RB
 %token COMMA
 %token LOGICAL_AND
 %token LOGICAL_OR
@@ -55,6 +58,7 @@ int yylex();
 %token <ival>   INT_LITERAL
 %token <dval>   DOUBLE_LITERAL
 %token <sval> IDENTIFIER
+%token <sval> STRING_LITERAL
 
 
 %token IF
@@ -85,6 +89,7 @@ int yylex();
 %type <statement> statement declaration_statement block_statement if_statement
 %type <statement_list> statement_list
 %type <function_declaration> function_definition
+%type <expression_list> expression_list
 
 %%
 translation_unit
@@ -163,6 +168,24 @@ declaration_statement
         {
             $$ = cs_create_declaration_statement($1, $2, $4);
         }
+        | type_specifier LB INT_LITERAL RB IDENTIFIER SEMICOLON
+        {
+            $$ = cs_create_array_declaration_statement($1, $3, $5);
+        }
+        | type_specifier LB INT_LITERAL RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON
+        {
+            $$ = cs_create_array_init_declaration_statement($1, $3, $5, $8);
+        }
+        | type_specifier LB RB IDENTIFIER ASSIGN_T LB expression_list RB SEMICOLON
+        {
+            $$ = cs_create_array_init_declaration_statement($1, -1, $4, $7);
+        }
+        ;
+
+expression_list
+        : expression                       { $$ = cs_chain_expression_list(NULL, $1); }
+        | expression_list COMMA expression { $$ = cs_chain_expression_list($1, $3); }
+        ;
         ;
 
 
@@ -170,6 +193,7 @@ type_specifier
         : BOOLEAN_T { $$ = CS_BOOLEAN_TYPE; }
         | INT_T     { $$ = CS_INT_TYPE;     }
         | DOUBLE_T  { $$ = CS_DOUBLE_TYPE;  }
+        | STRING_T  { $$ = CS_STRING_TYPE;  }
         ;
 
 expression
@@ -287,6 +311,8 @@ postfix_expression
         | postfix_expression LP expression RP { $$ = cs_create_function_call_expression($1, $3); }
         | postfix_expression INCREMENT { $$ = cs_create_inc_dec_expression($1, INCREMENT_EXPRESSION);}
         | postfix_expression DECREMENT { $$ = cs_create_inc_dec_expression($1, DECREMENT_EXPRESSION);}
+        | postfix_expression LB expression RB { $$ = cs_create_index_expression($1, $3); }
+        | postfix_expression DOT IDENTIFIER { $$ = cs_create_member_expression($1, $3); }
         ;
 
 primary_expression
@@ -294,6 +320,7 @@ primary_expression
 	| IDENTIFIER       { $$ = cs_create_identifier_expression($1); }
 	| INT_LITERAL      { $$ = cs_create_int_expression($1); }
 	| DOUBLE_LITERAL   { $$ = cs_create_double_expression($1); }
+	| STRING_LITERAL   { $$ = cs_create_string_expression($1); }
 	| TRUE_T           { $$ = cs_create_boolean_expression(CS_TRUE); }
 	| FALSE_T          { $$ = cs_create_boolean_expression(CS_FALSE); }
 	;

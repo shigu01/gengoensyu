@@ -42,6 +42,9 @@ static void traverse_stmt_children(Statement* stmt, Visitor* visitor) {
         }
         case DECLARATION_STATEMENT: {
             traverse_expr(stmt->u.declaration_s->initializer, visitor);
+            for (ExpressionList* p = stmt->u.declaration_s->array_initializer; p; p = p->next) {
+                traverse_expr(p->expression, visitor);
+            }
             break;
         }
         case BLOCK_STATEMENT: {
@@ -92,7 +95,12 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
         case BOOLEAN_EXPRESSION:
         case IDENTIFIER_EXPRESSION:
         case DOUBLE_EXPRESSION:
+        case STRING_EXPRESSION:
         case INT_EXPRESSION: {
+            break;
+        }
+        case MEMBER_EXPRESSION: {
+            traverse_expr(expr->u.member_expression.expression, visitor);
             break;
         }
 
@@ -123,6 +131,10 @@ static void traverse_expr_children(Expression* expr, Visitor *visitor) {
         }
         case CAST_EXPRESSION: {
             traverse_expr(expr->u.cast_expression.expr, visitor);
+            break;
+        }
+        case INDEX_EXPRESSION: {
+            traverse_expr(expr->u.index_expression.index, visitor);
             break;
         }
         case FUNCTION_CALL_EXPRESSION: {

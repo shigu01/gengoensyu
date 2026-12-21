@@ -15,6 +15,8 @@
     (cs_is_type(type, CS_DOUBLE_TYPE))
 #define cs_is_boolean(type) \
     (cs_is_type(type, CS_BOOLEAN_TYPE))
+#define cs_is_string(type) \
+    (cs_is_type(type, CS_STRING_TYPE))
 
 #define cs_same_type(type1, type2) \
     ((type1)->basic_type == (type2)->basic_type)
@@ -30,6 +32,9 @@ char* get_type_name(CS_BasicType type) {
         }
         case CS_DOUBLE_TYPE: {
             return "double";
+        }
+        case CS_STRING_TYPE: {
+            return "str";
         }
         default: {
             return "untyped";
@@ -92,6 +97,12 @@ static void leave_doubleexpr(Expression* expr, Visitor* visitor) {
     expr->type = cs_create_type_specifier(CS_DOUBLE_TYPE);
 }
 
+static void enter_strexpr(Expression* expr, Visitor* visitor) {
+}
+static void leave_strexpr(Expression* expr, Visitor* visitor) {
+    expr->type = cs_create_type_specifier(CS_STRING_TYPE);
+}
+
 static void enter_identexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter identifierexpr\n");
 }
@@ -101,6 +112,13 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
     FunctionDeclaration* function = NULL;
     if (!decl) {
         decl = cs_search_decl_global(expr->u.identifier.name);
+    }
+
+    if (decl && decl->type->array_size > 0) {
+        char message[100];
+        snprintf(message, sizeof(message), "%d: array %s needs an index", expr->line_number, expr->u.identifier.name);
+        add_check_log(message, visitor);
+        return;
     }
 
     if (decl) {
@@ -189,8 +207,33 @@ static void cast_arithmetic_binary_expr(Expression* expr, Visitor* visitor) {
 static void enter_addexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter addexpr : +\n");
 }
+static Expression* convert_to_string(Expression* operand) {
+    CS_CastType ctype;
+    if (cs_is_string(operand->type)) {
+        return operand;
+    } else if (cs_is_int(operand->type)) {
+        ctype = CS_INT_TO_STRING;
+    } else if (cs_is_double(operand->type)) {
+        ctype = CS_DOUBLE_TO_STRING;
+    } else {
+        ctype = CS_BOOLEAN_TO_STRING;
+    }
+    Expression* cast = cs_create_cast_expression(ctype, operand);
+    cast->type = cs_create_type_specifier(CS_STRING_TYPE);
+    return cast;
+}
+
 static void leave_addexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave addexpr\n");
+    Expression* left  = expr->u.binary_expression.left;
+    Expression* right = expr->u.binary_expression.right;
+    if (left->type && right->type &&
+        (cs_is_string(left->type) || cs_is_string(right->type))) {
+        expr->u.binary_expression.left  = convert_to_string(left);
+        expr->u.binary_expression.right = convert_to_string(right);
+        expr->type = cs_create_type_specifier(CS_STRING_TYPE);
+        return;
+    }
     cast_arithmetic_binary_expr(expr, visitor);
 }
 static void enter_subexpr(Expression* expr, Visitor* visitor) {
@@ -253,7 +296,9 @@ static void compare_type_check(Expression* expr, Visitor* visitor) {
     if (expr->kind != EQ_EXPRESSION &&
         expr->kind != NE_EXPRESSION) {
         if (cs_is_boolean(left->type) ||
-            cs_is_boolean(right->type)) {
+            cs_is_boolean(right->type) ||
+            cs_is_string(left->type) ||
+            cs_is_string(right->type)) {
             char message[100];
             sprintf(message,
                     "%d: relational operators require numeric operands",
@@ -415,10 +460,8 @@ static void incdec_typecheck(Expression* expr, Visitor* visitor) {
         return;
     }
 
-    if (idexpr->type->basic_type != CS_INT_TYPE) {
-        sprintf(message, "%d: Operand is not INT type (%s)",
-                expr->line_number,
-                get_type_name(idexpr->type->basic_type));
+    if (!cs_is_int(idexpr->type) && !cs_is_double(idexpr->type)) {
+        sprintf(message, "%d: Operand is not INT or DOUBLE type (%s)", expr->line_number, get_type_name(idexpr->type->basic_type));
         add_check_log(message, visitor);
         return;
     } else {
@@ -543,11 +586,20 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
 
     AssignmentOperator op = expr->u.assignment_expression.aope;
 
+    if (left->kind == INDEX_EXPRESSION &&
+        left->u.index_expression.array->type &&
+        cs_is_string(left->u.index_expression.array->type)) {
+        char message[100];
+        snprintf(message, sizeof(message), "%d: cannot assign to a character of str", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
+
     /* 複合代入の場合 */
     if (op != ASSIGN) {
 
         /* 左辺が変数であることを確認 */
-        if (left->kind != IDENTIFIER_EXPRESSION) {
+        if (left->kind != IDENTIFIER_EXPRESSION && left->kind != INDEX_EXPRESSION) {
             char message[160];
             sprintf(message,
                     "%d: left side of compound assignment must be a variable",
@@ -561,7 +613,7 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
         }
 
         /* 関数への代入を禁止 */
-        if (left->u.identifier.is_function) {
+        if (left->kind == IDENTIFIER_EXPRESSION && left->u.identifier.is_function) {
             char message[160];
             sprintf(message,
                     "%d: cannot use compound assignment on a function",
@@ -570,23 +622,43 @@ static void leave_assignexpr(Expression* expr, Visitor* visitor) {
             return;
         }
 
+        if (op == ADD_ASSIGN && cs_is_string(left->type) && cs_is_string(right->type)) {
+            expr->type = left->type;
+            return;
+        }
+
         /* int型同士の演算に限定 */
-        if (!cs_is_int(left->type) || !cs_is_int(right->type)) {
+        if ((!cs_is_int(left->type) && !cs_is_double(left->type)) ||
+            (!cs_is_int(right->type) && !cs_is_double(right->type))) {
+
             char message[160];
             sprintf(message,
-                    "%d: compound assignment requires int operands (left:%s, right:%s)",
+                    "%d: compound assignment requires numeric operands (left:%s, right:%s)",
                     expr->line_number,
                     get_type_name(left->type->basic_type),
                     get_type_name(right->type->basic_type));
+
             add_check_log(message, visitor);
             return;
         }
+
+        expr->u.assignment_expression.right = assignment_type_check(left->type, right, visitor);
 
         expr->type = left->type;
         return;
     }
 
     /* 通常の代入 */
+    if (left->kind == INDEX_EXPRESSION) {
+        if (left->type == NULL) {
+            return;
+        }
+        expr->u.assignment_expression.right =
+            assignment_type_check(left->type, right, visitor);
+        expr->type = left->type;
+        return;
+    }
+
     if (left->kind != IDENTIFIER_EXPRESSION || (left->type && left->u.identifier.is_function)) {
         char message[100];
         snprintf(message, sizeof(message), "%d: assignment requires a variable", expr->line_number);
@@ -665,8 +737,27 @@ static void enter_declstmt(Statement* stmt, Visitor* visitor) {
 }
 
 static void leave_declstmt(Statement* stmt, Visitor* visitor) {
-//    fprintf(stderr, "leave declstmt\n");
     Declaration* decl = stmt->u.declaration_s;
+    if (cs_is_string(decl->type) && decl->type->array_size > 0) {
+        char message[100];
+        snprintf(message, sizeof(message), "array of str is not supported (%s)", decl->name);
+        add_check_log(message, visitor);
+        return;
+    }
+    if (decl->array_initializer != NULL) {
+        int count = 0;
+        TypeSpecifier* elem_type = cs_create_type_specifier(decl->type->basic_type);
+        for (ExpressionList* p = decl->array_initializer; p; p = p->next) {
+            p->expression = assignment_type_check(elem_type, p->expression, visitor);
+            count++;
+        }
+        if (count > decl->type->array_size) {
+            char message[100];
+            snprintf(message, sizeof(message), "too many initializers for %s (size %d, got %d)",
+                     decl->name, decl->type->array_size, count);
+            add_check_log(message, visitor);
+        }
+    }
     if (decl->initializer != NULL) {
         decl->initializer = assignment_type_check(decl->type, decl->initializer, visitor);
     }
@@ -682,6 +773,76 @@ static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
         sprintf(message, "%d: if condition must be boolean", cond->line_number);
         add_check_log(message, visitor);
     }
+}
+
+static void enter_indexexpr(Expression* expr, Visitor* visitor) {
+}
+
+static void leave_indexexpr(Expression* expr, Visitor* visitor) {
+    Expression* array = expr->u.index_expression.array;
+    Expression* index = expr->u.index_expression.index;
+    char message[100];
+
+    if (array->kind != IDENTIFIER_EXPRESSION) {
+        snprintf(message, sizeof(message), "%d: only a variable can be indexed", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
+    Declaration* decl = cs_search_decl_global(array->u.identifier.name);
+    if (decl && cs_is_string(decl->type) && decl->type->array_size <= 0) {
+        array->u.identifier.u.declaration = decl;
+        array->u.identifier.is_function = CS_FALSE;
+        array->type = decl->type;
+        if (index->type == NULL || !cs_is_int(index->type)) {
+            snprintf(message, sizeof(message), "%d: str index must be int", expr->line_number);
+            add_check_log(message, visitor);
+            return;
+        }
+        expr->type = cs_create_type_specifier(CS_STRING_TYPE);
+        return;
+    }
+    if (decl == NULL || decl->type->array_size <= 0) {
+        snprintf(message, sizeof(message), "%d: %s is not an array", expr->line_number, array->u.identifier.name);
+        add_check_log(message, visitor);
+        return;
+    }
+    array->u.identifier.u.declaration = decl;
+    array->u.identifier.is_function = CS_FALSE;
+    array->type = decl->type;
+
+    if (index->type == NULL || !cs_is_int(index->type)) {
+        snprintf(message, sizeof(message), "%d: array index must be int", expr->line_number);
+        add_check_log(message, visitor);
+        return;
+    }
+    if (index->kind == INT_EXPRESSION &&
+        (index->u.int_value < 0 || index->u.int_value >= decl->type->array_size)) {
+        snprintf(message, sizeof(message), "%d: index %d is out of range (size %d)",
+                 expr->line_number, index->u.int_value, decl->type->array_size);
+        add_check_log(message, visitor);
+        return;
+    }
+    expr->type = cs_create_type_specifier(decl->type->basic_type);
+}
+
+static void enter_memberexpr(Expression* expr, Visitor* visitor) {
+}
+
+static void leave_memberexpr(Expression* expr, Visitor* visitor) {
+    Expression* target = expr->u.member_expression.expression;
+    char* name = expr->u.member_expression.member_name;
+    char message[100];
+
+    if (target->type == NULL) {
+        return;
+    }
+    if (cs_is_string(target->type) && strcmp(name, "length") == 0) {
+        expr->type = cs_create_type_specifier(CS_INT_TYPE);
+        return;
+    }
+    snprintf(message, sizeof(message), "%d: %s has no member %s",
+             expr->line_number, get_type_name(target->type->basic_type), name);
+    add_check_log(message, visitor);
 }
 
 
@@ -732,6 +893,9 @@ MeanVisitor* create_mean_visitor() {
     enter_expr_list[ASSIGN_EXPRESSION]        = enter_assignexpr;
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
+    enter_expr_list[INDEX_EXPRESSION]         = enter_indexexpr;
+    enter_expr_list[STRING_EXPRESSION]        = enter_strexpr;
+    enter_expr_list[MEMBER_EXPRESSION]        = enter_memberexpr;
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
@@ -767,6 +931,9 @@ MeanVisitor* create_mean_visitor() {
     leave_expr_list[ASSIGN_EXPRESSION]        = leave_assignexpr;
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
+    leave_expr_list[INDEX_EXPRESSION]         = leave_indexexpr;
+    leave_expr_list[STRING_EXPRESSION]        = leave_strexpr;
+    leave_expr_list[MEMBER_EXPRESSION]        = leave_memberexpr;
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;
