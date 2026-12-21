@@ -163,6 +163,21 @@ static void enter_castexpr(Expression* expr, Visitor* visitor) {
 }
 static void leave_castexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "leave castexpr\n");
+    CodegenVisitor* cg = (CodegenVisitor*)visitor;
+
+    switch (expr->u.cast_expression.ctype) {
+        case CS_INT_TO_DOUBLE:
+            gen_byte_code(cg, SVM_CAST_INT_TO_DOUBLE);
+            break;
+
+        case CS_DOUBLE_TO_INT:
+            gen_byte_code(cg, SVM_CAST_DOUBLE_TO_INT);
+            break;
+
+        default:
+            fprintf(stderr, "Unknown cast type\n");
+            exit(1);
+    }
 }
 
 static void enter_boolexpr(Expression* expr, Visitor* visitor) {
@@ -316,10 +331,10 @@ static void leave_subexpr(Expression* expr, Visitor* visitor) {
             gen_byte_code((CodegenVisitor*)visitor, SVM_SUB_INT);
             break;
         }
-        /*case CS_DOUBLE_TYPE: {
+        case CS_DOUBLE_TYPE: {
             gen_byte_code((CodegenVisitor*)visitor, SVM_SUB_DOUBLE);
             break;
-        }*/
+        }
         default: {
             fprintf(stderr, "%d: unknown type in leave_subexpr codegenvisitor\n", expr->line_number);
             exit(1);
@@ -338,10 +353,10 @@ static void leave_mulexpr(Expression* expr, Visitor* visitor) {
             gen_byte_code((CodegenVisitor*)visitor, SVM_MUL_INT);
             break;
         }
-        /*case CS_DOUBLE_TYPE: {
+        case CS_DOUBLE_TYPE: {
             gen_byte_code((CodegenVisitor*)visitor, SVM_MUL_DOUBLE);
             break;
-        }*/
+        }
         default: {
             fprintf(stderr, "%d: unknown type in leave_mulexpr codegenvisitor\n", expr->line_number);
             exit(1);
@@ -360,10 +375,10 @@ static void leave_divexpr(Expression* expr, Visitor* visitor) {
             gen_byte_code((CodegenVisitor*)visitor, SVM_DIV_INT);
             break;
         }
-        /*case CS_DOUBLE_TYPE: {
+        case CS_DOUBLE_TYPE: {
             gen_byte_code((CodegenVisitor*)visitor, SVM_DIV_DOUBLE);
             break;
-        }*/
+        }
         default: {
             fprintf(stderr, "%d: unknown type in leave_divexpr codegenvisitor\n", expr->line_number);
             exit(1);
@@ -395,10 +410,11 @@ static void leave_modexpr(Expression* expr, Visitor* visitor) {
 static void enter_gtexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter gtexpr : > \n");
 }
-
 static void leave_gtexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_GT_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_GT_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in greater than expression\n");
         exit(1);
@@ -408,10 +424,11 @@ static void leave_gtexpr(Expression* expr, Visitor* visitor) {
 static void enter_geexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter geexpr : >= \n");
 }
-
 static void leave_geexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_GE_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_GE_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in greater equal expression\n");
         exit(1);
@@ -424,6 +441,8 @@ static void enter_ltexpr(Expression* expr, Visitor* visitor) {
 static void leave_ltexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_LT_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LT_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in less than expression\n");
         exit(1);
@@ -436,6 +455,8 @@ static void enter_leexpr(Expression* expr, Visitor* visitor) {
 static void leave_leexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_LE_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_LE_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in less equal expression\n");
         exit(1);
@@ -449,6 +470,8 @@ static void leave_eqexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
         expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_EQ_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_EQ_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in equal expression\n");
         exit(1);
@@ -462,6 +485,8 @@ static void leave_neexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
         expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_NE_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_DOUBLE_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_NE_DOUBLE);
     } else {
         fprintf(stderr, "Unsupported type in not equal expression\n");
         exit(1);
@@ -528,6 +553,10 @@ static void leave_minusexpr(Expression* expr, Visitor* visitor) {
     switch(expr->type->basic_type) {
         case CS_INT_TYPE: {
             gen_byte_code((CodegenVisitor*)visitor, SVM_MINUS_INT);
+            break;
+        }
+        case CS_DOUBLE_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_MINUS_DOUBLE);
             break;
         }
         default: {
