@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "csua.h"
 #include "../memory/MEM.h"
@@ -170,6 +171,7 @@ static Declaration* cs_create_declaration(CS_BasicType type, char* name, Express
     decl->type = cs_create_type_specifier(type);
     decl->name = name;
     decl->initializer = initializer;
+    decl->array_initializer = NULL;
     decl->index = -1;
     return decl;
 }
@@ -251,3 +253,99 @@ Statement* cs_create_array_declaration_statement(CS_BasicType type, int size, ch
     return stmt;
 }
 
+Statement* cs_create_array_init_declaration_statement(CS_BasicType type, int size, char* name, ExpressionList* list) {
+    int count = 0;
+    for (ExpressionList* p = list; p; p = p->next) {
+        count++;
+    }
+    if (size < 0) {
+        size = count;
+    }
+    Statement* stmt = cs_create_array_declaration_statement(type, size, name);
+    stmt->u.declaration_s->array_initializer = list;
+    return stmt;
+}
+
+
+static Expression* cs_create_string_literal_expression(char* value) {
+    Expression* expr = cs_create_expression(STRING_EXPRESSION);
+    expr->u.string_value = cs_create_identifier(value);
+    return expr;
+}
+
+static int is_name_char(char c, int first) {
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
+        return 1;
+    }
+    return !first && (c >= '0' && c <= '9');
+}
+
+Expression* cs_create_string_expression(char* raw) {
+    int len = strlen(raw);
+    char* buf = (char*)cs_malloc(len + 1);
+    int n = 0;
+    int k = 0;
+    Expression* result = NULL;
+
+    while (k < len) {
+        if (raw[k] == '\\') {
+            k++;
+            if (raw[k] == 'n') {
+                buf[n++] = '\n';
+            } else if (raw[k] == 't') {
+                buf[n++] = '\t';
+            } else {
+                buf[n++] = raw[k];
+            }
+            k++;
+        } else if (raw[k] == '$' && raw[k + 1] == '{') {
+            k += 2;
+            int start = k;
+            while (k < len && raw[k] != '}') {
+                if (!is_name_char(raw[k], k == start)) {
+                    fprintf(stderr, "%d: only a variable name can be written in ${}\n", *linenum);
+                    exit(1);
+                }
+                k++;
+            }
+            if (k >= len || k == start) {
+                fprintf(stderr, "%d: ${ must be followed by a variable name and }\n", *linenum);
+                exit(1);
+            }
+            char* name = (char*)cs_malloc(k - start + 1);
+            strncpy(name, &raw[start], k - start);
+            name[k - start] = '\0';
+            k++;
+
+            buf[n] = '\0';
+            if (result == NULL) {
+                result = cs_create_string_literal_expression(buf);
+            } else if (n > 0) {
+                result = cs_create_binary_expression(ADD_EXPRESSION, result,
+                        cs_create_string_literal_expression(buf));
+            }
+            n = 0;
+            result = cs_create_binary_expression(ADD_EXPRESSION, result,
+                    cs_create_identifier_expression(name));
+        } else {
+            buf[n++] = raw[k++];
+        }
+    }
+
+    buf[n] = '\0';
+    if (result == NULL) {
+        return cs_create_string_literal_expression(buf);
+    }
+    if (n > 0) {
+        result = cs_create_binary_expression(ADD_EXPRESSION, result,
+                cs_create_string_literal_expression(buf));
+    }
+    return result;
+}
+
+Expression* cs_create_member_expression(Expression* expression, char* member_name) {
+    Expression* expr = cs_create_expression(MEMBER_EXPRESSION);
+    expr->u.member_expression.expression = expression;
+    expr->u.member_expression.member_name = member_name;
+    return expr;
+}

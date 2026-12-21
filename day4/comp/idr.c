@@ -1,5 +1,5 @@
-/* C code produced by gperf version 3.0.3 */
-/* Command-line: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/gperf -tT reserved_word.key  */
+/* ANSI-C code produced by gperf version 3.1 */
+/* Command-line: gperf -tT reserved_word.key  */
 /* Computed positions: -k'1' */
 
 #if !((' ' == 32) && ('!' == 33) && ('"' == 34) && ('#' == 35) \
@@ -26,7 +26,7 @@
       && ('w' == 119) && ('x' == 120) && ('y' == 121) && ('z' == 122) \
       && ('{' == 123) && ('|' == 124) && ('}' == 125) && ('~' == 126))
 /* The character set is not based on ISO-646.  */
-error "gperf generated tables don't work with this execution character set. Please report a bug to <bug-gnu-gperf@gnu.org>."
+#error "gperf generated tables don't work with this execution character set. Please report a bug to <bug-gperf@gnu.org>."
 #endif
 
 #line 1 "reserved_word.key"
@@ -51,9 +51,7 @@ inline
 #endif
 #endif
 static unsigned int
-hash (str, len)
-     register const char *str;
-     register unsigned int len;
+hash (register const char *str, register size_t len)
 {
   static unsigned char asso_values[] =
     {
@@ -66,9 +64,9 @@ hash (str, len)
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
-      21, 21, 21, 21, 21, 21, 21, 21, 10,  5,
-      10,  0,  5, 21, 21,  0, 21, 21, 21, 21,
-      21, 21, 21, 21,  5,  0,  5, 21, 21, 15,
+      21, 21, 21, 21, 21, 21, 21, 21, 10, 10,
+       5,  0,  5, 21, 21,  0, 21, 21, 21, 21,
+      21, 21, 21, 21,  0, 10,  5, 21, 21, 15,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
       21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
@@ -88,9 +86,7 @@ hash (str, len)
 }
 
 struct keyword *
-in_word_set (str, len)
-     register const char *str;
-     register unsigned int len;
+in_word_set (register const char *str, register size_t len)
 {
   static struct keyword wordlist[] =
     {
@@ -103,8 +99,8 @@ in_word_set (str, len)
       {"else", ELSE},
 #line 20 "reserved_word.key"
       {"elsif", ELSIF},
-#line 17 "reserved_word.key"
-      {"string", STRING_T},
+#line 23 "reserved_word.key"
+      {"return", RETURN},
       {""},
 #line 22 "reserved_word.key"
       {"for", FOR},
@@ -112,26 +108,27 @@ in_word_set (str, len)
       {"true", TRUE_T},
 #line 27 "reserved_word.key"
       {"false", FALSE_T},
-#line 23 "reserved_word.key"
-      {"return", RETURN},
+#line 16 "reserved_word.key"
+      {"double", DOUBLE_T},
       {""},
-#line 25 "reserved_word.key"
-      {"continue", CONTINUE},
+#line 17 "reserved_word.key"
+      {"str", STRING_T},
       {""},
 #line 24 "reserved_word.key"
       {"break", BREAK},
-#line 16 "reserved_word.key"
-      {"double", DOUBLE_T},
+      {""},
 #line 28 "reserved_word.key"
       {"boolean", BOOLEAN_T},
-      {""}, {""},
+#line 25 "reserved_word.key"
+      {"continue", CONTINUE},
+      {""},
 #line 21 "reserved_word.key"
       {"while", WHILE}
     };
 
   if (len <= MAX_WORD_LENGTH && len >= MIN_WORD_LENGTH)
     {
-      unsigned int key = hash (str, len);
+      register unsigned int key = hash (str, len);
 
       if (key <= MAX_HASH_VALUE)
         {

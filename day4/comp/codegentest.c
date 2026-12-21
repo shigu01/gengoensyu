@@ -192,6 +192,13 @@ static void serialize(CS_Executable* exec){
                 write_double(exec->constant_pool[i].u.c_double, fp);
                 break;
             }
+            case CS_CONSTANT_STRING: {
+                int len = strlen(exec->constant_pool[i].u.c_string);
+                write_char(SVM_STRING, fp);
+                write_int(len, fp);
+                write_bytes((uint8_t*)exec->constant_pool[i].u.c_string, len, fp);
+                break;
+            }
             default: {
                 fprintf(stderr, "undefined constant type\n in disasm");
                 exit(1);
@@ -215,6 +222,10 @@ static void serialize(CS_Executable* exec){
             }
             case CS_DOUBLE_TYPE: {
                 write_char(SVM_DOUBLE, fp);
+                break;
+            }
+            case CS_STRING_TYPE: {
+                write_char(SVM_STRING, fp);
                 break;
             }
             default: {
@@ -258,6 +269,10 @@ static void exec_disasm(CS_Executable* exec) {
             }
             case CS_CONSTANT_DOUBLE: {
                 fprintf(stderr, "%f\n", exec->constant_pool[i].u.c_double);
+                break;
+            }
+            case CS_CONSTANT_STRING: {
+                fprintf(stderr, "'%s'\n", exec->constant_pool[i].u.c_string);
                 break;
             }
             default: {
@@ -314,6 +329,21 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_NE_INT:
             case SVM_PUSH_ARRAY_INT:
             case SVM_POP_ARRAY_INT:
+            case SVM_PUSH_ARRAY_DOUBLE:
+            case SVM_POP_ARRAY_DOUBLE:
+            case SVM_CAST_INT_TO_DOUBLE:
+            case SVM_CAST_DOUBLE_TO_INT:
+            case SVM_PUSH_STRING:
+            case SVM_PUSH_STATIC_STRING:
+            case SVM_POP_STATIC_STRING:
+            case SVM_ADD_STRING:
+            case SVM_CAST_INT_TO_STRING:
+            case SVM_CAST_DOUBLE_TO_STRING:
+            case SVM_CAST_BOOLEAN_TO_STRING:
+            case SVM_EQ_STRING:
+            case SVM_NE_STRING:
+            case SVM_STRING_LENGTH:
+            case SVM_STRING_INDEX:
             case SVM_INVOKE: {
                 add_string(&dinfo, oinfo->opname);
                 break;

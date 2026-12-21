@@ -102,6 +102,28 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
 }
 
 
+static void enter_strexpr(Expression* expr, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter strexpr : '%s'\n", expr->u.string_value);
+    increment();
+}
+static void leave_strexpr(Expression* expr, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave strexpr(type:%s)\n", get_type_name(get_type(expr)));
+}
+
+static void enter_memberexpr(Expression* expr, Visitor* visitor) {
+    print_depth();
+    fprintf(stderr, "enter memberexpr : .%s\n", expr->u.member_expression.member_name);
+    increment();
+}
+static void leave_memberexpr(Expression* expr, Visitor* visitor) {
+    decrement();
+    print_depth();
+    fprintf(stderr, "leave memberexpr(type:%s)\n", get_type_name(get_type(expr)));
+}
+
 static void enter_addexpr(Expression* expr, Visitor* visitor) {
     print_depth();
     fprintf(stderr, "enter addexpr : +\n");
@@ -427,6 +449,8 @@ Visitor* create_treeview_visitor() {
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
     enter_expr_list[INDEX_EXPRESSION]         = enter_indexexpr;
+    enter_expr_list[STRING_EXPRESSION]        = enter_strexpr;
+    enter_expr_list[MEMBER_EXPRESSION]        = enter_memberexpr;
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
@@ -461,6 +485,8 @@ Visitor* create_treeview_visitor() {
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
     leave_expr_list[INDEX_EXPRESSION]         = leave_indexexpr;
+    leave_expr_list[STRING_EXPRESSION]        = leave_strexpr;
+    leave_expr_list[MEMBER_EXPRESSION]        = leave_memberexpr;
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;

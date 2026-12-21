@@ -19,6 +19,8 @@ typedef enum
     STATE_END_INTNUM,
     STATE_END_DECIMAL,
     STATE_END_IDENTIFIER,
+    STATE_STRING,
+    STATE_END_STRING,
     STATE_ERROR
 
 }State;
@@ -194,7 +196,7 @@ int yylex()
                 s = STATE_NUM;
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(strchr("+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
+            else if(strchr("+-*/%&|=!<>(){}[],;:.", input[i]) != NULL)
             {
                 s = STATE_OPERATION;
 
@@ -411,6 +413,15 @@ int yylex()
                     yytext_buffer[yytext_len++] = input[i];
                     kd = COLON;
                 }
+                else if(input[i] == '.')
+                {
+                    yytext_buffer[yytext_len++] = input[i];
+                    kd = DOT;
+                }
+            }
+            else if(input[i] == '\'')
+            {
+                s = STATE_STRING;
             }
             else if((input[i] >= 'a' && input[i] <= 'z') || (input[i] >= 'A' && input[i] <= 'Z'))
             {
@@ -543,13 +554,36 @@ int yylex()
             {
                 yytext_buffer[yytext_len++] = input[i];
             }
-            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:", input[i]) != NULL)
+            else if(input[i] == '\0' || strchr(" \t\n\r+-*/%&|=!<>(){}[],;:.", input[i]) != NULL)
             {
                 s = STATE_END_IDENTIFIER;
             }
             else
             {
                 s = STATE_ERROR;
+            }
+        }
+
+        else if(s == STATE_STRING)
+        {
+            if(input[i] == '\'')
+            {
+                s = STATE_END_STRING;
+            }
+            else if(input[i] == '\\' && input[i+1] != '\0' && input[i+1] != '\n')
+            {
+                yytext_buffer[yytext_len++] = input[i];
+                i++;
+                yytext_buffer[yytext_len++] = input[i];
+            }
+            else if(input[i] == '\0' || input[i] == '\n')
+            {
+                printf("unterminated string\n");
+                s = STATE_ERROR;
+            }
+            else
+            {
+                yytext_buffer[yytext_len++] = input[i];
             }
         }
 
@@ -583,6 +617,21 @@ int yylex()
             strcpy(yylval.sval, yytext_buffer);
 
             kd = IDENTIFIER;
+            return kd;
+        }
+        else if(s == STATE_END_STRING)
+        {
+            yytext_buffer[yytext_len] = '\0';
+
+            yylval.sval = malloc(strlen(yytext_buffer) + 1);
+            if (yylval.sval == NULL) {
+                fprintf(stderr, "Memory allocation failed\n");
+                exit(1);
+            }
+            strcpy(yylval.sval, yytext_buffer);
+
+            i++;
+            kd = STRING_LITERAL;
             return kd;
         }
         else if(s == STATE_OPERATION)

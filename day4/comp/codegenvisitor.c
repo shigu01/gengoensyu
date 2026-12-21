@@ -162,7 +162,28 @@ static void enter_castexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter castexpr : %d\n", expr->u.cast_expression.ctype);
 }
 static void leave_castexpr(Expression* expr, Visitor* visitor) {
-//    fprintf(stderr, "leave castexpr\n");
+    switch (expr->u.cast_expression.ctype) {
+        case CS_INT_TO_DOUBLE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_CAST_INT_TO_DOUBLE);
+            break;
+        }
+        case CS_DOUBLE_TO_INT: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_CAST_DOUBLE_TO_INT);
+            break;
+        }
+        case CS_INT_TO_STRING: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_CAST_INT_TO_STRING);
+            break;
+        }
+        case CS_DOUBLE_TO_STRING: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_CAST_DOUBLE_TO_STRING);
+            break;
+        }
+        case CS_BOOLEAN_TO_STRING: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_CAST_BOOLEAN_TO_STRING);
+            break;
+        }
+    }
 }
 
 static void enter_boolexpr(Expression* expr, Visitor* visitor) {
@@ -207,6 +228,17 @@ static void leave_doubleexpr(Expression* expr, Visitor* visitor) {
     gen_byte_code((CodegenVisitor*)visitor, SVM_PUSH_DOUBLE, idx);
 }
 
+static void enter_strexpr(Expression* expr, Visitor* visitor) {
+}
+static void leave_strexpr(Expression* expr, Visitor* visitor) {
+    CS_Executable* exec = ((CodegenVisitor*)visitor)->exec;
+    CS_ConstantPool cp;
+    cp.type = CS_CONSTANT_STRING;
+    cp.u.c_string = expr->u.string_value;
+    int idx = add_constant(exec, &cp);
+    gen_byte_code((CodegenVisitor*)visitor, SVM_PUSH_STRING, idx);
+}
+
 static void enter_identexpr(Expression* expr, Visitor* visitor) {
 //    fprintf(stderr, "enter identifierexpr : %s\n", expr->u.identifier.name);
 }
@@ -235,6 +267,11 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
                                 expr->u.identifier.u.declaration->index);
                         break;
                     }
+                    case CS_STRING_TYPE: {
+                        gen_byte_code(c_visitor, SVM_PUSH_STATIC_STRING,
+                                expr->u.identifier.u.declaration->index);
+                        break;
+                    }
                     default: {
                         fprintf(stderr, "%d: unknown type in visit_normal in leave_identexpr codegenvisitor\n", expr->line_number);
                         exit(1);
@@ -258,6 +295,11 @@ static void leave_identexpr(Expression* expr, Visitor* visitor) {
                     }
                     case CS_DOUBLE_TYPE: {
                         gen_byte_code(c_visitor, SVM_POP_STATIC_DOUBLE,
+                                expr->u.identifier.u.declaration->index);
+                        break;
+                    }
+                    case CS_STRING_TYPE: {
+                        gen_byte_code(c_visitor, SVM_POP_STATIC_STRING,
                                 expr->u.identifier.u.declaration->index);
                         break;
                     }
@@ -296,6 +338,10 @@ static void leave_addexpr(Expression* expr, Visitor* visitor) {
         }
         case CS_DOUBLE_TYPE: {
             gen_byte_code((CodegenVisitor*)visitor, SVM_ADD_DOUBLE);
+            break;
+        }
+        case CS_STRING_TYPE: {
+            gen_byte_code((CodegenVisitor*)visitor, SVM_ADD_STRING);
             break;
         }
         default: {
@@ -449,6 +495,8 @@ static void leave_eqexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
         expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_EQ_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_STRING_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_EQ_STRING);
     } else {
         fprintf(stderr, "Unsupported type in equal expression\n");
         exit(1);
@@ -462,6 +510,8 @@ static void leave_neexpr(Expression* expr, Visitor* visitor) {
     if (expr->u.binary_expression.left->type->basic_type == CS_INT_TYPE ||
         expr->u.binary_expression.left->type->basic_type == CS_BOOLEAN_TYPE) {
         gen_byte_code((CodegenVisitor*)visitor, SVM_NE_INT);
+    } else if (expr->u.binary_expression.left->type->basic_type == CS_STRING_TYPE) {
+        gen_byte_code((CodegenVisitor*)visitor, SVM_NE_STRING);
     } else {
         fprintf(stderr, "Unsupported type in not equal expression\n");
         exit(1);
@@ -601,12 +651,31 @@ static void enter_declstmt(Statement* stmt, Visitor* visitor) {
 
 }
 
+static SVM_Opcode get_store_opcode(CS_BasicType type) {
+    if (type == CS_DOUBLE_TYPE) {
+        return SVM_POP_STATIC_DOUBLE;
+    } else if (type == CS_STRING_TYPE) {
+        return SVM_POP_STATIC_STRING;
+    }
+    return SVM_POP_STATIC_INT;
+}
+
 static void leave_declstmt(Statement* stmt, Visitor* visitor) {
     Declaration* decl = stmt->u.declaration_s;
     if (decl->initializer) {
+        SVM_Opcode store = get_store_opcode(decl->type->basic_type);
+        gen_byte_code((CodegenVisitor*)visitor, store, decl->index);
+    }
+    if (decl->array_initializer) {
         SVM_Opcode store = decl->type->basic_type == CS_DOUBLE_TYPE
             ? SVM_POP_STATIC_DOUBLE : SVM_POP_STATIC_INT;
-        gen_byte_code((CodegenVisitor*)visitor, store, decl->index);
+        int count = 0;
+        for (ExpressionList* p = decl->array_initializer; p; p = p->next) {
+            count++;
+        }
+        for (int k = count - 1; k >= 0; --k) {
+            gen_byte_code((CodegenVisitor*)visitor, store, decl->index + k);
+        }
     }
 }
 
@@ -652,23 +721,48 @@ static void leave_ifstmt(Statement* stmt, Visitor* visitor) {
     }
 }
 
+static CS_Boolean is_string_index(Expression* expr) {
+    Declaration* decl = expr->u.index_expression.array->u.identifier.u.declaration;
+    return decl->type->basic_type == CS_STRING_TYPE && decl->type->array_size <= 0;
+}
+
 static void enter_indexexpr(Expression* expr, Visitor* visitor) {
     CodegenVisitor* cg = (CodegenVisitor*)visitor;
     expr->u.index_expression.saved_state = cg->v_state;
     cg->v_state = VISIT_NORMAL;
+    if (is_string_index(expr)) {
+        Declaration* decl = expr->u.index_expression.array->u.identifier.u.declaration;
+        gen_byte_code(cg, SVM_PUSH_STATIC_STRING, decl->index);
+    }
 }
 
 static void leave_indexexpr(Expression* expr, Visitor* visitor) {
     CodegenVisitor* cg = (CodegenVisitor*)visitor;
     Declaration* decl = expr->u.index_expression.array->u.identifier.u.declaration;
     cg->v_state = expr->u.index_expression.saved_state;
-    if (cg->v_state == VISIT_NOMAL_ASSIGN) {
-        gen_byte_code(cg, SVM_POP_ARRAY_INT, decl->index, decl->type->array_size);
+    if (is_string_index(expr)) {
+        gen_byte_code(cg, SVM_STRING_INDEX);
+    } else if (decl->type->basic_type == CS_DOUBLE_TYPE) {
+        if (cg->v_state == VISIT_NOMAL_ASSIGN) {
+            gen_byte_code(cg, SVM_POP_ARRAY_DOUBLE, decl->index, decl->type->array_size);
+        } else {
+            gen_byte_code(cg, SVM_PUSH_ARRAY_DOUBLE, decl->index, decl->type->array_size);
+        }
     } else {
-        gen_byte_code(cg, SVM_PUSH_ARRAY_INT, decl->index, decl->type->array_size);
+        if (cg->v_state == VISIT_NOMAL_ASSIGN) {
+            gen_byte_code(cg, SVM_POP_ARRAY_INT, decl->index, decl->type->array_size);
+        } else {
+            gen_byte_code(cg, SVM_PUSH_ARRAY_INT, decl->index, decl->type->array_size);
+        }
     }
 }
 
+static void enter_memberexpr(Expression* expr, Visitor* visitor) {
+}
+
+static void leave_memberexpr(Expression* expr, Visitor* visitor) {
+    gen_byte_code((CodegenVisitor*)visitor, SVM_STRING_LENGTH);
+}
 
 CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exec) {
     visit_expr* enter_expr_list;
@@ -741,6 +835,8 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     enter_expr_list[FUNCTION_CALL_EXPRESSION] = enter_funccallexpr;
     enter_expr_list[CAST_EXPRESSION]          = enter_castexpr;
     enter_expr_list[INDEX_EXPRESSION]         = enter_indexexpr;
+    enter_expr_list[STRING_EXPRESSION]        = enter_strexpr;
+    enter_expr_list[MEMBER_EXPRESSION]        = enter_memberexpr;
 
     enter_stmt_list[EXPRESSION_STATEMENT]     = enter_exprstmt;
     enter_stmt_list[DECLARATION_STATEMENT]    = enter_declstmt;
@@ -786,6 +882,8 @@ CodegenVisitor* create_codegen_visitor(CS_Compiler* compiler, CS_Executable *exe
     leave_expr_list[FUNCTION_CALL_EXPRESSION] = leave_funccallexpr;
     leave_expr_list[CAST_EXPRESSION]          = leave_castexpr;
     leave_expr_list[INDEX_EXPRESSION]         = leave_indexexpr;
+    leave_expr_list[STRING_EXPRESSION]        = leave_strexpr;
+    leave_expr_list[MEMBER_EXPRESSION]        = leave_memberexpr;
 
     leave_stmt_list[EXPRESSION_STATEMENT]     = leave_exprstmt;
     leave_stmt_list[DECLARATION_STATEMENT]    = leave_declstmt;

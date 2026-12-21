@@ -129,6 +129,21 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_NE_INT:
             case SVM_PUSH_ARRAY_INT:
             case SVM_POP_ARRAY_INT:
+            case SVM_PUSH_ARRAY_DOUBLE:
+            case SVM_POP_ARRAY_DOUBLE:
+            case SVM_CAST_INT_TO_DOUBLE:
+            case SVM_CAST_DOUBLE_TO_INT:
+            case SVM_PUSH_STRING:
+            case SVM_PUSH_STATIC_STRING:
+            case SVM_POP_STATIC_STRING:
+            case SVM_ADD_STRING:
+            case SVM_CAST_INT_TO_STRING:
+            case SVM_CAST_DOUBLE_TO_STRING:
+            case SVM_CAST_BOOLEAN_TO_STRING:
+            case SVM_EQ_STRING:
+            case SVM_NE_STRING:
+            case SVM_STRING_LENGTH:
+            case SVM_STRING_INDEX:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
@@ -192,6 +207,16 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
                 svm->constant_pool[i].u.c_double = dv;
                 break;
             }
+            case SVM_STRING: {
+                int len = read_int(&pos);
+                char* str = (char*)malloc(len + 1);
+                memcpy(str, pos, len);
+                str[len] = '\0';
+                pos += len;
+                svm->constant_pool[i].type = SVM_STRING;
+                svm->constant_pool[i].u.c_string = str;
+                break;
+            }
             default: {
                 fprintf(stderr, "undefined constant type\n in parse");
                 exit(1);
@@ -217,6 +242,10 @@ static void parse(uint8_t* buf, SVM_VirtualMachine* svm) {
             }
             case SVM_DOUBLE: {
                 printf("DOUBLE\n");
+                break;
+            }
+            case SVM_STRING: {
+                printf("STRING\n");
                 break;
             }
             defulat: {
@@ -338,6 +367,17 @@ static double pop_d(SVM_VirtualMachine *svm) {
     return svm->stack[svm->sp].dval;
 }
 
+static void push_s(SVM_VirtualMachine* svm, char* sv) {
+    svm->stack[svm->sp].sval = sv;
+    svm->stack_value_type[svm->sp] = SVM_STRING;
+    svm->sp++;
+}
+
+static char* pop_s(SVM_VirtualMachine *svm) {
+    --svm->sp;
+    return svm->stack[svm->sp].sval;
+}
+
 static void write_global_d(SVM_VirtualMachine* svm, uint32_t idx, double dv) {
     svm->global_variables[idx].dval = dv;
 }
@@ -378,6 +418,10 @@ static void init_svm(SVM_VirtualMachine* svm) {
                 svm->global_variables[i].dval = 0.0;
                 break;
             }
+            case SVM_STRING: {
+                svm->global_variables[i].sval = "";
+                break;
+            }
             default: {
                 fprintf(stderr, "no such svm type\n");
                 exit(1);
@@ -404,6 +448,10 @@ static void show_status(SVM_VirtualMachine* svm) {
                 printf("[%d:svm_dbl] = %f\n", i, svm->global_variables[i].dval);
                 break;
             }
+            case SVM_STRING: {
+                printf("[%d:svm_str] = '%s'\n", i, svm->global_variables[i].sval);
+                break;
+            }
             default: {
                 fprintf(stderr, "no such svm type\n");
                 exit(1);
@@ -423,6 +471,10 @@ static void show_status(SVM_VirtualMachine* svm) {
             }
             case SVM_DOUBLE: {
                 printf("[%d:svm_dbl] = %f\n", i, svm->stack[i].dval);
+                break;
+            }
+            case SVM_STRING: {
+                printf("[%d:svm_str] = '%s'\n", i, svm->stack[i].sval);
                 break;
             }
             default: {
@@ -462,6 +514,111 @@ static void svm_run(SVM_VirtualMachine* svm) {
                     exit(1);
                 }
                 write_global_i(svm, base + idx, iv);
+                break;
+            }
+            case SVM_PUSH_ARRAY_DOUBLE: {
+                uint16_t base = fetch2(svm);
+                uint16_t size = fetch2(svm);
+                int idx = pop_i(svm);
+                if (idx < 0 || idx >= size) {
+                    fprintf(stderr, "array index out of range: %d (size %d)\n", idx, size);
+                    exit(1);
+                }
+                push_d(svm, read_global_d(svm, base + idx));
+                break;
+            }
+            case SVM_POP_ARRAY_DOUBLE: {
+                uint16_t base = fetch2(svm);
+                uint16_t size = fetch2(svm);
+                int idx = pop_i(svm);
+                double dv = pop_d(svm);
+                if (idx < 0 || idx >= size) {
+                    fprintf(stderr, "array index out of range: %d (size %d)\n", idx, size);
+                    exit(1);
+                }
+                write_global_d(svm, base + idx, dv);
+                break;
+            }
+            case SVM_CAST_INT_TO_DOUBLE: {
+                int iv = pop_i(svm);
+                push_d(svm, (double)iv);
+                break;
+            }
+            case SVM_CAST_DOUBLE_TO_INT: {
+                double dv = pop_d(svm);
+                push_i(svm, (int)dv);
+                break;
+            }
+            case SVM_PUSH_STRING: {
+                uint16_t s_idx = fetch2(svm);
+                push_s(svm, read_static(svm, s_idx)->u.c_string);
+                break;
+            }
+            case SVM_PUSH_STATIC_STRING: {
+                uint16_t s_idx = fetch2(svm);
+                push_s(svm, svm->global_variables[s_idx].sval);
+                break;
+            }
+            case SVM_POP_STATIC_STRING: {
+                uint16_t s_idx = fetch2(svm);
+                svm->global_variables[s_idx].sval = pop_s(svm);
+                break;
+            }
+            case SVM_ADD_STRING: {
+                char* right = pop_s(svm);
+                char* left = pop_s(svm);
+                char* result = (char*)malloc(strlen(left) + strlen(right) + 1);
+                strcpy(result, left);
+                strcat(result, right);
+                push_s(svm, result);
+                break;
+            }
+            case SVM_CAST_INT_TO_STRING: {
+                char* result = (char*)malloc(32);
+                snprintf(result, 32, "%d", pop_i(svm));
+                push_s(svm, result);
+                break;
+            }
+            case SVM_CAST_DOUBLE_TO_STRING: {
+                char* result = (char*)malloc(32);
+                snprintf(result, 32, "%g", pop_d(svm));
+                push_s(svm, result);
+                break;
+            }
+            case SVM_CAST_BOOLEAN_TO_STRING: {
+                push_s(svm, pop_i(svm) ? "true" : "false");
+                break;
+            }
+            case SVM_EQ_STRING: {
+                char* right = pop_s(svm);
+                char* left = pop_s(svm);
+                push_i(svm, strcmp(left, right) == 0);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_NE_STRING: {
+                char* right = pop_s(svm);
+                char* left = pop_s(svm);
+                push_i(svm, strcmp(left, right) != 0);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_STRING_LENGTH: {
+                char* sv = pop_s(svm);
+                push_i(svm, (int)strlen(sv));
+                break;
+            }
+            case SVM_STRING_INDEX: {
+                int idx = pop_i(svm);
+                char* sv = pop_s(svm);
+                if (idx < 0 || idx >= (int)strlen(sv)) {
+                    fprintf(stderr, "str index out of range: %d (length %d)\n", idx, (int)strlen(sv));
+                    exit(1);
+                }
+                char* result = (char*)malloc(2);
+                result[0] = sv[idx];
+                result[1] = '\0';
+                push_s(svm, result);
                 break;
             }
             case SVM_PUSH_INT: { // push from constant pool

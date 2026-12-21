@@ -55,13 +55,27 @@ typedef enum {
     SVM_JUMP_IF_TRUE,
     SVM_JUMP_IF_FALSE,
     SVM_PUSH_ARRAY_INT,
-    SVM_POP_ARRAY_INT
+    SVM_POP_ARRAY_INT,
+    SVM_PUSH_ARRAY_DOUBLE,
+    SVM_POP_ARRAY_DOUBLE,
+    SVM_PUSH_STRING,
+    SVM_PUSH_STATIC_STRING,
+    SVM_POP_STATIC_STRING,
+    SVM_ADD_STRING,
+    SVM_CAST_INT_TO_STRING,
+    SVM_CAST_DOUBLE_TO_STRING,
+    SVM_CAST_BOOLEAN_TO_STRING,
+    SVM_EQ_STRING,
+    SVM_NE_STRING,
+    SVM_STRING_LENGTH,
+    SVM_STRING_INDEX
 } SVM_Opcode;
 
 typedef enum {
     SVM_INT = 1,
     SVM_DOUBLE,
     SVM_BOOLEAN,
+    SVM_STRING,
 } SVM_ConstantType;
 
 
@@ -70,12 +84,14 @@ typedef struct {
     union {
         int c_int;
         double c_double;
+        char  *c_string;
     } u;
 } SVM_Constant;
 
 typedef union {
     int    ival;
     double dval;
+    char   *sval;
 } SVM_Value;
 
 typedef struct {
