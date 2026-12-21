@@ -15,6 +15,10 @@ static SVM_Value native_print(SVM_VirtualMachine* svm, SVM_Value* values, int ar
             printf("%s\n", values[0].ival ? "true" : "false");
             break;
         }
+        case SVM_STRING: {
+            printf("%s\n", values[0].sval);
+            break;
+        }
         case SVM_INT:
         default: {
             printf("%d\n", values[0].ival);

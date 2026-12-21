@@ -15,6 +15,8 @@ $(TARGET): $(OBJS) $(MEMORY)
 .c.o:
 	$(CC) $(CFLAGS) $*.c
 
+$(OBJS): svm.h ../memory/MEM.h
+
 clean:
 	rm -rf $(TARGET) *.o *~ disasm svm
 

@@ -11,19 +11,28 @@
 
 static void copy_declaration(CS_Compiler* compiler, CS_Executable* exec) {
     DeclarationList* decl_list = compiler->decl_list;
-    int size;
-    for (size = 0; decl_list; decl_list = decl_list->next, ++size);
+    int size = 0;
+    for (; decl_list; decl_list = decl_list->next) {
+        int n = decl_list->decl->type->array_size;
+        size += (n > 0) ? n : 1;
+    }
     CS_Variable* variables = (CS_Variable*)MEM_malloc(sizeof(CS_Variable) * size);
-    decl_list = compiler->decl_list;
-    for (int i = 0; i < size; decl_list = decl_list->next, ++i) {
-        variables[i].name = MEM_strdup(decl_list->decl->name);
-        TypeSpecifier* type = MEM_malloc(sizeof(TypeSpecifier));
-        type->basic_type = decl_list->decl->type->basic_type;
-        variables[i].type = type;
+    int i = 0;
+    for (decl_list = compiler->decl_list; decl_list; decl_list = decl_list->next) {
+        int n = decl_list->decl->type->array_size;
+        if (n <= 0) n = 1;
+        for (int k = 0; k < n; ++k, ++i) {
+            variables[i].name = MEM_strdup(decl_list->decl->name);
+            TypeSpecifier* type = MEM_malloc(sizeof(TypeSpecifier));
+            type->basic_type = decl_list->decl->type->basic_type;
+            type->array_size = 0;
+            variables[i].type = type;
+        }
     }
     exec->global_variable = variables;
     exec->global_variable_count = size;
 }
+
 
 static CS_Executable* code_generate(CS_Compiler* compiler) {
     CS_Executable* exec = (CS_Executable*)MEM_malloc(sizeof(CS_Executable));
@@ -183,6 +192,13 @@ static void serialize(CS_Executable* exec){
                 write_double(exec->constant_pool[i].u.c_double, fp);
                 break;
             }
+            case CS_CONSTANT_STRING: {
+                int len = strlen(exec->constant_pool[i].u.c_string);
+                write_char(SVM_STRING, fp);
+                write_int(len, fp);
+                write_bytes((uint8_t*)exec->constant_pool[i].u.c_string, len, fp);
+                break;
+            }
             default: {
                 fprintf(stderr, "undefined constant type\n in disasm");
                 exit(1);
@@ -206,6 +222,10 @@ static void serialize(CS_Executable* exec){
             }
             case CS_DOUBLE_TYPE: {
                 write_char(SVM_DOUBLE, fp);
+                break;
+            }
+            case CS_STRING_TYPE: {
+                write_char(SVM_STRING, fp);
                 break;
             }
             default: {
@@ -249,6 +269,10 @@ static void exec_disasm(CS_Executable* exec) {
             }
             case CS_CONSTANT_DOUBLE: {
                 fprintf(stderr, "%f\n", exec->constant_pool[i].u.c_double);
+                break;
+            }
+            case CS_CONSTANT_STRING: {
+                fprintf(stderr, "'%s'\n", exec->constant_pool[i].u.c_string);
                 break;
             }
             default: {
@@ -308,6 +332,21 @@ static void exec_disasm(CS_Executable* exec) {
             case SVM_LE_INT:
             case SVM_EQ_INT:
             case SVM_NE_INT:
+            case SVM_PUSH_ARRAY_INT:
+            case SVM_POP_ARRAY_INT:
+            case SVM_PUSH_ARRAY_DOUBLE:
+            case SVM_POP_ARRAY_DOUBLE:
+            case SVM_PUSH_STRING:
+            case SVM_PUSH_STATIC_STRING:
+            case SVM_POP_STATIC_STRING:
+            case SVM_ADD_STRING:
+            case SVM_CAST_INT_TO_STRING:
+            case SVM_CAST_DOUBLE_TO_STRING:
+            case SVM_CAST_BOOLEAN_TO_STRING:
+            case SVM_EQ_STRING:
+            case SVM_NE_STRING:
+            case SVM_STRING_LENGTH:
+            case SVM_STRING_INDEX:
             case SVM_GT_DOUBLE:
             case SVM_GE_DOUBLE:
             case SVM_LT_DOUBLE:

@@ -58,52 +58,55 @@ extern int yydebug;
     RP = 259,                      /* RP  */
     LC = 260,                      /* LC  */
     RC = 261,                      /* RC  */
-    COMMA = 262,                   /* COMMA  */
-    LOGICAL_AND = 263,             /* LOGICAL_AND  */
-    LOGICAL_OR = 264,              /* LOGICAL_OR  */
-    BIT_AND = 265,                 /* BIT_AND  */
-    BIT_OR = 266,                  /* BIT_OR  */
-    EQ = 267,                      /* EQ  */
-    ASSIGN_T = 268,                /* ASSIGN_T  */
-    NE = 269,                      /* NE  */
-    GT = 270,                      /* GT  */
-    GE = 271,                      /* GE  */
-    LE = 272,                      /* LE  */
-    LT = 273,                      /* LT  */
-    SEMICOLON = 274,               /* SEMICOLON  */
-    COLON = 275,                   /* COLON  */
-    ADD = 276,                     /* ADD  */
-    SUB = 277,                     /* SUB  */
-    MUL = 278,                     /* MUL  */
-    DIV = 279,                     /* DIV  */
-    MOD = 280,                     /* MOD  */
-    ADD_ASSIGN_T = 281,            /* ADD_ASSIGN_T  */
-    SUB_ASSIGN_T = 282,            /* SUB_ASSIGN_T  */
-    MUL_ASSIGN_T = 283,            /* MUL_ASSIGN_T  */
-    DIV_ASSIGN_T = 284,            /* DIV_ASSIGN_T  */
-    MOD_ASSIGN_T = 285,            /* MOD_ASSIGN_T  */
-    INCREMENT = 286,               /* INCREMENT  */
-    DECREMENT = 287,               /* DECREMENT  */
-    EXCLAMATION = 288,             /* EXCLAMATION  */
-    DOT = 289,                     /* DOT  */
-    INT_LITERAL = 290,             /* INT_LITERAL  */
-    DOUBLE_LITERAL = 291,          /* DOUBLE_LITERAL  */
-    IDENTIFIER = 292,              /* IDENTIFIER  */
-    IF = 293,                      /* IF  */
-    ELSE = 294,                    /* ELSE  */
-    ELSIF = 295,                   /* ELSIF  */
-    WHILE = 296,                   /* WHILE  */
-    FOR = 297,                     /* FOR  */
-    RETURN = 298,                  /* RETURN  */
-    BREAK = 299,                   /* BREAK  */
-    CONTINUE = 300,                /* CONTINUE  */
-    TRUE_T = 301,                  /* TRUE_T  */
-    FALSE_T = 302,                 /* FALSE_T  */
-    BOOLEAN_T = 303,               /* BOOLEAN_T  */
-    INT_T = 304,                   /* INT_T  */
-    DOUBLE_T = 305,                /* DOUBLE_T  */
-    STRING_T = 306,                /* STRING_T  */
-    LOWER_THAN_ELSE = 307          /* LOWER_THAN_ELSE  */
+    LB = 262,                      /* LB  */
+    RB = 263,                      /* RB  */
+    COMMA = 264,                   /* COMMA  */
+    LOGICAL_AND = 265,             /* LOGICAL_AND  */
+    LOGICAL_OR = 266,              /* LOGICAL_OR  */
+    BIT_AND = 267,                 /* BIT_AND  */
+    BIT_OR = 268,                  /* BIT_OR  */
+    EQ = 269,                      /* EQ  */
+    ASSIGN_T = 270,                /* ASSIGN_T  */
+    NE = 271,                      /* NE  */
+    GT = 272,                      /* GT  */
+    GE = 273,                      /* GE  */
+    LE = 274,                      /* LE  */
+    LT = 275,                      /* LT  */
+    SEMICOLON = 276,               /* SEMICOLON  */
+    COLON = 277,                   /* COLON  */
+    ADD = 278,                     /* ADD  */
+    SUB = 279,                     /* SUB  */
+    MUL = 280,                     /* MUL  */
+    DIV = 281,                     /* DIV  */
+    MOD = 282,                     /* MOD  */
+    ADD_ASSIGN_T = 283,            /* ADD_ASSIGN_T  */
+    SUB_ASSIGN_T = 284,            /* SUB_ASSIGN_T  */
+    MUL_ASSIGN_T = 285,            /* MUL_ASSIGN_T  */
+    DIV_ASSIGN_T = 286,            /* DIV_ASSIGN_T  */
+    MOD_ASSIGN_T = 287,            /* MOD_ASSIGN_T  */
+    INCREMENT = 288,               /* INCREMENT  */
+    DECREMENT = 289,               /* DECREMENT  */
+    EXCLAMATION = 290,             /* EXCLAMATION  */
+    DOT = 291,                     /* DOT  */
+    INT_LITERAL = 292,             /* INT_LITERAL  */
+    DOUBLE_LITERAL = 293,          /* DOUBLE_LITERAL  */
+    IDENTIFIER = 294,              /* IDENTIFIER  */
+    STRING_LITERAL = 295,          /* STRING_LITERAL  */
+    IF = 296,                      /* IF  */
+    ELSE = 297,                    /* ELSE  */
+    ELSIF = 298,                   /* ELSIF  */
+    WHILE = 299,                   /* WHILE  */
+    FOR = 300,                     /* FOR  */
+    RETURN = 301,                  /* RETURN  */
+    BREAK = 302,                   /* BREAK  */
+    CONTINUE = 303,                /* CONTINUE  */
+    TRUE_T = 304,                  /* TRUE_T  */
+    FALSE_T = 305,                 /* FALSE_T  */
+    BOOLEAN_T = 306,               /* BOOLEAN_T  */
+    INT_T = 307,                   /* INT_T  */
+    DOUBLE_T = 308,                /* DOUBLE_T  */
+    STRING_T = 309,                /* STRING_T  */
+    LOWER_THAN_ELSE = 310          /* LOWER_THAN_ELSE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -116,52 +119,55 @@ extern int yydebug;
 #define RP 259
 #define LC 260
 #define RC 261
-#define COMMA 262
-#define LOGICAL_AND 263
-#define LOGICAL_OR 264
-#define BIT_AND 265
-#define BIT_OR 266
-#define EQ 267
-#define ASSIGN_T 268
-#define NE 269
-#define GT 270
-#define GE 271
-#define LE 272
-#define LT 273
-#define SEMICOLON 274
-#define COLON 275
-#define ADD 276
-#define SUB 277
-#define MUL 278
-#define DIV 279
-#define MOD 280
-#define ADD_ASSIGN_T 281
-#define SUB_ASSIGN_T 282
-#define MUL_ASSIGN_T 283
-#define DIV_ASSIGN_T 284
-#define MOD_ASSIGN_T 285
-#define INCREMENT 286
-#define DECREMENT 287
-#define EXCLAMATION 288
-#define DOT 289
-#define INT_LITERAL 290
-#define DOUBLE_LITERAL 291
-#define IDENTIFIER 292
-#define IF 293
-#define ELSE 294
-#define ELSIF 295
-#define WHILE 296
-#define FOR 297
-#define RETURN 298
-#define BREAK 299
-#define CONTINUE 300
-#define TRUE_T 301
-#define FALSE_T 302
-#define BOOLEAN_T 303
-#define INT_T 304
-#define DOUBLE_T 305
-#define STRING_T 306
-#define LOWER_THAN_ELSE 307
+#define LB 262
+#define RB 263
+#define COMMA 264
+#define LOGICAL_AND 265
+#define LOGICAL_OR 266
+#define BIT_AND 267
+#define BIT_OR 268
+#define EQ 269
+#define ASSIGN_T 270
+#define NE 271
+#define GT 272
+#define GE 273
+#define LE 274
+#define LT 275
+#define SEMICOLON 276
+#define COLON 277
+#define ADD 278
+#define SUB 279
+#define MUL 280
+#define DIV 281
+#define MOD 282
+#define ADD_ASSIGN_T 283
+#define SUB_ASSIGN_T 284
+#define MUL_ASSIGN_T 285
+#define DIV_ASSIGN_T 286
+#define MOD_ASSIGN_T 287
+#define INCREMENT 288
+#define DECREMENT 289
+#define EXCLAMATION 290
+#define DOT 291
+#define INT_LITERAL 292
+#define DOUBLE_LITERAL 293
+#define IDENTIFIER 294
+#define STRING_LITERAL 295
+#define IF 296
+#define ELSE 297
+#define ELSIF 298
+#define WHILE 299
+#define FOR 300
+#define RETURN 301
+#define BREAK 302
+#define CONTINUE 303
+#define TRUE_T 304
+#define FALSE_T 305
+#define BOOLEAN_T 306
+#define INT_T 307
+#define DOUBLE_T 308
+#define STRING_T 309
+#define LOWER_THAN_ELSE 310
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -178,8 +184,9 @@ union YYSTYPE
     FunctionDeclaration *function_declaration;
     AssignmentOperator assignment_operator;
     CS_BasicType       type_specifier;
+    ExpressionList     *expression_list;
 
-#line 183 "y.tab.h"
+#line 190 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
