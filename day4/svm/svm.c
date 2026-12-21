@@ -118,6 +118,11 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_DIV_INT:
             case SVM_MOD_INT:
             case SVM_MINUS_INT:
+            case SVM_ADD_DOUBLE:
+            case SVM_SUB_DOUBLE:
+            case SVM_MUL_DOUBLE:
+            case SVM_DIV_DOUBLE:
+            case SVM_MINUS_DOUBLE:
             case SVM_LOGICAL_NOT:
             case SVM_INCREMENT:
             case SVM_DECREMENT:
@@ -131,8 +136,6 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_POP_ARRAY_INT:
             case SVM_PUSH_ARRAY_DOUBLE:
             case SVM_POP_ARRAY_DOUBLE:
-            case SVM_CAST_INT_TO_DOUBLE:
-            case SVM_CAST_DOUBLE_TO_INT:
             case SVM_PUSH_STRING:
             case SVM_PUSH_STATIC_STRING:
             case SVM_POP_STATIC_STRING:
@@ -144,6 +147,14 @@ static void disasm(SVM_VirtualMachine* svm) {
             case SVM_NE_STRING:
             case SVM_STRING_LENGTH:
             case SVM_STRING_INDEX:
+            case SVM_GT_DOUBLE:
+            case SVM_GE_DOUBLE:
+            case SVM_LT_DOUBLE:
+            case SVM_LE_DOUBLE:
+            case SVM_EQ_DOUBLE:
+            case SVM_NE_DOUBLE:
+            case SVM_CAST_INT_TO_DOUBLE:
+            case SVM_CAST_DOUBLE_TO_INT:
             case SVM_INVOKE: {
 //                printf("%s\n", oinfo->opname);
                 add_opname(&dinfo, oinfo->opname);
@@ -707,6 +718,41 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 push_i(svm, -value);
                 break;
             }
+            case SVM_ADD_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left + right);
+                break;
+            }
+            case SVM_SUB_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left - right);
+                break;
+            }
+            case SVM_MUL_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+                push_d(svm, left * right);
+                break;
+            }           
+            case SVM_DIV_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                if (right == 0.0) {
+                    fprintf(stderr, "Division by zero\n");
+                    exit(1);
+                }
+
+                push_d(svm, left / right);
+                break;
+            }
+            case SVM_MINUS_DOUBLE: {
+                double value = pop_d(svm);
+                push_d(svm, -value);
+                break;
+            }
             case SVM_LOGICAL_NOT: {
                 int value = pop_i(svm);
                 push_i(svm, !value);
@@ -716,21 +762,55 @@ static void svm_run(SVM_VirtualMachine* svm) {
             case SVM_INCREMENT: {
                 uint16_t index = fetch2(svm);
 
-                int old_value = read_global_i(svm, index);
+                switch (svm->global_variable_types[index]) {
+                    case SVM_INT: {
+                        int old_value = read_global_i(svm, index);
 
-                write_global_i(svm, index, old_value + 1);
+                        write_global_i(svm, index, old_value + 1);
 
-                push_i(svm, old_value);
+                        push_i(svm, old_value);
+                        break;
+                    }
+                    case SVM_DOUBLE: {
+                        double old_value = read_global_d(svm, index);
+
+                        write_global_d(svm, index, old_value + 1.0);
+
+                        push_d(svm, old_value);
+                        break;
+                    }
+                    default: {
+                        fprintf(stderr, "Invalid type in increment\n");
+                        exit(1);
+                    }
+                }
                 break;
             }
             case SVM_DECREMENT: {
                 uint16_t index = fetch2(svm);
 
-                int old_value = read_global_i(svm, index);
+                switch (svm->global_variable_types[index]) {
+                    case SVM_INT: {
+                        int old_value = read_global_i(svm, index);
 
-                write_global_i(svm, index, old_value - 1);
+                        write_global_i(svm, index, old_value - 1);
 
-                push_i(svm, old_value);
+                        push_i(svm, old_value);
+                        break;
+                    }
+                    case SVM_DOUBLE: {
+                        double old_value = read_global_d(svm, index);
+
+                        write_global_d(svm, index, old_value - 1.0);
+
+                        push_d(svm, old_value);
+                        break;
+                    }
+                    default: {
+                        fprintf(stderr, "Invalid type in decrement\n");
+                        exit(1);
+                    }
+                }
                 break;
             }
             case SVM_GT_INT: {
@@ -771,6 +851,54 @@ static void svm_run(SVM_VirtualMachine* svm) {
             case SVM_NE_INT: {
                 int right = pop_i(svm);
                 int left = pop_i(svm);
+                push_i(svm, left != right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_GT_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left > right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_GE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left >= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_LT_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left < right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_LE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left <= right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_EQ_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
+                push_i(svm, left == right);
+                svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
+                break;
+            }
+            case SVM_NE_DOUBLE: {
+                double right = pop_d(svm);
+                double left = pop_d(svm);
+
                 push_i(svm, left != right);
                 svm->stack_value_type[svm->sp - 1] = SVM_BOOLEAN;
                 break;
@@ -830,6 +958,16 @@ static void svm_run(SVM_VirtualMachine* svm) {
                 if (!pop_i(svm)) {
                     svm->pc = address;
                 }
+                break;
+            }
+            case SVM_CAST_INT_TO_DOUBLE: {
+                int value = pop_i(svm);
+                push_d(svm, (double)value);
+                break;
+            }
+            case SVM_CAST_DOUBLE_TO_INT: {
+                double value = pop_d(svm);
+                push_i(svm, (int)value);
                 break;
             }
             default: {
